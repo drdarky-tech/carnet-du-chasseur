@@ -25,5 +25,8 @@ L'outil ne modifie jamais ta sauvegarde : il la lit seulement.
 Fichiers créés à côté : carnet_du_chasseur.html (la page) et
 journal_de_chasse.json (les données brutes).
 
+Pendant le jeu, les messages du carnet sont notés dans carnet.log (dans ce
+dossier).
+
 En cas de souci, lance « Voir mes stats.bat » : la fenêtre affiche le message
 d'erreur, envoie-le-moi.

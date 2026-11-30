@@ -578,7 +578,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","tr
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.11.30.3'
+VERSION = '2026.11.30.4'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
@@ -602,9 +602,12 @@ def self_update():
             fh.write(new)
         os.replace(me + '.new', me)
         print("Carnet mis à jour en version", m.group(1).decode())
-        os.execv(sys.executable, [sys.executable, me] + sys.argv[1:] + ['--no-update'])
+        import subprocess                 # relance la nouvelle version (chemins avec espaces gérés)
+        sys.exit(subprocess.call([sys.executable, me] + sys.argv[1:] + ['--no-update']))
     except Exception as e:                # pas d'internet, GitHub en panne... on garde la version actuelle
         print("Mise à jour impossible pour l'instant :", e)
+
+
 MARK = re.compile(rb'\x71\x00\x00\x00\x08.{4}\x00(.{8})', re.S)
 
 
@@ -783,7 +786,15 @@ def watch(path):
     """Surveille la sauvegarde et regenere la page a chaque changement.
     S'arrete tout seul 2 minutes apres la fermeture du jeu."""
     import time
-    out, n = build(path, live=True)
+    for essai in range(10):                        # la sauvegarde peut etre en cours d'ecriture
+        try:
+            out, n = build(path, live=True)
+            break
+        except Exception as e:
+            print("lecture reportee :", e)
+            time.sleep(5)
+    else:
+        raise SystemExit("Impossible de lire la sauvegarde.")
     print("%d prises. Page : %s" % (n, out))
     webbrowser.open('file:///' + out.replace('\\', '/'))
     last = os.path.getmtime(path)
@@ -794,17 +805,22 @@ def watch(path):
             m = os.path.getmtime(path)
             if m != last:
                 time.sleep(3)                      # laisse le jeu finir d'ecrire
-                last = os.path.getmtime(path)
+                m = os.path.getmtime(path)
                 out, n = build(path, live=True)
+                last = m                           # seulement si la lecture a reussi
                 print(time.strftime('%H:%M:%S'), "mise a jour :", n, "prises")
         except Exception as e:                     # sauvegarde en cours d'ecriture : on reessaie
             print("lecture reportee :", e)
-        if game_running():
-            seen_game, gone_since = True, None
+        recent = time.time() - last < 900          # sauvegarde recente = on joue encore
+        if game_running() or recent:
+            seen_game, gone_since = seen_game or not recent, None
         elif seen_game or time.time() - START > 300:
             gone_since = gone_since or time.time()
             if time.time() - gone_since > 120:
-                build(path, live=False)            # derniere version, sans rechargement auto
+                try:
+                    build(path, live=False)        # derniere version, sans rechargement auto
+                except Exception as e:
+                    print("derniere lecture impossible :", e)
                 print("Jeu ferme, fin de la surveillance.")
                 return
 
@@ -812,7 +828,20 @@ def watch(path):
 START = __import__('time').time()
 
 
+def setup_log():
+    """Sans fenêtre (pythonw), les messages vont dans carnet.log à côté du script."""
+    if sys.stdout is None or sys.stderr is None:
+        try:
+            f = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'carnet.log'),
+                     'a', encoding='utf-8', buffering=1)
+            sys.stdout = sys.stderr = f
+            print('---', datetime.datetime.now().strftime('%d/%m/%Y %H:%M:%S'), 'version', VERSION)
+        except OSError:
+            pass
+
+
 def main():
+    setup_log()
     self_update()
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     path = args[0] if args else find_save()
