@@ -94,6 +94,39 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .taxi-out .taxi{opacity:.6}
 .chip.expo{border-color:var(--gold);color:var(--gold)}
 .note.sortval{color:var(--ink)} .note.sortval b{color:var(--gold);font-weight:600}
+.hunt-hero{background:linear-gradient(135deg,rgba(217,177,95,.16),rgba(0,0,0,.25) 60%),var(--panel);border-color:rgba(217,177,95,.35)}
+.hero-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px}
+.hero-top h2{font-size:1.7rem;letter-spacing:.1em}
+.hero-kpis{display:flex;gap:18px;color:var(--muted);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.hero-kpis b{display:block;font-family:var(--display);font-size:1.6rem;color:var(--ink);letter-spacing:.04em}
+.bag{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 4px;padding:10px 12px;border:1px dashed rgba(217,177,95,.35);background:rgba(0,0,0,.22)}
+.bag .lbl{font-family:var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-size:.85rem;margin-right:6px}
+.gunchip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--gold);color:var(--ink);background:var(--gold-soft);font-size:.88rem}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.tcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-top:3px solid var(--tier,var(--gold));background:rgba(0,0,0,.25)}
+.tcard .head{display:flex;gap:12px;align-items:center}
+.tcard .icon{width:56px;height:56px;border-color:var(--tier,var(--gold));box-shadow:0 0 16px -4px var(--tier,var(--gold))}
+.tcard h3{font-size:1.15rem;line-height:1.1}
+.tcard .x{position:absolute;top:8px;right:8px;background:none;border:0;color:var(--muted);cursor:pointer;font-size:1rem}
+.tcard .x:hover{color:var(--ink)}
+.tstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tstats div{padding:6px 8px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.tstats span{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tstats b{font-family:var(--display);font-size:1.05rem;font-weight:500}
+.goal{font-size:.85rem;color:var(--muted)}
+.goal b{color:var(--ink);font-weight:500}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px;margin-top:12px}
+.ptile{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);cursor:pointer;text-align:left;font:inherit;position:relative;transition:border-color .15s,background .15s}
+.ptile:hover{border-color:var(--gold)}
+.ptile .icon{width:36px;height:36px}
+.ptile .nm{font-size:.88rem;line-height:1.15}
+.ptile .ct{display:block;font-size:.72rem;color:var(--muted)}
+.ptile[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(135deg,rgba(217,177,95,.22),rgba(217,177,95,.05))}
+.ptile[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:7px;color:var(--gold);font-size:.8rem}
+.ptile.unh .icon{opacity:.5}
+.empty-hunt{display:flex;align-items:center;gap:14px;color:var(--muted)}
+.empty-hunt .big{font-size:2.2rem;color:var(--gold);opacity:.6}
 .credits{margin-top:28px;font-size:.75rem;color:var(--muted)}
 .legend-tiers{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .card .head{display:flex;gap:12px;align-items:center}
@@ -196,14 +229,10 @@ tr:last-child td{border-bottom:0}
   </section>
 
   <section role="tabpanel" id="p-chasse" aria-labelledby="t-chasse" hidden>
+    <div class="panel hunt-hero" id="planHero"></div>
     <div class="panel">
-      <h2>Animaux ciblés</h2>
-      <div class="chips" id="planPick"></div>
-      <div class="toolbar"><button class="link" id="planClear">Tout retirer</button></div>
-    </div>
-    <div class="panel">
-      <h2>Armes à emporter</h2>
-      <div id="planGuns"></div>
+      <div class="phead"><h2>Choisis tes cibles</h2><button class="link" id="planClear">Tout retirer</button></div>
+      <div class="ptiles" id="planPick"></div>
     </div>
   </section>
 
@@ -448,18 +477,35 @@ function togglePlan(k){ prefs.plan = prefs.plan.includes(k) ? prefs.plan.filter(
 document.getElementById("planClear").onclick = ()=>{ prefs.plan=[]; savePrefs(); renderCards(); renderPlan(); };
 function renderPlan(){
   const sorted = allSpecies.slice().sort((a,b)=>spName(a).localeCompare(spName(b),"fr"));
-  document.getElementById("planPick").innerHTML = sorted.map(k=>
-    `<button class="btn ${prefs.plan.includes(k)?"solid":""}" data-plan="${k}" aria-pressed="${prefs.plan.includes(k)}">${esc(spName(k))}</button>`).join("");
-  const sel = prefs.plan;
-  const rows = sel.map(k=>{ const g=(prefs.guns[k]||[]).filter(Boolean);
-    return `<div class="barrow" style="grid-template-columns:minmax(120px,200px) 1fr"><span class="lab">${esc(spName(k))}</span><span>${g.length?g.map(x=>`<span class="chip gun">${esc(x)}</span>`).join(" "):`<span class="note">Aucune arme enregistrée · <button class="link" data-open="${k}">choisir</button></span>`}</span></div>`; });
+  document.getElementById("planPick").innerHTML = sorted.map(k=>{ const n=(bySp[k]||[]).length, on=prefs.plan.includes(k);
+    return `<button class="ptile ${n?"":"unh"}" data-plan="${k}" aria-pressed="${on}">${iconHTML(k)}<span class="nm">${esc(spName(k))}<span class="ct">${n?n+" prise"+(n>1?"s":""):"jamais chassé"}</span></span></button>`; }).join("");
+  const sel = prefs.plan.filter(k=>allSpecies.includes(k));
   const uniq = [...new Set(sel.flatMap(k=>(prefs.guns[k]||[]).filter(Boolean)))];
-  document.getElementById("planGuns").innerHTML = sel.length
-    ? `${uniq.length?`<div class="chips" style="margin-bottom:10px">${uniq.map(g=>`<span class="chip gun">${esc(g)}</span>`).join("")}</div>`:""}<div class="bars">${rows.join("")}</div>`
-    : `<div class="note">Les armes enregistrées pour les animaux choisis apparaîtront ici.</div>`;
+  const hero = document.getElementById("planHero");
+  if(!sel.length){
+    hero.innerHTML = `<div class="empty-hunt"><span class="big">◎</span><div><h2>Ta prochaine chasse</h2><div class="note">Choisis une ou plusieurs cibles ci-dessous (ou avec ＋ dans le Bestiaire) : tu verras ici leur fiche et les armes à mettre dans ton sac.</div></div></div>`;
+    return;
+  }
+  const cards = sel.map(k=>{
+    const st = speciesStats(k), g=(prefs.guns[k]||[]).filter(Boolean);
+    const best = st?st.bestT:0, next = best<5 ? best+1 : 0;
+    const goal = !st ? `Première prise à faire` : next ? `Prochain trophée : <b>${"★".repeat(next)} ${TIERS[next][0]}</b>` : `Trophée Diamant déjà obtenu`;
+    return `<div class="tcard" style="${best?tierVar(best):""}">
+      <button class="x" data-unplan="${k}" aria-label="Retirer ${esc(spName(k))}">✕</button>
+      <div class="head">${iconHTML(k)}<div><h3>${esc(spName(k))}</h3><div class="latin">${esc(latin(k))}</div></div></div>
+      <div class="tstats"><div><span>Prises</span><b>${st?st.rs.length:0}</b></div><div><span>Record</span><b>${st?kg(st.best.w):"—"}</b></div><div><span>Trophée</span><b>${best?`<span style="color:${TIERS[best][1]}">${"★".repeat(best)}</span>`:"—"}</b></div></div>
+      <div class="goal">🎯 ${goal}</div>
+      <div>${g.length?g.map(x=>`<span class="gunchip">${esc(x)}</span>`).join(" "):`<span class="note">Aucune arme enregistrée · <button class="link" data-open="${k}">choisir</button></span>`}</div>
+    </div>`; }).join("");
+  hero.innerHTML = `<div class="hero-top"><div><div class="eyebrow">Préparer une chasse</div><h2>Ta prochaine chasse</h2></div>
+      <div class="hero-kpis"><div><b>${sel.length}</b>cible${sel.length>1?"s":""}</div><div><b>${uniq.length}</b>arme${uniq.length>1?"s":""}</div></div></div>
+    <div class="bag"><span class="lbl">Dans le sac</span>${uniq.length?uniq.map(g=>`<span class="gunchip">${esc(g)}</span>`).join(""):`<span class="note">Enregistre une arme dans la fiche d'un animal pour la voir ici.</span>`}</div>
+    <div class="tcards">${cards}</div>`;
 }
 document.getElementById("planPick").addEventListener("click",e=>{ const b=e.target.closest("[data-plan]"); if(b) togglePlan(b.dataset.plan); });
-document.getElementById("planGuns").addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b) openSpecies(b.dataset.open); });
+document.getElementById("planHero").addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]"); if(o){ openSpecies(o.dataset.open); return; }
+  const x=e.target.closest("[data-unplan]"); if(x) togglePlan(x.dataset.unplan); });
 
 (function(){
   const keys = Object.keys(days).sort(); const max = Math.max(...Object.values(days));
@@ -532,7 +578,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","tr
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.11.30.2'
+VERSION = '2026.11.30.3'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
