@@ -1,0 +1,29 @@
+CARNET DU CHASSEUR - stats de Way of the Hunter
+================================================
+
+Rien à installer : Python est déjà inclus dans ce dossier.
+
+1. Décompresse le ZIP où tu veux (ex. Documents\CarnetDuChasseur).
+   (Clic droit sur le ZIP > Extraire tout…)
+2. Double-clique sur « Jouer avec le carnet.bat ».
+   -> Steam lance le jeu, et ton carnet s'ouvre dans le navigateur.
+   -> Pendant que tu joues, la page se met à jour toute seule à chaque
+      sauvegarde du jeu. Elle s'arrête 2 minutes après la fermeture du jeu.
+3. Pour juste regarder tes stats sans jouer : « Voir mes stats.bat ».
+
+Astuce : clic droit sur « Jouer avec le carnet.bat » > Afficher d'autres
+options > Envoyer vers > Bureau (créer un raccourci). Lance ensuite le jeu
+depuis ce raccourci.
+
+Si Windows affiche « Windows a protégé votre ordinateur » : clique sur
+« Informations complémentaires » puis « Exécuter quand même ».
+
+Mises à jour : à chaque lancement, le carnet vérifie s'il existe une nouvelle
+version et se met à jour tout seul (il faut juste être connecté à internet).
+
+L'outil ne modifie jamais ta sauvegarde : il la lit seulement.
+Fichiers créés à côté : carnet_du_chasseur.html (la page) et
+journal_de_chasse.json (les données brutes).
+
+En cas de souci, lance « Voir mes stats.bat » : la fenêtre affiche le message
+d'erreur, envoie-le-moi.

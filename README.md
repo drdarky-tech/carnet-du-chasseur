@@ -1,0 +1,25 @@
+# Carnet du chasseur
+
+Bestiaire et statistiques pour **Way of the Hunter** (PC), lus directement dans la sauvegarde du jeu.
+L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_chasseur.html`.
+
+- Bestiaire par espèce : prises, mâles/femelles, records, poids total, tirs mortels, armes enregistrées
+- Trophées : taxidermies (avec l'animal exposé), grille des trophées, albinos et animaux rares
+- Statistiques et journal de chasse complet
+- Mode direct pendant que tu joues (`--watch`)
+
+## Utilisation
+
+Télécharge la version prête à l'emploi (Python inclus), décompresse-la, puis lance
+`Jouer avec le carnet.bat` ou `Voir mes stats.bat`. Voir `LISEZMOI.txt`.
+
+Le carnet se met à jour tout seul au lancement à partir de `woth_stats.py` sur la branche `main`.
+Pour publier une nouvelle version, augmente `VERSION` dans `woth_stats.py`.
+
+## Développement
+
+`template.html` est la page ; elle est intégrée dans `woth_stats.py` (`TEMPLATE = r'''...'''`).
+Après toute modification de la page, réintègre-la dans le script.
+Dépendance : `pip install pyooz` (décompression Oodle).
+
+Logos de secours : [game-icons.net](https://game-icons.net) (CC BY 3.0).
