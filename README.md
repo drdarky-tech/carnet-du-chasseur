@@ -3,10 +3,10 @@
 Bestiaire et statistiques pour **Way of the Hunter** (PC), lus directement dans la sauvegarde du jeu.
 L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_chasseur.html`.
 
-- Bestiaire par espèce : prises, mâles/femelles, records, poids total, tirs mortels, armes enregistrées
+- Bestiaire des 60 espèces du jeu, rangées par DLC (28 dans le jeu de base, 32 dans les DLC) : prises, mâles/femelles, records, poids total, tirs mortels, armes enregistrées
 - Trophées : taxidermies (avec l'animal exposé), grille des trophées, albinos et animaux rares
 - Statistiques, prises d'un jour précis (résumé ou détail) et journal de chasse complet
-- Cartes à collectionner : chaque prise donne un booster (photos chargées depuis Wikipédia)
+- Cartes à collectionner : chaque prise donne un booster, avec des exclus DLC (photos chargées depuis Wikipédia)
 - Mode direct pendant que tu joues (`--watch`)
 
 ## Utilisation
