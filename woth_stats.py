@@ -143,6 +143,17 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:.76rem;padding:2px 8px;border:1px solid var(--line);color:var(--ink);background:rgba(0,0,0,.2)}
 .dlc{display:inline-block;vertical-align:middle;font-family:var(--display);font-weight:600;font-size:.7rem;line-height:1.3;letter-spacing:.08em;padding:0 5px;border-radius:3px;background:var(--dlc);color:#0c1a17}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.mapc{border:1px solid var(--line);background:rgba(0,0,0,.2);padding:14px;display:flex;flex-direction:column;gap:7px}
+.mapc.none{opacity:.6} .mapc h3{display:flex;align-items:center;gap:8px}
+.mrow{display:grid;grid-template-columns:104px 1fr 48px;gap:10px;align-items:center;font-size:.9rem}
+.mrow .lab{color:var(--tier);font-family:var(--display);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap} .mrow .fill{background:var(--tier)}
+.mrow b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums} .mrow.full b{color:var(--tier)} .mrow.full b::before{content:"✓ "}
+.mapc summary{cursor:pointer;color:var(--muted);font-size:.85rem;margin-top:4px}
+.mlist{display:flex;flex-direction:column;margin-top:8px}
+.mlist button{font:inherit;font-size:.88rem;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:6px 2px;cursor:pointer}
+.mdots{display:flex;gap:3px;flex:none} .mdots i{font-style:normal;font-size:.72rem;width:28px;text-align:center;padding:1px 0;border:1px solid var(--line);color:var(--muted);opacity:.55} .mdots i.on{background:var(--tier);border-color:var(--tier);color:var(--gold-ink);font-weight:600;opacity:1}
+.mlist button:hover{color:var(--gold)}
 .grp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .grp:first-child{margin-top:0} .grp h3{color:var(--gold)}
 .kpi b small{font-size:1.1rem;color:var(--muted)}
@@ -367,6 +378,11 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <h2>Taxidermie</h2>
       <div class="note">Les animaux empaillés de ta collection, comme dans l’assistant de taxidermie du jeu. Ceux que tu jettes disparaissent tout seuls.</div>
       <div class="rgrid" id="taxiGrid"></div>
+    </div>
+    <div class="panel">
+      <h2>Progression par carte</h2>
+      <div class="note">Pour chaque carte, le nombre d'espèces dont tu as décroché chaque trophée. Chaque trophée compte uniquement pour son palier : un Or ne valide pas l'Argent. Seules les prises faites sur cette carte comptent.</div>
+      <div class="mapgrid" id="mapProg"></div>
     </div>
     <div class="panel">
       <h2>Suivi des trophées</h2>
@@ -877,6 +893,23 @@ document.getElementById("trophyMatrix").innerHTML = trophyGrid(Object.keys(bySp)
     const best = rs.length ? rs.reduce((a,b)=>b.w>a.w?b:a) : null, m = rs.filter(r=>r.sex==="M").length;
     const st = rs.length ? `${rs.length} prise${rs.length>1?"s":""} (♂ ${m} · ♀ ${rs.length-m}) · record ${kg(best.w)}` : (lost ? `${lost} perdu${lost>1?"s":""}, jamais récupéré` : "Pas encore abattu");
     return `<div class="rcard ${rs.length?"got":""}">${iconHTML(k)}<div><b>${esc(spName(k))}</b><span class="chip rare">${esc(RARE[v]||v)}</span><div class="st">${st}</div></div></div>`; }).join("");
+})();
+/* Progression des trophées par carte du jeu : trophées exacts obtenus par espèce sur cette carte (un Or ne compte pas pour l'Argent) */
+(function(){
+  const got = {};   /* carte → espèce → nombre de prises par trophée (indice 0 = sans trophée) */
+  R.forEach(r=>{ const g=regionOf(r.map); if(g){ const b=(got[g] ||= {}); (b[r.sp] ||= [0,0,0,0,0,0])[Math.min(5,r.t||0)]++; } });
+  const box = document.getElementById("mapProg");
+  box.innerHTML = Object.entries(REGIONS).map(([g,[name,dlc]])=>{
+    const b = got[g]||{}, tiers = k => b[k] ? [1,2,3,4,5].filter(n=>b[k][n]) : [], l = [...new Set([...GAME_SPECIES.filter(k=>regionsOf(k).includes(g)), ...Object.keys(b)])];
+    const rows = [1,2,3,4,5].map(n=>{ const c=l.filter(k=>b[k]&&b[k][n]).length;
+      return `<div class="mrow ${c===l.length?"full":""}" style="${tierVar(n)}"><span class="lab">${n}★ ${TIERS[n][0]}</span><div class="track"><div class="fill" style="width:${c/l.length*100}%"></div></div><b>${c}/${l.length}</b></div>`; }).join("");
+    const list = l.slice().sort((x,y)=>tiers(y).length-tiers(x).length || !!b[y]-!!b[x] || spName(x).localeCompare(spName(y),"fr")).map(k=>
+      `<button data-open="${k}"><span>${esc(spName(k))}</span>${b[k]?`<span class="mdots">${[1,2,3,4,5].map(n=>`<i class="${b[k][n]?"on":""}" style="${tierVar(n)}" title="${TIERS[n][0]} : ${b[k][n]||"à décrocher"}">${n}★</i>`).join("")}</span>`:`<span class="note">Pas encore chassé ici</span>`}</button>`).join("");
+    return `<div class="mapc ${Object.keys(b).length?"":"none"}"><h3>${esc(name)}${dlc?` <span class="dlc">DLC</span>`:""}</h3>
+      <div class="note">${Object.keys(b).length} / ${l.length} espèces chassées</div>${rows}
+      <details data-map="${g}" ${(prefs.mapOpen||[]).includes(g)?"open":""}><summary>Voir les ${l.length} espèces</summary><div class="mlist">${list}</div></details></div>`; }).join("");
+  box.addEventListener("click",e=>{ const o=e.target.closest("[data-open]"); if(o) openSpecies(o.dataset.open); });
+  box.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{ prefs.mapOpen=[...box.querySelectorAll("details[open]")].map(x=>x.dataset.map); savePrefs(); }));
 })();
 /* Taxidermie */
 function renderTaxi(){
@@ -1463,7 +1496,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","tr
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.22.4'
+VERSION = '2026.12.22.5'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
