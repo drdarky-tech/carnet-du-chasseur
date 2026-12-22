@@ -398,7 +398,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
   <section role="tabpanel" id="p-cartes" aria-labelledby="t-cartes" hidden>
     <div class="panel">
       <div class="phead"><h2>Boosters à ouvrir</h2><button class="link" id="openAll">Tout ouvrir</button></div>
-      <div class="note">Chaque animal prélevé donne un booster de sa famille : 3 cartes tirées parmi les animaux du jeu de cette famille, leurs fourrures rares et une vingtaine d'autres espèces du monde entier. Les animaux du jeu sont <b style="color:#b9c1b5">● communs</b>, les espèces du monde <b style="color:#5fa8e8">◆ rares</b>, les animaux des DLC <b style="color:#4fd1b5">⬢ exclus DLC</b> (tu peux les tirer même sans avoir le DLC, et une chasse sur une carte DLC en garantit un), les fourrures rares <b style="color:#ff9a5c">✦ ultra rares</b> (3 %). Les doublons sont détruits en fragments, qui servent à acheter des Méga packs. Ta note de chasse décide de la brillance des cartes, de Pierre à Diamant.</div>
+      <div class="note">Chaque animal prélevé donne un booster de sa famille : 3 cartes tirées parmi les animaux du jeu de cette famille, leurs fourrures rares et une vingtaine d'autres espèces du monde entier. Les animaux du jeu sont <b style="color:#b9c1b5">● communs</b>, les espèces du monde <b style="color:#5fa8e8">◆ rares</b>, les animaux des DLC <b style="color:#4fd1b5">⬢ exclus DLC</b> (uniquement dans les boosters gagnés en chassant sur la carte du DLC, avec une exclu garantie à chaque fois), les fourrures rares <b style="color:#ff9a5c">✦ ultra rares</b> (3 %). Les doublons sont détruits en fragments, qui servent à acheter des Méga packs. Ta note de chasse décide de la brillance des cartes, de Pierre à Diamant.</div>
       <div class="shelf" id="shelf"></div>
     </div>
     <div class="panel">
@@ -412,7 +412,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
         <select id="cfOwn" aria-label="Possession"><option value="">Toutes les cartes</option><option value="own">Mes cartes</option><option value="miss">Cartes manquantes</option><option value="game">Animaux du jeu</option></select>
         <select id="cfVer" aria-label="Brillance"><option value="">Toutes les brillances</option></select>
       </div>
-      <div><h3 style="margin-bottom:8px">Exclus DLC</h3><div class="dlcbar" id="dlcBar"></div></div>
+      <div><h3>Exclus DLC</h3><div class="note" style="margin:2px 0 8px">À gagner uniquement en chassant sur la carte du DLC. Clique sur un DLC pour voir ses cartes.</div><div class="dlcbar" id="dlcBar"></div></div>
       <div id="album"></div>
       <div class="credits">Photos : Wikipédia et Wikimedia Commons, chargées depuis Internet. Auteur et licence de chaque photo dans la fiche de la carte.</div>
     </div>
@@ -1160,9 +1160,11 @@ const VERS = [null,["Pierre","#9b9384"],["Bronze","#c0814f"],["Argent","#c3cad2"
 const ODDS = [null,[78,18,3.5,.5,0],[60,28,9,2.5,.5],[42,34,17,6,1],[28,36,24,10,2],[15,33,32,15,5]];
 /* Rareté des espèces : animaux du jeu courants, espèces du monde rares, fourrures rares ultra rares */
 const RARITY = {game:["Commune","●","#b9c1b5",50], world:["Rare","◆","#5fa8e8",47], dlc:["Exclu DLC","⬢","#4fd1b5",20], fur:["Ultra rare","✦","#ff9a5c",3]};
-const DLC_SHARE = 2;                          /* % par animal DLC de la famille (max 20 %), pris sur les espèces du monde */
+const DLC_SHARE = 2;                          /* % par animal DLC de la famille (max 20 %), dans un booster gagné sur une carte DLC, en plus de l'exclu garantie */
 const GAME_SHARE = 12;                        /* % de cartes communes par animal du jeu de la famille (max 50 %) */
 const rarOf = c => c.fur ? "fur" : !c.game ? "world" : isDlc(c.game) ? "dlc" : "game";
+const isDlcCard = c => !!c.game && isDlc(c.game);
+const inDlc = (c,g) => !!c.game && isDlc(c.game) && (g==="dlc" || regionsOf(c.game).includes(g));
 const MAX_COPIES = 1;                          /* au-delà, un doublon est détruit en fragments */
 const FRAG_GAIN = [0,1,1,2,4,8];
 const MEGA_COST = 400;                         /* prix du Méga pack en fragments (à régler) */
@@ -1213,9 +1215,11 @@ function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imu
 if(!tcg.start){ tcg.start = DATA.generated; saveTcg(); }
 const packKey = r => `${r.d}|${r.raw}|${r.w}|${r.q}`;
 const oldR = R.filter(r=>r.d<=tcg.start);
+/* DLC où l'animal a été chassé ("" pour le jeu de base) */
+const packDlc = r => { const g=regionOf(r.map); return g ? (REGIONS[g][1] ? g : "") : isDlc(r.sp) ? regionsOf(r.sp)[0] : ""; };
 function buildPacks(){
   const list = [...oldR.slice(-WELCOME), ...R.filter(r=>r.d>tcg.start)].map(r=>{ const c=speciesCard(r.sp);
-    return {key:packKey(r), r, fam:c?c.fam:null, tier:Math.max(1,r.s||0), dlc:(REGIONS[regionOf(r.map)]||[])[1] ? regionOf(r.map) : ""}; });
+    return {key:packKey(r), r, fam:c?c.fam:null, tier:Math.max(1,r.s||0), dlc:packDlc(r)}; });
   for(let i=0;i<tcg.megaBought;i++) list.push({key:"mega|"+i, fam:null, tier:MEGA_TIER, mega:true});
   return list;
 }
@@ -1225,7 +1229,8 @@ const unopened = () => PACKLIST.filter(p=>!openedSet.has(p.key));
 
 function drawPack(p){
   const rand = rng(hashStr(p.key)), odds = ODDS[p.tier];
-  const pool = p.fam ? FAM[p.fam].cards : CARDS;
+  /* Les cartes DLC ne sortent que d'une chasse sur une carte de ce DLC : ni les autres boosters, ni les Méga packs */
+  const pool = (p.fam ? FAM[p.fam].cards : CARDS).filter(c=>!isDlcCard(c) || (p.dlc && inDlc(c,p.dlc)));
   const byR = {game:[],world:[],dlc:[],fur:[]}; pool.forEach(c=>byR[rarOf(c)].push(c));
   const w = {game:p.fam ? Math.min(RARITY.game[3], GAME_SHARE*byR.game.length) : RARITY.game[3], dlc:Math.min(RARITY.dlc[3], DLC_SHARE*byR.dlc.length), fur:RARITY.fur[3]};
   w.world = 100 - w.game - w.dlc - w.fur;
@@ -1237,7 +1242,7 @@ function drawPack(p){
     let cat = pickCat(), v = pickV();
     if(p.mega && i===n-1){ if(cat==="game") cat="world"; if(v<4) v=4; }   /* Méga pack : au moins une Rare en Or ou mieux */
     let list = byR[cat];
-    if(i===0 && p.dlc && byR.dlc.length){ list = byR.dlc.filter(c=>regionsOf(c.game).includes(p.dlc)); if(!list.length) list = byR.dlc; }   /* chasse sur une carte DLC : une exclu garantie */
+    if(i===0 && p.dlc) list = byR.dlc.length ? byR.dlc : CARDS.filter(c=>!c.fur && inDlc(c,p.dlc));   /* une exclu garantie, de la famille si possible */
     const c = list[Math.floor(rand()*list.length)];
     return {id:c.id, v};
   });
@@ -1316,13 +1321,13 @@ function renderShelf(){
 }
 let albumObs = null;
 const DLCS = Object.keys(REGIONS).filter(k=>REGIONS[k][1]);
-const inDlc = (c,g) => !!c.game && isDlc(c.game) && (g==="dlc" || regionsOf(c.game).includes(g));
 const inSet = (c,g) => !g || (g==="base" ? !!c.game && !isDlc(c.game) : inDlc(c,g));
 function renderAlbum(){
-  const own = CARDS.filter(c=>bestV(c.id)).length, ownV = CARDS.reduce((s,c)=>s+ownedV(c.id).length,0);
-  document.getElementById("collTitle").textContent = `Collection · ${ownV} / ${CARDS.length*5}`;
-  document.getElementById("collFill").style.width = (ownV/(CARDS.length*5)*100)+"%";
-  document.getElementById("collSub").textContent = `${own} espèces sur ${CARDS.length} · chaque carte existe en 5 brillances : Pierre, Bronze, Argent, Or, Diamant`;
+  /* Les cartes DLC ont leurs propres barres : la collection principale reste terminable sans DLC */
+  const main = CARDS.filter(c=>!isDlcCard(c)), own = main.filter(c=>bestV(c.id)).length, ownV = main.reduce((s,c)=>s+ownedV(c.id).length,0);
+  document.getElementById("collTitle").textContent = `Collection · ${ownV} / ${main.length*5}`;
+  document.getElementById("collFill").style.width = (ownV/(main.length*5)*100)+"%";
+  document.getElementById("collSub").textContent = `${own} espèces sur ${main.length}, hors DLC · chaque carte existe en 5 brillances : Pierre, Bronze, Argent, Or, Diamant`;
   document.getElementById("frags").innerHTML = `◆ ${tcg.frags}<small>fragments</small>`;
   const ff = cfFam.value, ow = cfOwn.value, fv = +cfVer.value;
   document.getElementById("dlcBar").innerHTML = DLCS.map(g=>{ const l=CARDS.filter(c=>inDlc(c,g)), got=l.reduce((s,c)=>s+ownedV(c.id).length,0);
@@ -1355,7 +1360,7 @@ document.getElementById("dlcBar").addEventListener("click",e=>{ const b=e.target
 
 function showPack(p){
   const f = p.fam ? FAM[p.fam] : {name:"Méga pack", emoji:"✦", color:"#8fd3ff"};
-  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">${p.mega?"Toutes les familles":"Booster de famille"}</div><h2 id="dlgTitle">${esc(f.name)}</h2>
+  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">${p.mega?"Toutes les familles":p.dlc?"Booster DLC · "+esc(REGIONS[p.dlc][0]):"Booster de famille"}</div><h2 id="dlgTitle">${esc(f.name)}</h2>
     <div class="note">${p.r?`${esc(spName(p.r.sp))} prélevé le ${p.r.date.toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})} · note de chasse ${"★".repeat(p.r.s||0)||"aucune"}`:"Acheté avec tes fragments"}</div></div>
     <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
     <div class="opening" id="opening"><button class="bigpack" id="bigpack" style="--pc:${f.color};--sc:${VERS[p.tier][1]}"><span class="em">${f.emoji}</span><b>${esc(f.name)}</b><span class="st">${"★".repeat(p.tier)}</span></button>
@@ -1400,7 +1405,7 @@ function showCard(id, v){
     <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
     <div class="zoom"><div class="tcbox">${cardHTML(id,v,!ov.length)}</div><div class="side">
       <div class="vers">${[1,2,3,4,5].map(x=>`<button data-v="${x}" class="${ov.includes(x)?"own":""}" style="--vc:${VERS[x][1]}" aria-pressed="${x===v}">${VERS[x][0]}${tcg.coll[id+"#"+x]>1?" ×"+tcg.coll[id+"#"+x]:""}</button>`).join("")}</div>
-      <div class="note">${ov.length?(owned?`Tu as ${n} exemplaire${n>1?"s":""} de cette version. Au-delà de ${MAX_COPIES}, les doublons sont détruits en fragments.`:"Tu n'as pas encore cette version."):"Tu n'as pas encore cette carte. Prélève un animal de la famille des "+esc(f.name)+" pour avoir une chance de la tirer."}</div>
+      <div class="note">${ov.length?(owned?`Tu as ${n} exemplaire${n>1?"s":""} de cette version. Au-delà de ${MAX_COPIES}, les doublons sont détruits en fragments.`:"Tu n'as pas encore cette version."):isDlcCard(c)?"Tu n'as pas encore cette carte. Elle se gagne uniquement en chassant dans "+esc(regionsOf(c.game).map(x=>REGIONS[x][0]).join(" ou "))+" (DLC).":"Tu n'as pas encore cette carte. Prélève un animal de la famille des "+esc(f.name)+" pour avoir une chance de la tirer."}</div>
       <div class="note"><b style="color:${RARITY[rarOf(c)][2]}">${RARITY[rarOf(c)][1]} ${RARITY[rarOf(c)][0]}</b> · ${c.fur?(isDlc(c.game)?"fourrure rare d'un animal DLC":"fourrure rare d'un animal du jeu"):c.game?(isDlc(c.game)?"se chasse avec "+esc(regionsOf(c.game).map(x=>REGIONS[x][0]).join(" ou "))+" (DLC)":"cet animal se chasse dans le jeu"):"espèce du monde, absente du jeu"}</div>
       ${ov.length?`<div class="credit" id="credit">Photo en cours de chargement…</div>`:""}
     </div></div>`;
