@@ -421,7 +421,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="toolbar" style="margin-bottom:10px">
         <select id="liveSp" aria-label="Espèce"></select>
         <select id="liveSex" aria-label="Sexe"><option value="M">Mâles</option><option value="F">Femelles</option><option value="">Mâles et femelles</option></select>
-        <select id="liveSort" aria-label="Trier par"><option value="s">Meilleur score</option><option value="q">Meilleure qualité</option><option value="a">Plus âgés</option></select>
+        <select id="liveSort" aria-label="Trier par"><option value="s">Meilleur trophée</option><option value="q">Meilleure qualité</option><option value="a">Plus âgés</option></select>
         <span class="note" id="liveCount" aria-live="polite"></span>
       </div>
       <div class="tablebox"><table style="min-width:560px">
@@ -686,6 +686,8 @@ function scoreRule(k){
   sol.sort((a,b)=>a[0]-b[0]);
   return ruleCache[k] = sol.length && sol.every(s=>s[2]===sol[0][2]&&Math.abs(s[1]-sol[0][1])<=1) ? [sol[0][1],sol[0][2]] : null;
 }
+/* Le score de départ change selon l'espèce (cougar 344, élan 101) : pour comparer deux espèces, part du chemin entre ce départ et 500. */
+const scorePart = (k,s) => { const rule = s ? scoreRule(k) : null; return rule ? (s-rule[0])/(SCORE_MAX-rule[0]) : 0; };
 /* Début de chaque rang (indice 1 à 5) : [au plus tôt, au plus tard]. Les prises du journal resserrent les rangs pas encore connus. */
 const rankCache = {};
 function ranks(k){
@@ -1046,7 +1048,7 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
 (function(){
   const day = r => r.d ? new Date(r.d).toLocaleDateString("fr-FR") : "", pts = r => r.sc?`score ${fmt(r.sc,0)}`:"";
   const st = n => `<span class="stars">${"★".repeat(n)}</span>`;
-  const worst = (a,b) => (b.sc||0)-(a.sc||0) || b.w-a.w;
+  const worst = (a,b) => (b.t||0)-(a.t||0) || scorePart(b.sp,b.sc)-scorePart(a.sp,a.sc) || b.w-a.w;
   /* mâle prometteur tué trop jeune : ce qu'il aurait valu à l'âge maximum, avec la même qualité */
   const young = R.filter(r=>r.sex==="M"&&r.t&&r.sc).map(r=>{ const rule=scoreRule(r.sp); if(!rule||r.a>=rule[1]) return null;
     const top=Math.round(scoreAt(rule,r.q,rule[1])), o=rankOdds(r.sp,top); return {...r,top,o,lost:top-r.sc}; }).filter(x=>x&&x.o.n>=4&&x.o.n>x.t).sort((a,b)=>b.o.n-a.o.n||b.lost-a.lost);
@@ -1094,7 +1096,7 @@ const oddsHTML = o => !o ? "–" : o.p>=.995 ? `<span class="stars">${"★".repe
   let max = 40;
   function render(){
     const l = L.filter(a=>(!F.sp.value||a.sp===F.sp.value)&&(!F.sex.value||a.sex===F.sex.value));
-    l.sort((a,b)=>F.sort.value==="s" ? b.s-a.s||b.q-a.q : F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
+    l.sort((a,b)=>F.sort.value==="s" ? (b.o?b.o.n:0)-(a.o?a.o.n:0)||scorePart(b.sp,b.s)-scorePart(a.sp,a.s)||b.q-a.q : F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
     $("liveCount").textContent = `${nb(l.length)} ${l.length>1?"animaux":"animal"}`;
     $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}</td><td>${oddsHTML(a.o)}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="7" class="note">Aucun animal avec ces filtres.</td></tr>`;
     $("liveMore").hidden = l.length<=max;
