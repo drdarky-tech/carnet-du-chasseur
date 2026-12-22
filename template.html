@@ -51,10 +51,11 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .card:hover{border-color:var(--gold);transform:translateY(-1px)}
 .card{border-left:4px solid var(--tier,var(--line))} .card .icon,.dlg .icon{border-color:var(--tier,var(--gold));box-shadow:0 0 0 1px var(--tier,transparent),0 0 14px -4px var(--tier,transparent)}
 .tier{display:inline-block;padding:1px 8px;border:1px solid var(--tier);color:var(--tier);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-family:var(--display)}
-.tgrid{display:grid;grid-template-columns:minmax(110px,1.4fr) repeat(5,minmax(44px,1fr));gap:4px;align-items:center}
+.tgrid{display:grid;grid-template-columns:minmax(110px,1.4fr) repeat(8,minmax(44px,1fr));gap:4px;align-items:center}
 .tgrid .h{font-size:.75rem;color:var(--muted);text-align:center;letter-spacing:.06em}
 .tgrid .c{text-align:center;padding:6px 0;border:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--muted);background:rgba(0,0,0,.18)}
 .tgrid .c.on{color:var(--gold-ink);font-weight:600;background:var(--tier);border-color:var(--tier)}
+.tgrid .c.zero{color:var(--ink)} .tgrid .c.tot{color:var(--gold);font-weight:600;border-color:var(--gold)}
 .tgrid .lab{font-size:.92rem;display:flex;align-items:center;gap:8px;min-width:0}
 .tgrid .lab .icon{width:28px;height:28px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px;margin-top:12px}
@@ -179,6 +180,118 @@ tr:last-child td{border-bottom:0}
 .doing div{border:1px solid var(--line);padding:8px 10px;background:rgba(0,0,0,.2);display:flex;justify-content:space-between;gap:8px}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+/* ===== Prises d'un jour ===== */
+.dbar{cursor:pointer;outline:none} .dbar .hit{fill:transparent} .dbar .bar{fill:#d9b15f;opacity:.55}
+.dbar:hover .hit{fill:rgba(217,177,95,.08)} .dbar[aria-pressed="true"] .hit{fill:rgba(217,177,95,.14)}
+.dbar:hover .bar,.dbar[aria-pressed="true"] .bar{opacity:1} .dbar[aria-pressed="true"] .dl{fill:#d9b15f;font-weight:600}
+.dbar:focus-visible .hit{stroke:#d9b15f;stroke-width:2}
+.dayhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.dayhead h2::first-letter{text-transform:uppercase}
+.dayhead input[type="date"]{font:inherit;padding:6px 10px;border:1px solid var(--line);background:var(--panel-solid);color:var(--ink);border-radius:3px;color-scheme:dark}
+.dayhead .btn:disabled{opacity:.35;cursor:default;background:transparent}
+.seg2{display:flex} .seg2 .btn+.btn{border-left:0} .seg2 .btn[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink)}
+.dayfacts{grid-template-columns:repeat(4,minmax(0,1fr))} .dayfacts .fact b .tier{display:inline-block;color:var(--tier);font-size:.9rem;letter-spacing:.06em}
+@media (max-width:760px){.dayfacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dsp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+/* ===== Cartes à collectionner ===== */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.pile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
+.pile:hover:not(:disabled){border-color:var(--pc);transform:translateY(-2px)}
+.pile:disabled{cursor:default;opacity:.4}
+.pile .nb{position:absolute;top:6px;right:8px;font-family:var(--display);font-size:1.3rem;line-height:1;color:var(--pc)}
+.pile .lb{font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:.95rem}
+.pile .st{font-size:.75rem;color:var(--muted)}
+.mini-pack{width:48px;height:64px;border-radius:4px;display:grid;place-items:center;font-size:1.5rem;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 85%,#fff 15%),color-mix(in srgb,var(--pc) 50%,#000 50%));box-shadow:4px -4px 0 -1px color-mix(in srgb,var(--pc) 40%,#000 60%),0 6px 14px -6px var(--pc)}
+.pile.mega{--pc:#8fd3ff;border-style:dashed}
+.tcg-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.prog{flex:1;min-width:200px}
+.prog .track{height:10px;margin-top:6px}
+.frags{font-family:var(--display);font-size:1.3rem;color:#8fd3ff;letter-spacing:.04em}
+.frags small{font-family:var(--body);font-size:.78rem;color:var(--muted);letter-spacing:0;margin-left:4px}
+.fam-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.fam-head h3{color:var(--fc)} .fam-head .note{margin-left:auto}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.slot-c{position:relative;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.slot-c .qty{position:absolute;top:-6px;right:-6px;z-index:3;background:var(--gold);color:var(--gold-ink);font-family:var(--display);font-size:.8rem;padding:0 7px;border-radius:10px}
+.slot-c .new{position:absolute;top:-7px;left:-5px;z-index:3;background:#e2574c;color:#fff;font-family:var(--display);font-size:.75rem;letter-spacing:.08em;padding:0 6px;text-transform:uppercase}
+.vdots{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:3px;background:var(--bg);padding:2px 5px;border-radius:8px}
+.vdots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12)}
+.vdots i.on{background:var(--vc)}
+/* La carte */
+.tc{--vc:#9b9384;position:relative;width:100%;aspect-ratio:63/88;border-radius:9px;padding:6px;display:flex;flex-direction:column;overflow:hidden;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--vc) 70%,#fff 30%),var(--vc) 40%,color-mix(in srgb,var(--vc) 50%,#000 50%));
+  box-shadow:0 8px 20px -10px #000,0 0 0 1px rgba(0,0,0,.5);color:#f3efe4;font-size:11px;line-height:1.25;container-type:inline-size}
+.tc-in{flex:1;display:flex;flex-direction:column;gap:3px;background:linear-gradient(180deg,#1b2620,#121a16);border-radius:5px;padding:5px;min-height:0;border:1px solid rgba(0,0,0,.45)}
+.tc-top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.tc-name{font-family:var(--display);font-weight:600;text-transform:uppercase;letter-spacing:.04em;font-size:max(10px,7.6cqw);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-fam{flex:none;font-size:max(10px,7cqw)}
+.tc-photo{position:relative;flex:none;aspect-ratio:3/2;border-radius:3px;overflow:hidden;border:1px solid color-mix(in srgb,var(--vc) 60%,#000 40%);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--fc,#d9b15f) 35%,transparent),transparent 70%),#1a241f;display:grid;place-items:center}
+.tc-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.tc-photo .ph{font-size:2.4rem;opacity:.5}
+.tc-photo .fur{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#ffd36e;font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:max(8px,5.6cqw);padding:0 5px;border-radius:2px}
+.tc-photo .game{position:absolute;right:4px;top:4px;background:rgba(0,0,0,.6);color:var(--gold);font-size:max(8px,5.4cqw);padding:0 5px;border-radius:2px;font-family:var(--display);letter-spacing:.06em}
+img.f-Albino{filter:grayscale(1) brightness(1.55) contrast(.85)}
+img.f-Melanistic{filter:grayscale(.6) brightness(.38) contrast(1.3)}
+img.f-Hollywood{filter:sepia(.7) hue-rotate(-15deg) saturate(1.6) contrast(1.1)}
+img.f-Leucistic{filter:grayscale(.8) brightness(1.4)}
+img.f-Piebald{filter:contrast(1.5) saturate(.5)}
+.tc-lat,.tc-info,.tc-top{flex:none}
+.tc-lat{font-style:italic;color:#a3a99b;font-size:max(8px,5.6cqw);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-info{display:grid;grid-template-columns:auto 1fr;gap:0 5px;font-size:max(8px,5.6cqw)}
+.tc-info>span{color:#a3a99b} .tc-info .uicn{color:#111} .tc-info b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uicn{display:inline-block;padding:0 4px;border-radius:2px;font-family:var(--display);font-weight:600;color:#111;font-size:max(8px,5.6cqw)}
+.tc-txt{font-size:max(8px,5.8cqw);color:#d6d0c2;border-top:1px solid rgba(214,190,140,.18);padding-top:3px;overflow:hidden;flex:1;min-height:0}
+@container (max-width:200px){.tc-info .sz{display:none}}
+.tc-foot{display:flex;justify-content:space-between;align-items:center;font-family:var(--display);text-transform:uppercase;letter-spacing:.1em;font-size:max(8px,5.6cqw);color:#1b1408;padding:3px 2px 0}
+.tc-foot .rar{background:rgba(0,0,0,.55);color:var(--rr);padding:0 5px;border-radius:6px;letter-spacing:.04em;text-shadow:none}
+.tc.v3 .tc-foot,.tc.v4 .tc-foot,.tc.v5 .tc-foot{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tc.v3::after,.tc.v4::after,.tc.v5::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.3;
+  background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.7) 45%,transparent 55%);background-size:250% 250%;animation:holo 4s linear infinite}
+.tc.v4::after{opacity:.5}
+.tc.v5{background:conic-gradient(from 0deg,#ff7a7a,#ffd36e,#8cf0a8,#6ecbff,#c99cff,#ff7a7a)}
+.tc.v5::after{opacity:.55;background:linear-gradient(115deg,#ff5f6d,#ffc371,#7cf29c,#5fc8ff,#c18cff,#ff5f6d);background-size:300% 300%;mix-blend-mode:overlay}
+.tc.v4 .tc-name{color:#ffe08a}
+@keyframes holo{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.tc.missing{background:repeating-linear-gradient(45deg,#1d2621,#1d2621 6px,#18201c 6px,#18201c 12px);box-shadow:inset 0 0 0 1px var(--line)}
+.tc.missing>*{opacity:0}
+.tc.missing::before{content:attr(data-lab);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;font-family:var(--display);font-size:1rem;color:rgba(214,190,140,.35);letter-spacing:.06em;text-transform:uppercase;white-space:pre-line}
+.tc.missing{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 35%,transparent)}
+.tc.missing::after{display:none}
+/* Ouverture */
+.opening{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
+.bigpack{--pc:#c0814f;width:170px;height:240px;border-radius:10px;border:0;cursor:pointer;position:relative;color:#fff;font:inherit;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 80%,#fff 20%),var(--pc) 45%,color-mix(in srgb,var(--pc) 45%,#000 55%));
+  box-shadow:0 18px 40px -16px var(--pc),inset 0 0 0 2px rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;animation:float 2.6s ease-in-out infinite}
+.bigpack::before{content:"";position:absolute;left:0;right:0;top:22px;border-top:2px dashed rgba(255,255,255,.45)}
+.bigpack .em{font-size:3.4rem;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.bigpack b{font-family:var(--display);font-size:1.3rem;letter-spacing:.12em;text-transform:uppercase;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.bigpack .st{letter-spacing:2px;color:var(--sc,#fff)}
+.bigpack.tear{animation:tear .55s ease-in forwards}
+@keyframes float{50%{transform:translateY(-6px) rotate(-1deg)}}
+@keyframes tear{30%{transform:scale(1.06) rotate(2deg)}60%{transform:scale(1.06) rotate(-3deg)}100%{transform:scale(1.3);opacity:0}}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,180px));justify-content:center;gap:14px;width:100%}
+.flip{perspective:900px;background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;position:relative;animation:deal .4s ease-out backwards}
+.flip .inner{position:relative;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.flip .back,.flip .front{backface-visibility:hidden}
+.flip .front{position:absolute;inset:0;transform:rotateY(180deg);text-align:left}
+.flip .back{aspect-ratio:63/88;border-radius:9px;background:radial-gradient(circle at 50% 50%,rgba(217,177,95,.35),transparent 55%),repeating-linear-gradient(45deg,#22302a 0 8px,#1a251f 8px 16px);border:3px solid var(--gold);display:grid;place-items:center;font-family:var(--display);color:var(--gold);letter-spacing:.2em;font-size:.9rem}
+.flip.glow .back{box-shadow:0 0 22px 2px var(--gc)}
+.flip .tag{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);z-index:3;font-family:var(--display);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;padding:0 7px;white-space:nowrap;opacity:0;transition:opacity .3s .4s}
+.flip.on .tag{opacity:1}
+.tag.n{background:#e2574c;color:#fff} .tag.d{background:#2c3a33;color:#ece6d8} .tag.f{background:#2c3a33;color:#8fd3ff}
+@keyframes deal{from{transform:translateY(30px) scale(.8);opacity:0}}
+.zoom{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.zoom .tcbox{width:min(280px,100%)}
+.zoom .side{flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px}
+.vers{display:flex;gap:6px;flex-wrap:wrap}
+.vers button{font:inherit;font-size:.82rem;padding:3px 9px;border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--muted);cursor:pointer}
+.vers button.own{color:var(--ink);border-color:var(--vc)}
+.vers button[aria-pressed="true"]{background:var(--vc);color:#111}
+.credit{font-size:.75rem;color:var(--muted)} .credit a{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--panel-solid);border:1px solid var(--gold);padding:12px 18px;color:var(--ink);box-shadow:0 10px 30px -10px #000;cursor:pointer;animation:deal .4s;max-width:calc(100vw - 32px)}
+.toast b{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.tc::after,.bigpack,.flip{animation:none!important}.flip .inner{transition:none}}
 </style>
 
 <div class="wrap">
@@ -198,6 +311,7 @@ tr:last-child td{border-bottom:0}
     <button role="tab" id="t-trophees" aria-controls="p-trophees" aria-selected="false">Trophées</button>
     <button role="tab" id="t-stats" aria-controls="p-stats" aria-selected="false">Statistiques</button>
     <button role="tab" id="t-journal" aria-controls="p-journal" aria-selected="false">Journal</button>
+    <button role="tab" id="t-cartes" aria-controls="p-cartes" aria-selected="false">Cartes</button>
   </nav>
 
   <section role="tabpanel" id="p-bestiaire" aria-labelledby="t-bestiaire">
@@ -225,9 +339,9 @@ tr:last-child td{border-bottom:0}
     </div>
     <div class="panel">
       <h2>Suivi des trophées</h2>
-      <div class="note">Pour chaque espèce, le nombre de mâles par classement de trophée (le jeu ne donne pas de trophée aux femelles). Une case vide = trophée encore à décrocher.</div>
+      <div class="note">Pour chaque espèce, le nombre de mâles par classement de trophée, de 0★ (aucune étoile) à 5★. Les femelles ont leur propre colonne ♀, car le jeu ne leur donne jamais de trophée. Un point = trophée encore à décrocher.</div>
       <div class="legend-tiers" id="tierLegend"></div>
-      <div class="tablebox" style="padding:4px"><div id="trophyMatrix" style="min-width:420px"></div></div>
+      <div class="tablebox" style="padding:4px"><div id="trophyMatrix" style="min-width:560px"></div></div>
     </div>
     <div class="panel">
       <h2>Albinos et animaux rares</h2>
@@ -237,7 +351,19 @@ tr:last-child td{border-bottom:0}
   </section>
 
   <section role="tabpanel" id="p-stats" aria-labelledby="t-stats" hidden>
-    <div class="panel"><h3>Prises par jour de chasse</h3><div class="chart" id="days"></div></div>
+    <div class="panel"><h3>Prises par jour de chasse</h3><div class="note">Clique sur un jour pour retrouver tout ce que tu as chassé ce jour-là.</div><div class="chart" id="days"></div></div>
+    <div class="panel" id="dayPanel">
+      <div class="dayhead">
+        <h2 id="dayTitle" aria-live="polite"></h2>
+        <div class="toolbar">
+          <button class="btn" id="dayPrev" aria-label="Jour de chasse précédent" title="Jour de chasse précédent">‹</button>
+          <input type="date" id="dayPick" aria-label="Choisir un jour">
+          <button class="btn" id="dayNext" aria-label="Jour de chasse suivant" title="Jour de chasse suivant">›</button>
+          <div class="seg2" role="group" aria-label="Affichage du jour"><button class="btn" data-dayview="resume">Résumé</button><button class="btn" data-dayview="detail">Détaillé</button></div>
+        </div>
+      </div>
+      <div id="dayBody"></div>
+    </div>
     <div class="grid2">
       <div class="panel"><h3>Tirs mortels</h3><div class="bars" id="organs"></div></div>
       <div class="panel"><h3>Classement de chasse</h3><div class="bars" id="starsDist"></div></div>
@@ -256,6 +382,26 @@ tr:last-child td{border-bottom:0}
       <tbody id="rows"></tbody>
     </table></div>
     <button class="link" id="more" hidden>Afficher tout le journal</button>
+  </section>
+  <section role="tabpanel" id="p-cartes" aria-labelledby="t-cartes" hidden>
+    <div class="panel">
+      <div class="phead"><h2>Boosters à ouvrir</h2><button class="link" id="openAll">Tout ouvrir</button></div>
+      <div class="note">Chaque animal prélevé donne un booster de sa famille : 3 cartes tirées parmi les animaux du jeu de cette famille, leurs fourrures rares et une vingtaine d'autres espèces du monde entier. Les animaux du jeu sont <b style="color:#b9c1b5">● communs</b>, les espèces du monde <b style="color:#5fa8e8">◆ rares</b>, les fourrures rares <b style="color:#ff9a5c">✦ ultra rares</b> (3 %). Les doublons sont détruits en fragments, qui servent à acheter des Méga packs. Ta note de chasse décide de la brillance des cartes, de Pierre à Diamant.</div>
+      <div class="shelf" id="shelf"></div>
+    </div>
+    <div class="panel">
+      <div class="tcg-bar">
+        <div class="prog"><h2 id="collTitle">Collection</h2><div class="track"><div class="fill" id="collFill"></div></div><div class="note" id="collSub"></div></div>
+        <div class="frags" id="frags"></div>
+      </div>
+      <div class="toolbar">
+        <select id="cfFam" aria-label="Famille"><option value="">Toutes les familles</option></select>
+        <select id="cfOwn" aria-label="Possession"><option value="">Toutes les cartes</option><option value="own">Mes cartes</option><option value="miss">Cartes manquantes</option><option value="game">Animaux du jeu</option></select>
+        <select id="cfVer" aria-label="Brillance"><option value="">Toutes les brillances</option></select>
+      </div>
+      <div id="album"></div>
+      <div class="credits">Photos : Wikipédia et Wikimedia Commons, chargées depuis Internet. Auteur et licence de chaque photo dans la fiche de la carte.</div>
+    </div>
   </section>
   <div class="credits">Logos des espèces : jeu Way of the Hunter quand disponibles, sinon game-icons.net (CC BY 3.0).</div>
 </div>
@@ -300,10 +446,13 @@ const TIERS = [["Aucun","#4d544b"],["Pierre","#9b9384"],["Bronze","#c0814f"],["A
 const tierVar = n => `--tier:${TIERS[n||0][1]}`;
 const tierTag = n => n?`<span class="tier" style="${tierVar(n)}">${"★".repeat(n)} ${TIERS[n][0]}</span>`:`<span class="note">Aucun trophée</span>`;
 function trophyGrid(keys, withIcon){
-  const head = `<div></div>${[1,2,3,4,5].map(n=>`<div class="h" style="color:${TIERS[n][1]}">${n}★</div>`).join("")}`;
-  const rows = keys.map(k=>{ const c=[0,0,0,0,0,0]; (bySp[k]||[]).filter(r=>r.sex==="M").forEach(r=>c[r.t||0]++);
-    return `<div class="lab">${withIcon?iconHTML(k)+`<span>${esc(spName(k))}</span>`:"<span>Mâles</span>"}</div>`+
-      [1,2,3,4,5].map(n=>`<div class="c ${c[n]?"on":""}" style="${tierVar(n)}" title="${c[n]} trophée(s) ${n}★">${c[n]||"·"}</div>`).join("");
+  /* 0★ à 5★ = mâles, ♀ = femelles (jamais de trophée) : la ligne fait toujours le total des prises. */
+  const head = `<div></div><div class="h">0★</div>${[1,2,3,4,5].map(n=>`<div class="h" style="color:${TIERS[n][1]}">${n}★</div>`).join("")}<div class="h">♀</div><div class="h" style="color:var(--gold)">Total</div>`;
+  const rows = keys.map(k=>{ const rs=bySp[k]||[], c=[0,0,0,0,0,0]; let f=0; rs.forEach(r=>{ if(r.sex==="M") c[Math.min(5,r.t||0)]++; else f++; });
+    return `<div class="lab">${withIcon?iconHTML(k)+`<span>${esc(spName(k))}</span>`:"<span>Prises</span>"}</div>`+
+      `<div class="c ${c[0]?"zero":""}" title="${c[0]} mâle(s) sans étoile">${c[0]||"·"}</div>`+
+      [1,2,3,4,5].map(n=>`<div class="c ${c[n]?"on":""}" style="${tierVar(n)}" title="${c[n]} trophée(s) ${n}★">${c[n]||"·"}</div>`).join("")+
+      `<div class="c ${f?"zero":""}" title="${f} femelle(s)">${f||"·"}</div><div class="c tot" title="${rs.length} prise(s) au total">${rs.length}</div>`;
   }).join("");
   return `<div class="tgrid">${head}${rows}</div>`;
 }
@@ -428,7 +577,7 @@ function openSpecies(k){
       <div class="fact"><span>Chasse moyenne</span><b>${fmt(st.avgS,1)} ★</b></div>
       <div class="fact"><span>Proies perdues</span><b>${lost}</b></div>
     </div>
-    <div><h3>Trophées obtenus</h3><div class="note" style="margin:4px 0 8px">Mâles par classement de trophée (pas de trophée pour les femelles). Meilleur : ${tierTag(st.bestT)}</div>${trophyGrid([k],false)}</div>
+    <div><h3>Trophées obtenus</h3><div class="note" style="margin:4px 0 8px">Mâles de 0★ à 5★, puis femelles (♀, jamais de trophée) et total. Meilleur : ${tierTag(st.bestT)}</div><div style="overflow-x:auto"><div style="min-width:500px">${trophyGrid([k],false)}</div></div></div>
     <div><h3>Tirs mortels</h3><div class="bars" style="margin-top:8px">${orgBars}</div></div>`
     :`<div class="empty">Tu n'as pas encore chassé cet animal.</div>`}
     <div><h3>Équipement enregistré</h3>
@@ -495,11 +644,77 @@ document.getElementById("planHero").addEventListener("click",e=>{
   [0, Math.ceil(max/2), max].forEach(t=>{const y=H-pb-(H-pb-pt)*t/max; s+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(214,190,140,.16)" stroke-width="1"/>`;});
   keys.forEach((k,i)=>{
     const v = days[k], h=(H-pb-pt)*v/max, x=i*step+(step-bw)/2, y=H-pb-h, dt = new Date(k+"T12:00:00");
-    s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="#d9b15f"><title>${dt.toLocaleDateString("fr-FR")} : ${v} prises</title></rect>`;
+    s+=`<g class="dbar" data-day="${k}" role="button" tabindex="0" aria-pressed="false" aria-label="${dt.toLocaleDateString("fr-FR",{dateStyle:"long"})} : ${v} prise${v>1?"s":""}"><title>${dt.toLocaleDateString("fr-FR")} : ${v} prise${v>1?"s":""}</title>`;
+    s+=`<rect class="hit" x="${i*step+1}" y="1" width="${step-2}" height="${H-pb+24}"/><rect class="bar" x="${x}" y="${y}" width="${bw}" height="${h}"/>`;
     s+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="11" fill="#ece6d8">${v}</text>`;
-    s+=`<text x="${x+bw/2}" y="${H-pb+16}" text-anchor="middle" font-size="11" fill="#a3a99b">${dt.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}</text>`;
+    s+=`<text class="dl" x="${x+bw/2}" y="${H-pb+16}" text-anchor="middle" font-size="11" fill="#a3a99b">${dt.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})}</text></g>`;
   });
   document.getElementById("days").innerHTML = s+"</svg>";
+})();
+/* Prises d'un jour précis : résumé ou détail. Le jour choisi survit au rechargement du mode direct ;
+   tant qu'on est sur le dernier jour, on suit automatiquement les nouvelles chasses. */
+(function(){
+  const keys = Object.keys(days).sort(), latest = keys[keys.length-1], DAY = "carnet_jour";
+  const $ = id => document.getElementById(id), pick = $("dayPick");
+  const time = r => r.date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  const rare = r => r.v ? ` <span class="chip rare">${esc(RARE[r.v]||r.v)}</span>` : "";
+  let day = latest;
+  try { day = sessionStorage.getItem(DAY) || latest; } catch(e) {}
+  pick.min = keys[0]; pick.max = latest;
+
+  function summary(rs){
+    const sum = f => rs.reduce((s,r)=>s+f(r),0), m = rs.filter(r=>r.sex==="M").length;
+    const big = rs.reduce((a,b)=>b.w>a.w?b:a), bq = rs.reduce((a,b)=>b.q>a.q?b:a), bt = Math.max(...rs.map(r=>r.t||0));
+    const by = {}; rs.forEach(r=>(by[r.sp] ||= []).push(r));
+    const maps = [...new Set(rs.map(r=>MAPS[r.map]||r.map).filter(Boolean))];
+    const fact = (l,v,sub) => `<div class="fact"><span>${l}</span><b>${v}</b>${sub?`<div class="note">${sub}</div>`:""}</div>`;
+    return `<div class="facts dayfacts">
+      ${fact("Prises",rs.length,`♂ ${m} · ♀ ${rs.length-m}`)}
+      ${fact("Espèces",Object.keys(by).length,esc(maps.join(", ")))}
+      ${fact("Poids total",kg(sum(r=>r.w)))}
+      ${fact("Plus grosse prise",kg(big.w),esc(spName(big.sp)))}
+      ${fact("Qualité moyenne",fmt(sum(r=>r.q)/rs.length*100,1)+" %",`Meilleure : ${fmt(bq.q*100,1)} %, ${esc(spName(bq.sp))}`)}
+      ${fact("Chasse moyenne",fmt(sum(r=>r.s)/rs.length,1)+" ★")}
+      ${fact("Meilleur trophée",bt?tierTag(bt):"—")}
+      ${fact("De la 1re à la dernière",rs.length>1?`${time(rs[0])} – ${time(rs[rs.length-1])}`:time(rs[0]))}
+    </div>
+    <h3 style="margin:16px 0 8px">Animaux chassés</h3>
+    <div class="dsp">${Object.entries(by).sort((a,b)=>b[1].length-a[1].length||spName(a[0]).localeCompare(spName(b[0]),"fr")).map(([k,l])=>{
+      const t = Math.max(...l.map(r=>r.t||0)), ml = l.filter(r=>r.sex==="M").length, best = l.reduce((a,b)=>b.w>a.w?b:a);
+      const rares = [...new Set(l.filter(r=>r.v).map(r=>RARE[r.v]||r.v))];
+      return `<div class="rcard taxi" style="${t?tierVar(t):""}">${iconHTML(k)}<div><b>${l.length} × ${esc(spName(k))}</b>${rares.map(v=>` <span class="chip rare">${esc(v)}</span>`).join("")}
+        <div class="st">♂ ${ml} · ♀ ${l.length-ml} · max ${kg(best.w)}</div>${t?`<div class="st">${tierTag(t)}</div>`:""}</div></div>`; }).join("")}</div>`;
+  }
+  function detail(rs){
+    return `<div class="tablebox"><table><thead><tr><th>#</th><th>Heure</th><th>Espèce</th><th>Sexe</th><th>Poids</th><th>Qualité</th><th>Tir mortel</th><th>Chasse</th><th>Trophée</th><th>Heure (jeu)</th><th>Carte</th></tr></thead><tbody>
+      ${rs.map(r=>`<tr><td class="num">${r.n}</td><td>${time(r)}</td><td>${esc(spName(r.sp))}${rare(r)}</td><td>${r.sex==="M"?"Mâle":"Femelle"}</td>
+        <td class="num">${kg(r.w)}</td><td class="num">${fmt(r.q*100,2)} %</td><td>${esc(organName(r.o))}</td><td><span class="stars">${stars(r.s)}</span></td>
+        <td><span class="stars">${stars(r.t||0)}</span></td><td class="num">${r.gt}</td><td>${esc(MAPS[r.map]||r.map||"")}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
+  function render(){
+    const rs = R.filter(r=>r.d.slice(0,10)===day), view = prefs.dayView==="detail" ? "detail" : "resume";
+    $("dayTitle").textContent = new Date(day+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    if(pick.value!==day) pick.value = day;
+    $("dayPrev").disabled = !keys.some(k=>k<day); $("dayNext").disabled = !keys.some(k=>k>day);
+    document.querySelectorAll("[data-dayview]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dayview===view));
+    document.querySelectorAll(".dbar").forEach(g=>g.setAttribute("aria-pressed",g.dataset.day===day));
+    $("dayBody").innerHTML = !rs.length ? `<div class="empty">Aucune prise ce jour-là.</div>` : view==="detail" ? detail(rs) : summary(rs);
+  }
+  function go(k){
+    if(!k) return;
+    day = k;
+    try { if(k===latest) sessionStorage.removeItem(DAY); else sessionStorage.setItem(DAY,k); } catch(e) {}
+    render();
+  }
+  if(!latest){ $("dayPanel").hidden = true; return; }
+  $("dayPrev").onclick = ()=>go(keys.filter(k=>k<day).pop());
+  $("dayNext").onclick = ()=>go(keys.find(k=>k>day));
+  pick.addEventListener("change",()=>go(pick.value));
+  document.querySelectorAll("[data-dayview]").forEach(b=>b.onclick=()=>{ prefs.dayView=b.dataset.dayview; savePrefs(); render(); });
+  $("days").addEventListener("click",e=>{ const g=e.target.closest(".dbar"); if(g) go(g.dataset.day); });
+  $("days").addEventListener("keydown",e=>{ const g=e.target.closest(".dbar"); if(g&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); go(g.dataset.day); } });
+  render();
 })();
 function barList(el, pairs){
   const max = Math.max(1,...pairs.map(p=>p[1]));
@@ -552,5 +767,519 @@ function renderRows(){
 }
 fsp.addEventListener("change",()=>{showAll=false;renderRows();});
 
-refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","trophees","stats","journal"].includes(prefs.tab)?prefs.tab:"bestiaire");
+/* ===== Catalogue des cartes : familles, espèces du jeu (g = code du jeu) et autres espèces ===== */
+/* [nom latin, nom français, page Wikipédia (anglais), poids, taille, où il vit, statut UICN, anecdote, code du jeu] */
+const FAMILIES = [
+ {id:"cervides", name:"Cervidés", emoji:"🦌", color:"#b07a45", desc:"Cerfs, daims, chevreuils et rennes : les seuls animaux dont les bois tombent et repoussent chaque année.", sp:[
+  ["Alces alces","Orignal","Moose","380–700 kg","1,7–2,1 m au garrot","Forêts boréales d'Amérique du Nord et d'Eurasie","LC","Il plonge jusqu'à 5 m sous l'eau pour brouter les plantes aquatiques.","AlcesAmericanus"],
+  ["Cervus canadensis","Wapiti","Elk","250–450 kg","1,3–1,5 m au garrot","Amérique du Nord, Asie centrale et orientale","LC","Son brame, très aigu, ressemble plus à un sifflement qu'à un rugissement.","CervusCanadensis"],
+  ["Odocoileus virginianus","Cerf à queue blanche","White-tailed deer","45–135 kg","0,8–1,1 m au garrot","Du Canada jusqu'au nord de l'Amérique du Sud","LC","Il lève sa queue blanche comme un drapeau pour alerter les autres.","OdocoileusVirginianus"],
+  ["Odocoileus hemionus","Cerf mulet","Mule deer","50–150 kg","0,8–1,1 m au garrot","Ouest de l'Amérique du Nord","LC","Pour fuir, il bondit sur ses quatre pattes à la fois, comme un ressort.","OdocoileusHemionus"],
+  ["Cervus elaphus","Cerf élaphe","Red deer","100–250 kg","1–1,4 m au garrot","Europe, Afrique du Nord, Asie occidentale","LC","Ses bois peuvent pousser de 2 cm par jour au printemps.","CervusElaphus"],
+  ["Dama dama","Daim","Fallow deer","40–100 kg","0,8–1 m au garrot","Europe, introduit dans le monde entier","LC","Ce sont les Romains et les Normands qui l'ont répandu en Europe.","DamaDama"],
+  ["Capreolus capreolus","Chevreuil","Roe deer","15–35 kg","0,6–0,8 m au garrot","Toute l'Europe et l'Asie Mineure","LC","Son embryon peut « mettre sa croissance en pause » pendant plusieurs mois.","CapreolusCapreolus"],
+  ["Rangifer tarandus","Renne","Reindeer","80–180 kg","0,9–1,4 m au garrot","Toundra et taïga arctiques","VU","C'est le seul cervidé dont les femelles portent aussi des bois."],
+  ["Cervus nippon","Cerf sika","Sika deer","30–70 kg","0,5–1,1 m au garrot","Asie de l'Est, introduit en Europe","LC","À Nara, au Japon, plus de 1 000 sikas en liberté saluent les touristes."],
+  ["Axis axis","Cerf axis","Chital","30–75 kg","0,9 m au garrot","Inde, Népal, Sri Lanka","LC","Il suit les singes langurs pour manger les fruits qu'ils font tomber."],
+  ["Rusa unicolor","Sambar","Sambar deer","150–320 kg","1–1,6 m au garrot","Inde, Asie du Sud-Est","VU","C'est la proie favorite du tigre."],
+  ["Elaphurus davidianus","Cerf du père David","Père David's deer","150–200 kg","1,2 m au garrot","Chine (réintroduit)","EW","Disparu à l'état sauvage, il a été sauvé grâce à un troupeau anglais."],
+  ["Muntiacus reevesi","Muntjac de Reeves","Reeves's muntjac","10–18 kg","0,5 m au garrot","Chine, Taïwan, introduit en Angleterre","LC","On l'appelle « cerf aboyeur » à cause de son cri."],
+  ["Hydropotes inermis","Cerf d'eau chinois","Water deer","9–15 kg","0,5 m au garrot","Chine, Corée","VU","Il n'a pas de bois mais de longues canines qui ressemblent à des crocs de vampire."],
+  ["Pudu puda","Pudu du Sud","Southern pudú","6–13 kg","0,35–0,45 m au garrot","Chili, Argentine","NT","C'est l'un des plus petits cerfs du monde, à peine plus grand qu'un chat."],
+  ["Blastocerus dichotomus","Cerf des marais","Marsh deer","80–125 kg","1,1–1,2 m au garrot","Marais d'Amérique du Sud","VU","Ses sabots s'écartent et sont palmés pour marcher dans la vase."],
+  ["Ozotoceros bezoarticus","Cerf des pampas","Pampas deer","25–40 kg","0,7 m au garrot","Prairies d'Amérique du Sud","NT","Les mâles dégagent une odeur d'ail qu'on sent à plus d'un kilomètre."],
+  ["Rucervus duvaucelii","Barasingha","Barasingha","170–280 kg","1,3 m au garrot","Inde, Népal","VU","Son nom veut dire « douze cors » en hindi."],
+  ["Rucervus eldii","Cerf d'Eld","Eld's deer","95–150 kg","1,2 m au garrot","Asie du Sud-Est","EN","En Inde, il vit sur des îlots de végétation flottante."],
+  ["Axis porcinus","Cerf cochon","Indian hog deer","30–50 kg","0,7 m au garrot","Inde, Asie du Sud-Est","EN","Il fuit tête baissée dans les fourrés, comme un sanglier."],
+  ["Elaphodus cephalophus","Élaphode","Tufted deer","17–50 kg","0,6 m au garrot","Chine, Birmanie","NT","Une touffe de poils noirs sur le front cache presque ses petits bois."],
+  ["Hippocamelus bisulcus","Huemul","South Andean deer","40–100 kg","0,9 m au garrot","Andes du Chili et d'Argentine","EN","Il figure sur les armoiries du Chili, à côté du condor."],
+  ["Mazama americana","Daguet rouge","Red brocket","24–48 kg","0,7 m au garrot","Forêts d'Amérique du Sud","DD","Ses bois ne sont que deux petites pointes, comme des dagues."],
+  ["Dama mesopotamica","Daim de Mésopotamie","Persian fallow deer","40–100 kg","0,9 m au garrot","Iran, Israël","EN","On le croyait disparu jusqu'à sa redécouverte en Iran en 1956."],
+  ["Cervus albirostris","Cerf de Thorold","Thorold's deer","130–230 kg","1,2 m au garrot","Plateau tibétain","VU","Il vit jusqu'à 5 100 m d'altitude, plus haut que tous les autres cerfs."],
+  ["Capreolus pygargus","Chevreuil de Sibérie","Siberian roe deer","30–60 kg","0,8–0,9 m au garrot","Sibérie, Mongolie, Chine","LC","Il est presque deux fois plus lourd que notre chevreuil."],
+  ["Rusa timorensis","Cerf rusa","Javan rusa","50–115 kg","1 m au garrot","Indonésie, introduit en Australie","VU","Il nage très bien et colonise les îles à la nage."]]},
+ {id:"bovides", name:"Bovidés", emoji:"🐐", color:"#8c8a6a", desc:"Chèvres, moutons, bisons et antilopes : leurs cornes, jamais perdues, poussent toute la vie.", sp:[
+  ["Oreamnos americanus","Chèvre des montagnes","Mountain goat","45–140 kg","0,9–1,2 m au garrot","Rocheuses d'Amérique du Nord","LC","Ce n'est pas une vraie chèvre : son plus proche cousin est le chamois.","OreamnosAmericanus"],
+  ["Ovis canadensis","Mouflon canadien","Bighorn sheep","55–140 kg","0,8–1 m au garrot","Rocheuses d'Amérique du Nord","LC","Les cornes d'un vieux mâle peuvent peser plus que tout son squelette.","OvisCanadensis"],
+  ["Rupicapra rupicapra","Chamois","Chamois","25–60 kg","0,7–0,8 m au garrot","Alpes, Carpates, Balkans","LC","Il peut sauter 2 m de haut et 6 m de long dans les rochers.","RupicapraRupicapra"],
+  ["Ovis gmelini","Mouflon","Mouflon","25–55 kg","0,7 m au garrot","Corse, Sardaigne, introduit en Europe","NT","Ce serait l'un des ancêtres de nos moutons domestiques.","OvisAriesMusimon"],
+  ["Bison bison","Bison d'Amérique","American bison","400–1 000 kg","1,5–1,9 m au garrot","Grandes Plaines d'Amérique du Nord","NT","Malgré sa masse, il court à 55 km/h."],
+  ["Bison bonasus","Bison d'Europe","European bison","300–900 kg","1,6–1,9 m au garrot","Pologne, Biélorussie (réintroduit)","NT","Tous les bisons d'Europe actuels descendent de 12 animaux de zoo."],
+  ["Ovibos moschatus","Bœuf musqué","Muskox","200–400 kg","1,1–1,5 m au garrot","Arctique canadien, Groenland","LC","Face aux loups, le troupeau forme un cercle, cornes vers l'extérieur."],
+  ["Capra ibex","Bouquetin des Alpes","Alpine ibex","35–120 kg","0,7–1 m au garrot","Alpes","LC","Il escalade des barrages presque verticaux pour lécher le sel des pierres."],
+  ["Capra pyrenaica","Bouquetin ibérique","Iberian ibex","35–80 kg","0,7 m au garrot","Espagne, Portugal","LC","Une sous-espèce, le bucardo, a été le premier animal « dé-éteint » par clonage, pendant 7 minutes."],
+  ["Ovis ammon","Argali","Argali","65–180 kg","0,9–1,2 m au garrot","Montagnes d'Asie centrale","NT","C'est le plus grand mouton sauvage du monde."],
+  ["Ovis dalli","Mouflon de Dall","Dall sheep","45–90 kg","0,9 m au garrot","Alaska, Yukon","LC","Sa toison blanche le camoufle dans la neige."],
+  ["Rupicapra pyrenaica","Isard","Pyrenean chamois","25–45 kg","0,7 m au garrot","Pyrénées, Cantabrie, Apennins","LC","C'est le cousin pyrénéen du chamois."],
+  ["Saiga tatarica","Saïga","Saiga antelope","25–50 kg","0,7 m au garrot","Steppes du Kazakhstan et de Mongolie","NT","Son gros nez souple filtre la poussière et réchauffe l'air glacé."],
+  ["Syncerus caffer","Buffle d'Afrique","African buffalo","300–900 kg","1–1,7 m au garrot","Afrique subsaharienne","NT","Surnommé « la mort noire », il revient souvent sur ses pas pour charger."],
+  ["Bos gaurus","Gaur","Gaur","650–1 500 kg","1,7–2,2 m au garrot","Inde, Asie du Sud-Est","VU","C'est le plus grand bovin sauvage du monde."],
+  ["Taurotragus oryx","Élan du Cap","Common eland","300–950 kg","1,3–1,8 m au garrot","Afrique de l'Est et australe","LC","Ses genoux font un bruit de claquement quand il marche."],
+  ["Connochaetes taurinus","Gnou bleu","Blue wildebeest","120–290 kg","1,2–1,4 m au garrot","Savanes d'Afrique de l'Est et australe","LC","Plus d'un million de gnous font chaque année la grande migration du Serengeti."],
+  ["Oryx gazella","Oryx gazelle","Gemsbok","170–240 kg","1,2 m au garrot","Kalahari, Namibie","LC","Il peut laisser sa température monter à 45 °C pour économiser l'eau."],
+  ["Eudorcas thomsonii","Gazelle de Thomson","Thomson's gazelle","15–35 kg","0,6 m au garrot","Kenya, Tanzanie","NT","Elle fait des bonds sur place, pattes raides, pour montrer aux prédateurs qu'elle est en forme."],
+  ["Kobus ellipsiprymnus","Cobe à croissant","Waterbuck","160–260 kg","1,2–1,3 m au garrot","Afrique subsaharienne","LC","Il a un cercle blanc sur les fesses, comme une cible."],
+  ["Aepyceros melampus","Impala","Impala","40–75 kg","0,8–0,9 m au garrot","Afrique de l'Est et australe","LC","Il saute jusqu'à 3 m de haut et 10 m de long."],
+  ["Budorcas taxicolor","Takin","Takin","250–400 kg","1–1,4 m au garrot","Himalaya oriental, Chine","VU","Sa légende aurait inspiré le mythe de la Toison d'or."],
+  ["Capra falconeri","Markhor","Markhor","30–110 kg","0,7–1,1 m au garrot","Pakistan, Afghanistan","NT","Ses cornes en tire-bouchon mesurent jusqu'à 1,6 m."],
+  ["Hemitragus jemlahicus","Tahr de l'Himalaya","Himalayan tahr","35–90 kg","0,6–1 m au garrot","Himalaya, introduit en Nouvelle-Zélande","NT","Le mâle porte une grande crinière qui le fait ressembler à un lion."]]},
+ {id:"anatides", name:"Anatidés", emoji:"🦆", color:"#4f8f9a", desc:"Canards, oies et cygnes : des oiseaux d'eau aux pattes palmées et au bec plat.", sp:[
+  ["Anas platyrhynchos","Canard colvert","Mallard","0,7–1,6 kg","50–65 cm","Tout l'hémisphère Nord","LC","Presque tous les canards domestiques descendent du colvert.","AnasPlatyrhynchos"],
+  ["Aythya affinis","Petit fuligule","Lesser scaup","0,5–1,1 kg","38–48 cm","Amérique du Nord","LC","Il plonge à plus de 10 m pour attraper des mollusques.","AythyaAffinis"],
+  ["Anser rossii","Oie de Ross","Ross's goose","1,2–1,6 kg","53–66 cm","Arctique canadien, hiverne aux États-Unis","LC","Elle niche dans un seul grand secteur de l'Arctique canadien.","AnserRossii"],
+  ["Anser anser","Oie cendrée","Greylag goose","2–4,5 kg","74–91 cm","Europe et Asie","LC","C'est l'ancêtre de la plupart des oies de ferme.","AnserAnser"],
+  ["Cygnus olor","Cygne tuberculé","Mute swan","8–14 kg","1,25–1,7 m","Europe, Asie, introduit ailleurs","LC","En Angleterre, les cygnes sauvages appartiennent officiellement au roi."],
+  ["Cygnus cygnus","Cygne chanteur","Whooper swan","7–12 kg","1,4–1,65 m","Nord de l'Eurasie","LC","Il vole de l'Islande à l'Écosse d'une seule traite, à 8 000 m d'altitude."],
+  ["Branta canadensis","Bernache du Canada","Canada goose","3–6,5 kg","75–110 cm","Amérique du Nord, introduite en Europe","LC","Les couples restent ensemble toute leur vie."],
+  ["Branta bernicla","Bernache cravant","Brant (goose)","1,2–2,2 kg","55–66 cm","Arctique, hiverne sur les côtes","LC","Elle se nourrit presque uniquement de zostère, une plante marine."],
+  ["Anser albifrons","Oie rieuse","Greater white-fronted goose","1,9–3,3 kg","64–78 cm","Arctique, hiverne en Europe et en Asie","LC","Son cri ressemble à un rire."],
+  ["Anser caerulescens","Oie des neiges","Snow goose","2–3 kg","64–79 cm","Arctique nord-américain","LC","Ses vols d'hiver peuvent compter des centaines de milliers d'oiseaux."],
+  ["Aix sponsa","Canard branchu","Wood duck","0,45–0,9 kg","47–54 cm","Amérique du Nord","LC","Les canetons sautent d'un trou d'arbre à 15 m de haut dès le lendemain de leur naissance."],
+  ["Aix galericulata","Canard mandarin","Mandarin duck","0,4–0,7 kg","41–49 cm","Asie de l'Est, introduit en Europe","LC","En Chine, un couple de mandarins symbolise l'amour fidèle."],
+  ["Anas acuta","Canard pilet","Northern pintail","0,5–1,3 kg","51–76 cm","Hémisphère Nord","LC","Le mâle porte une longue queue fine comme une aiguille."],
+  ["Anas crecca","Sarcelle d'hiver","Eurasian teal","0,25–0,4 kg","34–38 cm","Eurasie","LC","C'est le plus petit canard d'Europe."],
+  ["Spatula clypeata","Canard souchet","Northern shoveler","0,4–1 kg","44–52 cm","Hémisphère Nord","LC","Son bec en spatule filtre l'eau comme une passoire."],
+  ["Mareca penelope","Canard siffleur","Eurasian wigeon","0,5–1,1 kg","42–50 cm","Eurasie","LC","Le mâle siffle au lieu de cancaner."],
+  ["Mareca strepera","Canard chipeau","Gadwall","0,6–1,3 kg","46–56 cm","Hémisphère Nord","LC","Il vole souvent la nourriture des foulques qui plongent."],
+  ["Aythya ferina","Fuligule milouin","Common pochard","0,5–1,2 kg","42–49 cm","Europe et Asie","VU","On reconnaît le mâle à sa tête rousse et ses yeux rouges."],
+  ["Aythya fuligula","Fuligule morillon","Tufted duck","0,6–1,4 kg","40–47 cm","Eurasie","LC","Le mâle porte une petite houppe qui pend derrière la tête."],
+  ["Somateria mollissima","Eider à duvet","Common eider","1,2–2,8 kg","50–71 cm","Côtes arctiques et nordiques","NT","Son duvet est le plus isolant du monde et sert à faire les couettes les plus chères."],
+  ["Mergus merganser","Harle bièvre","Common merganser","0,9–2,1 kg","58–72 cm","Hémisphère Nord","LC","Son bec a de petites dents pour tenir les poissons glissants."],
+  ["Bucephala clangula","Garrot à œil d'or","Common goldeneye","0,6–1,4 kg","40–51 cm","Forêts boréales","LC","Ses ailes sifflent si fort en vol qu'on l'entend avant de le voir."],
+  ["Tadorna tadorna","Tadorne de Belon","Common shelduck","0,8–1,5 kg","58–67 cm","Côtes d'Europe et d'Asie","LC","Il niche parfois dans des terriers de lapins."],
+  ["Dendrocygna bicolor","Dendrocygne fauve","Fulvous whistling duck","0,6–1 kg","45–53 cm","Amériques, Afrique, Inde","LC","Il se perche dans les arbres et siffle au lieu de cancaner."]]},
+ {id:"leporides", name:"Léporidés", emoji:"🐇", color:"#a88f6a", desc:"Lièvres et lapins : de grandes oreilles, des pattes de sauteur et des dents qui ne s'arrêtent jamais de pousser.", sp:[
+  ["Lepus americanus","Lièvre d'Amérique","Snowshoe hare","1–1,8 kg","40–50 cm","Forêts boréales d'Amérique du Nord","LC","Ses grandes pattes velues lui servent de raquettes à neige.","LepusAmericanus"],
+  ["Lepus europaeus","Lièvre d'Europe","European hare","3–5 kg","50–70 cm","Europe, Asie occidentale","LC","Au printemps, les femelles « boxent » les mâles trop insistants.","LepusEuropaeus"],
+  ["Oryctolagus cuniculus","Lapin de garenne","European rabbit","1,2–2,5 kg","35–45 cm","Europe, introduit dans le monde entier","EN","Tous les lapins domestiques descendent de lui.","OryctolagusCuniculus"],
+  ["Lepus timidus","Lièvre variable","Mountain hare","2–5 kg","45–65 cm","Toundra, Alpes, Écosse","LC","Il devient tout blanc en hiver, sauf le bout des oreilles."],
+  ["Lepus arcticus","Lièvre arctique","Arctic hare","2,5–5,5 kg","55–70 cm","Arctique canadien, Groenland","LC","Il peut courir debout sur ses pattes arrière, comme un kangourou."],
+  ["Lepus californicus","Lièvre de Californie","Black-tailed jackrabbit","1,5–3 kg","47–63 cm","Ouest des États-Unis, Mexique","LC","Ses immenses oreilles lui servent de radiateurs dans le désert."],
+  ["Lepus othus","Lièvre d'Alaska","Alaskan hare","4–5 kg","56–70 cm","Ouest de l'Alaska","LC","C'est l'un des plus gros lièvres du monde."],
+  ["Lepus townsendii","Lièvre de Townsend","White-tailed jackrabbit","2,5–4,3 kg","56–65 cm","Prairies d'Amérique du Nord","LC","Il atteint 70 km/h et fait des bonds de 5 m."],
+  ["Lepus capensis","Lièvre du Cap","Cape hare","1,5–3,5 kg","40–60 cm","Afrique, Moyen-Orient","LC","Il peut vivre sans boire, grâce à l'eau des plantes."],
+  ["Lepus granatensis","Lièvre ibérique","Granada hare","2–2,6 kg","45–50 cm","Espagne, Portugal","LC","C'est le seul lièvre de presque toute la péninsule Ibérique."],
+  ["Lepus corsicanus","Lièvre italique","Corsican hare","2–3,8 kg","45–60 cm","Italie du Sud, Sicile, Corse","VU","Longtemps confondu avec le lièvre d'Europe, il n'a été reconnu qu'en 1998."],
+  ["Lepus nigricollis","Lièvre à col noir","Indian hare","1,8–3,6 kg","33–53 cm","Inde, Sri Lanka","LC","Une bande noire sur la nuque lui a donné son nom."],
+  ["Sylvilagus floridanus","Lapin à queue blanche","Eastern cottontail","0,8–1,5 kg","38–48 cm","Amérique du Nord et centrale","LC","Il zigzague jusqu'à 30 km/h pour semer les prédateurs."],
+  ["Sylvilagus audubonii","Lapin du désert","Desert cottontail","0,7–1,2 kg","35–42 cm","Déserts du sud-ouest des États-Unis","LC","Il grimpe parfois aux arbres bas pour se mettre à l'abri."],
+  ["Sylvilagus aquaticus","Lapin aquatique","Swamp rabbit","1,6–2,7 kg","45–55 cm","Marais du sud des États-Unis","LC","Il nage et plonge pour échapper aux prédateurs."],
+  ["Sylvilagus bachmani","Lapin des broussailles","Brush rabbit","0,5–0,9 kg","30–37 cm","Côte ouest des États-Unis","LC","Il ne s'éloigne presque jamais à plus de quelques mètres d'un buisson."],
+  ["Brachylagus idahoensis","Lapin pygmée","Pygmy rabbit","0,4–0,5 kg","23–29 cm","Steppes à armoise de l'Idaho et alentours","LC","C'est le plus petit lapin d'Amérique, et il vit dans l'Idaho, comme dans le jeu."],
+  ["Romerolagus diazi","Lapin des volcans","Volcano rabbit","0,4–0,6 kg","27–32 cm","Volcans autour de Mexico","EN","Il pousse de petits cris aigus, comme une pika."],
+  ["Pentalagus furnessi","Lapin des Amami","Amami rabbit","2–3 kg","42–51 cm","Deux îles du sud du Japon","EN","On le surnomme « fossile vivant » tant il ressemble aux lapins anciens."],
+  ["Nesolagus netscheri","Lapin de Sumatra","Sumatran striped rabbit","1,5 kg","37–40 cm","Forêts de montagne de Sumatra","VU","Il est si rare qu'il n'a été photographié que quelques fois."],
+  ["Bunolagus monticularis","Lapin des rivières","Riverine rabbit","1,4–1,9 kg","34–47 cm","Karoo, Afrique du Sud","CR","Il ne reste que quelques centaines d'adultes."],
+  ["Caprolagus hispidus","Lapin de l'Assam","Hispid hare","1,8–2,5 kg","38–50 cm","Prairies du pied de l'Himalaya","EN","Son pelage est rêche comme une brosse."],
+  ["Pronolagus randensis","Lièvre roux de Jameson","Jameson's red rock hare","1,8–3 kg","42–50 cm","Rochers d'Afrique australe","LC","Il vit dans les éboulis et pousse des cris quand on le dérange."]]},
+ {id:"canides", name:"Canidés", emoji:"🐺", color:"#7d8794", desc:"Loups, renards, chacals et chiens sauvages : des chasseurs endurants au flair exceptionnel.", sp:[
+  ["Canis lupus","Loup gris","Wolf","25–60 kg","0,6–0,9 m au garrot","Hémisphère Nord","LC","Un hurlement de loup s'entend jusqu'à 10 km en terrain dégagé.","CanisLupus"],
+  ["Vulpes vulpes","Renard roux","Red fox","3–9 kg","35–50 cm au garrot","Hémisphère Nord, Australie","LC","Il utiliserait le champ magnétique terrestre pour viser sa proie sous la neige.","VulpesVulpes"],
+  ["Canis latrans","Coyote","Coyote","7–20 kg","0,5–0,6 m au garrot","Amérique du Nord et centrale","LC","Il vit maintenant au cœur de villes comme Chicago ou Los Angeles."],
+  ["Canis aureus","Chacal doré","Golden jackal","6–14 kg","0,45–0,5 m au garrot","Europe du Sud-Est, Moyen-Orient, Inde","LC","Il est arrivé en France pour la première fois en 2017."],
+  ["Lupulella mesomelas","Chacal à chabraque","Black-backed jackal","6–13 kg","0,4–0,5 m au garrot","Afrique de l'Est et australe","LC","Les couples restent fidèles toute leur vie."],
+  ["Canis simensis","Loup d'Éthiopie","Ethiopian wolf","11–19 kg","0,55–0,6 m au garrot","Hauts plateaux d'Éthiopie","EN","C'est le canidé le plus menacé d'Afrique : il en reste environ 500."],
+  ["Canis rufus","Loup roux","Red wolf","20–36 kg","0,7 m au garrot","Caroline du Nord","CR","Il ne reste que quelques dizaines de loups roux à l'état sauvage."],
+  ["Vulpes lagopus","Renard polaire","Arctic fox","3–8 kg","25–30 cm au garrot","Arctique","LC","Sa fourrure lui permet de supporter −50 °C sans trembler."],
+  ["Vulpes zerda","Fennec","Fennec fox","0,7–1,6 kg","20 cm au garrot","Sahara","LC","Ses oreilles de 15 cm entendent les insectes sous le sable."],
+  ["Vulpes velox","Renard véloce","Swift fox","1,6–3 kg","30 cm au garrot","Grandes Plaines d'Amérique du Nord","LC","Il porte bien son nom : il court à plus de 50 km/h."],
+  ["Vulpes corsac","Renard corsac","Corsac fox","1,6–3,2 kg","30 cm au garrot","Steppes d'Asie centrale","LC","Il partage parfois le terrier des marmottes."],
+  ["Urocyon cinereoargenteus","Renard gris","Gray fox","3–7 kg","35 cm au garrot","Amérique du Nord et centrale","LC","Grâce à ses griffes courbes, il grimpe aux arbres comme un chat."],
+  ["Otocyon megalotis","Otocyon","Bat-eared fox","3–5 kg","30–40 cm au garrot","Afrique de l'Est et australe","LC","Il mange surtout des termites et a jusqu'à 50 dents."],
+  ["Lycaon pictus","Lycaon","African wild dog","18–36 kg","0,6–0,75 m au garrot","Afrique subsaharienne","EN","Ses chasses réussissent presque 8 fois sur 10, un record chez les grands prédateurs."],
+  ["Cuon alpinus","Dhole","Dhole","10–20 kg","0,5 m au garrot","Asie centrale et du Sud-Est","EN","Il communique avec des sifflements, d'où son surnom de « chien siffleur »."],
+  ["Chrysocyon brachyurus","Loup à crinière","Maned wolf","20–30 kg","0,9 m au garrot","Savanes d'Amérique du Sud","NT","Ce n'est ni un loup ni un renard, et la moitié de son menu est faite de fruits."],
+  ["Speothos venaticus","Chien des buissons","Bush dog","5–8 kg","0,3 m au garrot","Forêts d'Amérique du Sud","NT","Ses pattes palmées en font un excellent nageur."],
+  ["Nyctereutes procyonoides","Chien viverrin","Common raccoon dog","4–10 kg","0,4 m au garrot","Asie de l'Est, introduit en Europe","LC","C'est le seul canidé qui hiberne."],
+  ["Lycalopex culpaeus","Renard de Magellan","Culpeo","5–13 kg","0,5 m au garrot","Andes d'Amérique du Sud","LC","C'est le deuxième plus grand canidé d'Amérique du Sud."],
+  ["Vulpes bengalensis","Renard du Bengale","Bengal fox","2–4 kg","30 cm au garrot","Inde, Népal, Pakistan","LC","Il vit souvent tout près des villages."],
+  ["Vulpes ferrilata","Renard du Tibet","Tibetan fox","3–5 kg","30 cm au garrot","Plateau tibétain","LC","Sa tête carrée et son air blasé en ont fait une star d'Internet."],
+  ["Canis familiaris dingo","Dingo","Dingo","13–20 kg","0,5–0,6 m au garrot","Australie","—","Il peut tourner ses poignets et ouvrir des portes."]]},
+ {id:"ursides", name:"Ursidés", emoji:"🐻", color:"#6e5440", desc:"Les ours : seulement 8 espèces dans le monde, alors on complète avec leurs sous-espèces les plus célèbres.", sp:[
+  ["Ursus americanus","Ours noir","American black bear","60–300 kg","1,2–2 m de long","Amérique du Nord","LC","Il grimpe aux arbres très facilement, même adulte.","UrsusAmericanus"],
+  ["Ursus arctos arctos","Ours brun d'Europe","Eurasian brown bear","150–400 kg","1,8–2,5 m de long","Europe, Sibérie","LC","Les Carpates roumaines abritent la plus grande population d'ours d'Europe.","UrsusArctos"],
+  ["Ursus maritimus","Ours polaire","Polar bear","350–700 kg","2–2,6 m de long","Arctique","VU","Sa peau est noire sous une fourrure en réalité transparente."],
+  ["Ailuropoda melanoleuca","Panda géant","Giant panda","70–125 kg","1,2–1,9 m de long","Montagnes du centre de la Chine","VU","Il mange jusqu'à 38 kg de bambou par jour."],
+  ["Tremarctos ornatus","Ours à lunettes","Spectacled bear","60–175 kg","1,3–2 m de long","Andes","VU","C'est le seul ours d'Amérique du Sud, et l'ours de Paddington."],
+  ["Helarctos malayanus","Ours malais","Sun bear","25–65 kg","1,2–1,5 m de long","Asie du Sud-Est","VU","Sa langue de 25 cm lui sert à vider les nids d'abeilles."],
+  ["Melursus ursinus","Ours lippu","Sloth bear","55–145 kg","1,4–1,9 m de long","Inde, Sri Lanka","VU","Il aspire les termites comme un aspirateur, en fermant ses narines."],
+  ["Ursus thibetanus","Ours à collier","Asian black bear","50–200 kg","1,2–1,9 m de long","Asie du Sud et de l'Est","VU","Il porte un croissant blanc sur la poitrine."],
+  ["Ursus arctos horribilis","Grizzly","Grizzly bear","180–360 kg","2 m de long","Ouest de l'Amérique du Nord","—","Sa bosse sur les épaules est un muscle qui lui sert à creuser."],
+  ["Ursus arctos middendorffi","Ours Kodiak","Kodiak bear","300–700 kg","2,4–2,8 m de long","Archipel Kodiak, Alaska","—","Debout, un grand mâle dépasse 3 m de haut."],
+  ["Ursus arctos isabellinus","Ours isabelle","Himalayan brown bear","70–200 kg","1,5–2,2 m de long","Himalaya","—","Certains pensent qu'il est à l'origine de la légende du yéti."],
+  ["Ursus arctos pruinosus","Ours bleu du Tibet","Tibetan blue bear","100–250 kg","1,5–2 m de long","Plateau tibétain","—","Il est si discret qu'il n'a presque jamais été filmé."],
+  ["Ursus arctos marsicanus","Ours marsicain","Marsican brown bear","100–200 kg","1,6–1,9 m de long","Apennins, Italie","—","Il en reste une soixantaine, dans les Abruzzes."],
+  ["Ursus arctos beringianus","Ours du Kamtchatka","Kamchatka brown bear","150–650 kg","2,4 m de long","Kamtchatka, Russie","—","Il pêche le saumon par centaines de kilos chaque été."],
+  ["Ursus arctos crowtheri","Ours de l'Atlas","Atlas bear","—","2,7 m de long","Afrique du Nord (disparu)","EX","Les Romains l'utilisaient dans les jeux du cirque."],
+  ["Ursus arctos californicus","Grizzly de Californie","California grizzly bear","—","2 m de long","Californie (disparu)","EX","Il est toujours sur le drapeau de la Californie, mais a disparu en 1924."],
+  ["Ursus americanus kermodei","Ours esprit","Kermode bear","100–225 kg","1,8 m de long","Colombie-Britannique","—","Sur certaines îles, un ours noir sur dix naît avec une fourrure blanche."],
+  ["Ursus americanus emmonsii","Ours glacier","Glacier bear","100–200 kg","1,7 m de long","Sud-est de l'Alaska","—","Sa fourrure est gris-bleu, couleur de glace."],
+  ["Ursus thibetanus formosanus","Ours de Formose","Formosan black bear","50–200 kg","1,2–1,8 m de long","Montagnes de Taïwan","—","C'est l'animal symbole de Taïwan."],
+  ["Ailuropoda melanoleuca qinlingensis","Panda du Qinling","Qinling panda","70–110 kg","1,5 m de long","Monts Qinling, Chine","—","Son pelage est brun et blanc au lieu de noir et blanc."],
+  ["Ursus spelaeus","Ours des cavernes","Cave bear","400–500 kg","3 m de long","Europe (disparu il y a 24 000 ans)","EX","Les hommes préhistoriques l'ont peint sur les murs de la grotte Chauvet."],
+  ["Arctodus simus","Ours à face courte","Short-faced bear","700–900 kg","3,4 m debout","Amérique du Nord (disparu)","EX","L'un des plus grands carnivores terrestres ayant jamais existé."]]},
+ {id:"mustelides", name:"Mustélidés", emoji:"🦡", color:"#7a6a58", desc:"Blaireaux, loutres, martres et belettes : petits mais redoutables, souvent bien plus forts qu'ils n'en ont l'air.", sp:[
+  ["Taxidea taxus","Blaireau d'Amérique","American badger","4–12 kg","60–75 cm","Prairies d'Amérique du Nord","LC","Il chasse parfois en équipe avec le coyote.","TaxideaTaxus"],
+  ["Meles meles","Blaireau européen","European badger","7–17 kg","60–90 cm","Europe","LC","Son terrier familial peut être utilisé pendant plus d'un siècle.","MelesMeles"],
+  ["Gulo gulo","Glouton","Wolverine","9–25 kg","65–105 cm","Arctique et taïga","LC","Il peut tenir tête à un loup ou à un ours pour garder sa proie."],
+  ["Lutra lutra","Loutre d'Europe","Eurasian otter","5–12 kg","1–1,3 m avec la queue","Europe, Asie, Afrique du Nord","NT","Elle marque son territoire avec des crottes qui sentent… le jasmin."],
+  ["Enhydra lutris","Loutre de mer","Sea otter","14–45 kg","1–1,5 m","Côtes du Pacifique Nord","EN","Elle dort sur le dos en tenant la patte d'une autre loutre pour ne pas dériver."],
+  ["Pteronura brasiliensis","Loutre géante","Giant otter","22–32 kg","1,5–1,8 m","Amazonie","EN","On la surnomme « loup des rivières »."],
+  ["Lontra canadensis","Loutre de rivière","North American river otter","5–14 kg","0,9–1,3 m","Amérique du Nord","LC","Elle adore glisser sur les berges boueuses ou enneigées."],
+  ["Mustela erminea","Hermine","Stoat","0,1–0,4 kg","25–35 cm","Hémisphère Nord","LC","Elle hypnotise les lapins avec une danse folle avant d'attaquer."],
+  ["Mustela nivalis","Belette","Least weasel","0,03–0,25 kg","15–25 cm","Hémisphère Nord","LC","C'est le plus petit carnivore du monde."],
+  ["Mustela putorius","Putois","European polecat","0,5–1,5 kg","35–50 cm","Europe","LC","C'est l'ancêtre du furet domestique."],
+  ["Neogale vison","Vison d'Amérique","American mink","0,5–1,6 kg","35–55 cm","Amérique du Nord, introduit en Europe","LC","Il nage et plonge jusqu'à 5 m."],
+  ["Mustela nigripes","Putois à pieds noirs","Black-footed ferret","0,6–1,1 kg","45–60 cm","Grandes Plaines d'Amérique du Nord","EN","Déclaré éteint en 1979, il a été retrouvé grâce à un chien de ferme en 1981."],
+  ["Martes martes","Martre des pins","European pine marten","0,9–2,2 kg","45–55 cm","Forêts d'Europe","LC","Elle chasse l'écureuil roux de branche en branche."],
+  ["Martes foina","Fouine","Beech marten","1,1–2,3 kg","40–55 cm","Europe, Asie","LC","Elle adore se cacher sous les capots de voiture et ronger les câbles."],
+  ["Martes zibellina","Zibeline","Sable","0,7–1,8 kg","35–55 cm","Taïga de Sibérie","LC","Sa fourrure a longtemps été plus chère que l'or."],
+  ["Pekania pennanti","Pékan","Fisher (animal)","2–6 kg","75–120 cm","Forêts du Canada et du nord des États-Unis","LC","C'est l'un des rares prédateurs capables de manger un porc-épic."],
+  ["Mellivora capensis","Ratel","Honey badger","6–14 kg","55–75 cm","Afrique, Asie du Sud","LC","Il résiste au venin de cobra et pille les ruches."],
+  ["Arctonyx collaris","Blaireau à gorge blanche","Greater hog badger","7–14 kg","55–70 cm","Asie du Sud-Est","VU","Son groin ressemble à celui d'un cochon."],
+  ["Meles anakuma","Blaireau du Japon","Japanese badger","4–11 kg","50–70 cm","Japon","LC","Dans les contes japonais, il peut se transformer."],
+  ["Eira barbara","Tayra","Tayra","2,7–7 kg","55–70 cm","Forêts d'Amérique tropicale","LC","Elle cueille des fruits encore verts et les cache pour qu'ils mûrissent."],
+  ["Ictonyx striatus","Zorille commun","Striped polecat","0,6–1,4 kg","28–38 cm","Afrique subsaharienne","LC","Comme la mouffette, il projette un liquide puant."],
+  ["Vormela peregusna","Putois marbré","Marbled polecat","0,3–0,7 kg","29–35 cm","Steppes d'Europe de l'Est et d'Asie","VU","Menacé, il dresse la queue et montre son pelage tacheté pour effrayer."]]},
+ {id:"phasianides", name:"Phasianidés", emoji:"🦃", color:"#b0563f", desc:"Faisans, dindons, tétras et perdrix : des oiseaux qui préfèrent courir que voler.", sp:[
+  ["Phasianus colchicus","Faisan de Colchide","Common pheasant","0,9–1,5 kg","50–90 cm","Asie, introduit en Europe et en Amérique","LC","Surpris, il décolle presque à la verticale dans un grand bruit d'ailes.","PhasianusColchicus"],
+  ["Meleagris gallopavo","Dindon sauvage","Wild turkey","2,5–11 kg","1–1,25 m","Amérique du Nord","LC","Benjamin Franklin le trouvait plus digne que l'aigle d'être l'oiseau national américain.","MeleagrisGallopavoSilvestris"],
+  ["Pavo cristatus","Paon bleu","Indian peafowl","2,7–6 kg","1–2,3 m avec la traîne","Inde, Sri Lanka","LC","Sa traîne compte environ 200 plumes à « yeux »."],
+  ["Gallus gallus","Coq bankiva","Red junglefowl","0,5–1,4 kg","40–75 cm","Asie du Sud-Est","LC","C'est l'ancêtre de toutes les poules du monde."],
+  ["Chrysolophus pictus","Faisan doré","Golden pheasant","0,5–0,7 kg","90–105 cm","Montagnes de Chine","LC","Le mâle peut déployer sa collerette comme un éventail."],
+  ["Chrysolophus amherstiae","Faisan de Lady Amherst","Lady Amherst's pheasant","0,6–0,8 kg","1–1,5 m","Chine, Birmanie","LC","Sa queue fait plus de deux fois la longueur de son corps."],
+  ["Lophophorus impejanus","Lophophore resplendissant","Himalayan monal","1,9–2,4 kg","70 cm","Himalaya","LC","Ses plumes brillent de reflets métalliques arc-en-ciel."],
+  ["Tetrao urogallus","Grand tétras","Western capercaillie","1,8–6,5 kg","60–90 cm","Forêts de conifères d'Europe","LC","Pendant sa parade, il devient sourd quelques secondes."],
+  ["Lyrurus tetrix","Tétras lyre","Black grouse","0,8–1,4 kg","40–55 cm","Nord de l'Eurasie, Alpes","LC","Les mâles se réunissent au printemps sur une « arène » pour parader."],
+  ["Tetrastes bonasia","Gélinotte des bois","Hazel grouse","0,3–0,5 kg","35–40 cm","Forêts d'Eurasie","LC","Les couples restent ensemble toute l'année."],
+  ["Lagopus muta","Lagopède alpin","Rock ptarmigan","0,4–0,6 kg","34–36 cm","Arctique, Alpes, Pyrénées","LC","Il devient blanc en hiver et ses pattes ont des plumes comme des chaussons."],
+  ["Centrocercus urophasianus","Tétras des armoises","Greater sage-grouse","1–3 kg","55–75 cm","Steppes de l'ouest des États-Unis, Idaho","NT","Le mâle gonfle deux poches jaunes sur sa poitrine qui font « ploc »."],
+  ["Perdix perdix","Perdrix grise","Grey partridge","0,3–0,45 kg","28–32 cm","Europe, introduite en Amérique","LC","Une couvée peut compter plus de 20 œufs, un record chez les oiseaux."],
+  ["Alectoris rufa","Perdrix rouge","Red-legged partridge","0,4–0,55 kg","32–34 cm","France, Espagne, Portugal","NT","La femelle pond parfois deux nids : un pour elle, un pour le mâle."],
+  ["Coturnix coturnix","Caille des blés","Common quail","0,07–0,15 kg","16–18 cm","Europe, Asie, Afrique","LC","Ce minuscule oiseau migre jusqu'en Afrique chaque hiver."],
+  ["Tympanuchus cupido","Tétras des prairies","Greater prairie chicken","0,7–1,2 kg","43 cm","Prairies d'Amérique du Nord","VU","Son chant ressemble au son d'une bouteille dans laquelle on souffle."],
+  ["Argusianus argus","Argus géant","Great argus","1,6–2,7 kg","1,6–2 m avec la queue","Forêts de Bornéo et de Malaisie","VU","Ses ailes ouvertes montrent des centaines de faux « yeux »."],
+  ["Syrmaticus reevesii","Faisan vénéré","Reeves's pheasant","0,9–1,5 kg","1,5–2,1 m avec la queue","Montagnes du centre de la Chine","VU","Sa queue peut dépasser 1,5 m, l'une des plus longues des oiseaux."],
+  ["Tragopan satyra","Tragopan satyre","Satyr tragopan","1,4–2,1 kg","60–70 cm","Himalaya","NT","Le mâle déploie une bavette bleue et deux cornes de chair pour séduire."],
+  ["Meleagris ocellata","Dindon ocellé","Ocellated turkey","3–5 kg","70–120 cm","Péninsule du Yucatán","NT","Sa tête bleue est couverte de boutons orange."],
+  ["Pucrasia macrolopha","Faisan koklass","Koklass pheasant","0,9–1,4 kg","52–64 cm","Forêts de l'Himalaya","LC","Son nom vient de son cri : « kok-kok-kokras »."],
+  ["Bonasa umbellus","Gélinotte huppée","Ruffed grouse","0,45–0,75 kg","40–50 cm","Forêts d'Amérique du Nord","LC","Le mâle bat des ailes si vite qu'il fait un bruit de tambour."]]},
+ {id:"felides", name:"Félidés", emoji:"🐆", color:"#c9a24a", desc:"Les félins : des chasseurs à l'affût, silencieux, aux griffes rétractiles.", sp:[
+  ["Puma concolor","Cougar","Cougar","30–100 kg","1–1,6 m sans la queue","Des Rocheuses aux Andes","LC","Il ne rugit pas : il miaule, siffle et pousse des cris perçants.","PumaConcolorCouguar"],
+  ["Panthera leo","Lion","Lion","120–250 kg","1,4–2,5 m sans la queue","Afrique, forêt de Gir en Inde","VU","Son rugissement porte jusqu'à 8 km."],
+  ["Panthera tigris","Tigre","Tiger","90–300 kg","1,5–2,9 m sans la queue","Asie","EN","Les rayures sont aussi dessinées sur sa peau, pas seulement sur sa fourrure."],
+  ["Panthera pardus","Léopard","Leopard","30–90 kg","0,9–1,9 m sans la queue","Afrique, Asie","VU","Il hisse des proies plus lourdes que lui en haut des arbres."],
+  ["Panthera onca","Jaguar","Jaguar","55–150 kg","1,1–1,9 m sans la queue","Amérique centrale et du Sud","NT","Il tue en perçant le crâne de sa proie, une morsure unique chez les félins."],
+  ["Panthera uncia","Panthère des neiges","Snow leopard","25–55 kg","0,9–1,3 m sans la queue","Montagnes d'Asie centrale","VU","Elle s'enroule dans sa longue queue comme dans une écharpe."],
+  ["Neofelis nebulosa","Panthère nébuleuse","Clouded leopard","11–23 kg","0,7–1,1 m sans la queue","Asie du Sud-Est","VU","Ses canines sont les plus longues des félins par rapport à sa taille."],
+  ["Acinonyx jubatus","Guépard","Cheetah","20–65 kg","1,1–1,5 m sans la queue","Afrique, Iran","VU","Il passe de 0 à 100 km/h en environ 3 secondes."],
+  ["Lynx lynx","Lynx boréal","Eurasian lynx","15–30 kg","0,8–1,3 m","Europe, Sibérie","LC","Les pinceaux sur ses oreilles l'aideraient à mieux entendre."],
+  ["Lynx canadensis","Lynx du Canada","Canada lynx","8–17 kg","0,7–1 m","Canada, Alaska","LC","Sa population monte et descend tous les 10 ans, au rythme des lièvres."],
+  ["Lynx rufus","Lynx roux","Bobcat","6–18 kg","0,6–1 m","Amérique du Nord","LC","On le trouve dans l'Idaho, mais pas dans le jeu."],
+  ["Lynx pardinus","Lynx pardelle","Iberian lynx","9–15 kg","0,7–0,8 m","Espagne, Portugal","VU","Il était le félin le plus menacé du monde, il en reste maintenant plus de 2 000."],
+  ["Felis silvestris","Chat forestier","European wildcat","3–8 kg","45–65 cm","Europe","LC","Sa queue est épaisse et se termine par des anneaux noirs."],
+  ["Caracal caracal","Caracal","Caracal","8–19 kg","60–90 cm","Afrique, Moyen-Orient, Inde","LC","Il saute à 3 m de haut pour attraper des oiseaux en vol."],
+  ["Leptailurus serval","Serval","Serval","9–18 kg","60–90 cm","Afrique subsaharienne","LC","Il a les plus longues pattes des félins par rapport à son corps."],
+  ["Leopardus pardalis","Ocelot","Ocelot","8–15 kg","55–100 cm","Amérique tropicale","LC","Salvador Dalí se promenait avec un ocelot en laisse."],
+  ["Otocolobus manul","Chat de Pallas","Pallas's cat","2,5–4,5 kg","45–65 cm","Steppes d'Asie centrale","LC","Ses pupilles sont rondes et il a l'air toujours grognon."],
+  ["Felis margarita","Chat des sables","Sand cat","1,5–3,5 kg","40–55 cm","Déserts d'Afrique et d'Asie","LC","Des poils sous ses pattes le protègent du sable brûlant."],
+  ["Herpailurus yagouaroundi","Jaguarondi","Jaguarundi","3–9 kg","55–80 cm","Amérique centrale et du Sud","LC","Il ressemble plus à une loutre qu'à un chat."],
+  ["Felis nigripes","Chat à pieds noirs","Black-footed cat","1–2 kg","35–50 cm","Afrique australe","VU","Il réussit 60 % de ses chasses : le félin le plus efficace du monde."],
+  ["Prionailurus bengalensis","Chat-léopard","Leopard cat","0,5–7 kg","40–65 cm","Asie","LC","Il nage très bien et a colonisé de nombreuses îles."]]},
+ {id:"suides", name:"Suidés", emoji:"🐗", color:"#7b5a4a", desc:"Sangliers, phacochères et babiroussas : un groin puissant pour fouiller la terre.", sp:[
+  ["Sus scrofa","Sanglier","Wild boar","50–150 kg","0,6–1 m au garrot","Eurasie, introduit en Amérique et en Australie","LC","Son odorat est si fin qu'on l'utilise pour chercher les truffes.","SusScrofa"],
+  ["Phacochoerus africanus","Phacochère commun","Common warthog","50–150 kg","0,6–0,85 m au garrot","Savanes d'Afrique","LC","Il broute à genoux, grâce à des callosités sur les pattes."],
+  ["Phacochoerus aethiopicus","Phacochère du désert","Desert warthog","45–75 kg","0,6 m au garrot","Kenya, Somalie, Éthiopie","LC","Ses « verrues » sont en fait des coussinets qui protègent son visage."],
+  ["Potamochoerus porcus","Potamochère roux","Red river hog","45–115 kg","0,55–0,8 m au garrot","Forêts d'Afrique centrale et de l'Ouest","LC","Avec ses pinceaux blancs aux oreilles, c'est le plus coloré des cochons."],
+  ["Potamochoerus larvatus","Potamochère d'Afrique","Bushpig","45–150 kg","0,65–1 m au garrot","Afrique de l'Est et australe, Madagascar","LC","Il est l'un des rares mammifères sauvages arrivés à Madagascar."],
+  ["Hylochoerus meinertzhageni","Hylochère","Giant forest hog","100–275 kg","0,8–1,1 m au garrot","Forêts d'Afrique centrale","LC","C'est le plus grand cochon sauvage du monde."],
+  ["Babyrousa celebensis","Babiroussa des Célèbes","North Sulawesi babirusa","60–100 kg","0,65–0,8 m au garrot","Sulawesi","VU","Les canines du mâle traversent son museau et poussent vers son front."],
+  ["Babyrousa babyrussa","Babiroussa des Moluques","Buru babirusa","60–100 kg","0,7 m au garrot","Îles Buru et Sula","VU","Son nom veut dire « cochon-cerf » en malais."],
+  ["Babyrousa togeanensis","Babiroussa des Togian","Togian babirusa","60–90 kg","0,7 m au garrot","Îles Togian, Indonésie","EN","Il ne vit que sur quelques petites îles indonésiennes."],
+  ["Porcula salvania","Sanglier nain","Pygmy hog","6–12 kg","0,25 m au garrot","Assam, Inde","EN","C'est le plus petit cochon du monde, il tiendrait dans un sac à dos."],
+  ["Sus barbatus","Sanglier à barbe","Bornean bearded pig","60–150 kg","0,7–0,9 m au garrot","Bornéo, Malaisie, Sumatra","VU","Il suit les singes pour manger les fruits qu'ils font tomber."],
+  ["Sus verrucosus","Sanglier de Java","Javan warty pig","40–110 kg","0,7–0,9 m au garrot","Java, Indonésie","EN","Le mâle porte trois paires de verrues sur la face."],
+  ["Sus cebifrons","Sanglier des Visayas","Visayan warty pig","20–40 kg","0,6 m au garrot","Îles Visayas, Philippines","CR","Le mâle porte une crête de poils qu'il hérisse comme un punk."],
+  ["Sus celebensis","Sanglier des Célèbes","Celebes warty pig","40–70 kg","0,6 m au garrot","Sulawesi","NT","Il est peint dans une grotte vieille de 45 000 ans, la plus ancienne peinture animale connue."],
+  ["Sus philippensis","Sanglier des Philippines","Philippine warty pig","35–60 kg","0,6 m au garrot","Philippines","VU","Ses petites verrues faciales le protègent pendant les combats."],
+  ["Sus oliveri","Sanglier de Mindoro","Oliver's warty pig","30–50 kg","0,6 m au garrot","Île de Mindoro, Philippines","VU","Il n'a été décrit comme espèce à part qu'en 1997."],
+  ["Sus scrofa meridionalis","Sanglier de Sardaigne","Sus scrofa meridionalis","40–70 kg","0,6 m au garrot","Sardaigne, Corse","—","Il est plus petit que les sangliers du continent, effet des îles."],
+  ["Sus scrofa riukiuanus","Sanglier des Ryūkyū","Ryukyu boar","25–50 kg","0,55 m au garrot","Îles Ryūkyū, Japon","—","C'est l'une des plus petites formes de sanglier."],
+  ["Sus scrofa ussuricus","Sanglier de l'Oussouri","Ussuri boar","150–300 kg","1–1,1 m au garrot","Extrême-Orient russe, Mandchourie","—","C'est le plus grand des sangliers, proie favorite du tigre de Sibérie."],
+  ["Sus scrofa cristatus","Sanglier d'Inde","Indian boar","70–140 kg","0,8–0,9 m au garrot","Inde, Asie du Sud-Est","—","Il porte une grande crête de poils sur le dos."],
+  ["Sus scrofa domesticus","Cochon domestique","Domestic pig","50–350 kg","0,6–1,1 m au garrot","Partout où vivent les humains","—","Il sait se servir d'un miroir pour trouver de la nourriture cachée."]]}
+];
+/* Fourrures rares du jeu : cartes en plus dans la famille de l'animal */
+const RARE_FURS = [["OdocoileusVirginianus","Albino"],["OdocoileusHemionus","Melanistic"],["OdocoileusHemionus","Hollywood"],["OreamnosAmericanus","Melanistic"],
+  ["CanisLupus","Melanistic"],["CervusElaphus","Albino"],["RupicapraRupicapra","Albino"],["DamaDama","Melanistic"],["CapreolusCapreolus","Melanistic"],["OvisCanadensis","Melanistic"]];
+
+/* ===================== Cartes à collectionner ===================== */
+const VERS = [null,["Pierre","#9b9384"],["Bronze","#c0814f"],["Argent","#c3cad2"],["Or","#e6bd52"],["Diamant","#7fd8ec"]];
+/* Chances (%) d'obtenir chaque version (Pierre → Diamant), selon la note de chasse de l'animal */
+const ODDS = [null,[78,18,3.5,.5,0],[60,28,9,2.5,.5],[42,34,17,6,1],[28,36,24,10,2],[15,33,32,15,5]];
+/* Rareté des espèces : animaux du jeu courants, espèces du monde rares, fourrures rares ultra rares */
+const RARITY = {game:["Commune","●","#b9c1b5",50], world:["Rare","◆","#5fa8e8",47], fur:["Ultra rare","✦","#ff9a5c",3]};
+const GAME_SHARE = 12;                        /* % de cartes communes par animal du jeu de la famille (max 50 %) */
+const rarOf = c => c.fur ? "fur" : c.game ? "game" : "world";
+const MAX_COPIES = 1;                          /* au-delà, un doublon est détruit en fragments */
+const FRAG_GAIN = [0,1,1,2,4,8];
+const MEGA_COST = 400;                         /* prix du Méga pack en fragments (à régler) */
+const MEGA_TIER = 3, MEGA_CARDS = 8, PACK_CARDS = 3;
+const WELCOME = 20;
+const UICN = {LC:["Préoccupation mineure","#7cc576"],NT:["Quasi menacé","#c6d35b"],VU:["Vulnérable","#f2c443"],EN:["En danger","#f28c3c"],CR:["En danger critique","#e5533d"],EW:["Éteint à l'état sauvage","#b085d6"],EX:["Éteint","#8a8a8a"],DD:["Données insuffisantes","#a0a0a0"],"—":["Sous-espèce","#8fa0a8"]};
+const TCG_STORE = "carnet_du_chasseur_cartes_v2", PHOTO_STORE = "carnet_du_chasseur_photos_v2";
+let tcg = {opened:[], coll:{}, frags:0, known:-1, start:null, megaBought:0, megaOpened:0};
+try { Object.assign(tcg, JSON.parse(localStorage.getItem(TCG_STORE)||"{}")); } catch(e) {}
+const saveTcg = () => { try { localStorage.setItem(TCG_STORE, JSON.stringify(tcg)); } catch(e) {} };
+let openedSet = new Set(tcg.opened);
+
+/* Cartes : une par espèce, plus une par fourrure rare des animaux du jeu */
+const CARDS = [], CARD = {}, FAM = {};
+FAMILIES.forEach(f=>{ FAM[f.id]=f; f.cards=[];
+  f.sp.forEach(([lat,fr,wiki,poids,taille,zone,uicn,fact,game])=>{
+    const c = {id:lat, fam:f.id, lat, fr, wiki, poids, taille, zone, uicn, fact, game:game||""};
+    f.cards.push(c); CARDS.push(c); CARD[c.id]=c;
+    RARE_FURS.filter(([g])=>game && g===game).forEach(([g,fur])=>{
+      const v = {...c, id:lat+"|"+fur, fur, fact:`Une robe ${(RARE[fur]||fur).toLowerCase()} : un animal rarissime, la fierté d'un chasseur.`};
+      f.cards.push(v); CARDS.push(v); CARD[v.id]=v; });
+  });
+});
+CARDS.forEach((c,i)=>c.num=i+1);
+/* Espèces de la sauvegarde absentes de la liste du Carnet (ex. Transylvanie) : nom français depuis le catalogue */
+const pad = n => String(n).padStart(3,"0");
+const cardName = c => c.fr + (c.fur ? " " + (RARE[c.fur]||c.fur).toLowerCase() : "");
+
+/* Retrouver l'espèce du catalogue d'après le nom de l'animal dans la sauvegarde */
+const GAME = CARDS.filter(c=>c.game && !c.fur);
+const KNOWN_CODES = new Set(Object.keys(SPECIES));
+const norm = s => s.replace(/[^a-z]/gi,"").toLowerCase();
+const matchCache = {};
+function speciesCard(code){
+  if(code in matchCache) return matchCache[code];
+  const n = norm(code);
+  let c = GAME.find(x=>x.game===code)
+    || GAME.filter(x=>{ const l=norm(x.lat); return n.startsWith(l)||l.startsWith(n); }).sort((a,b)=>b.lat.length-a.lat.length)[0]
+    || GAME.find(x=>!KNOWN_CODES.has(x.game) && n.startsWith(norm(x.lat.split(" ")[0])))
+    || null;
+  return matchCache[code] = c;
+}
+
+/* Hasard reproductible : chaque prise donne toujours le même booster */
+function hashStr(s){ let h=1779033703^s.length; for(let i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),3432918353); h=h<<13|h>>>19; } return h>>>0; }
+function rng(seed){ return ()=>{ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+if(!tcg.start){ tcg.start = DATA.generated; saveTcg(); }
+const packKey = r => `${r.d}|${r.sp}|${r.w}|${r.q}`;
+const oldR = R.filter(r=>r.d<=tcg.start);
+function buildPacks(){
+  const list = [...oldR.slice(-WELCOME), ...R.filter(r=>r.d>tcg.start)].map(r=>{ const c=speciesCard(r.sp);
+    return {key:packKey(r), r, fam:c?c.fam:null, tier:Math.max(1,r.s||0)}; });
+  for(let i=0;i<tcg.megaBought;i++) list.push({key:"mega|"+i, fam:null, tier:MEGA_TIER, mega:true});
+  return list;
+}
+Object.keys(bySp).forEach(k=>{ if(!SPECIES[k]){ const c=speciesCard(k); if(c) SPECIES[k]=[c.fr,c.lat]; } });
+let PACKLIST = buildPacks();
+const unopened = () => PACKLIST.filter(p=>!openedSet.has(p.key));
+
+function drawPack(p){
+  const rand = rng(hashStr(p.key)), odds = ODDS[p.tier];
+  const pool = p.fam ? FAM[p.fam].cards : CARDS;
+  const byR = {game:[],world:[],fur:[]}; pool.forEach(c=>byR[rarOf(c)].push(c));
+  const w = {game:p.fam ? Math.min(RARITY.game[3], GAME_SHARE*byR.game.length) : RARITY.game[3], fur:RARITY.fur[3]};
+  w.world = 100 - w.game - w.fur;
+  const cats = Object.keys(byR).filter(k=>byR[k].length), tot = cats.reduce((s,k)=>s+w[k],0);
+  const pickCat = () => { let y = rand()*tot; for(const k of cats){ y-=w[k]; if(y<0) return k; } return cats[cats.length-1]; };
+  const pickV = () => { let x = rand()*100; for(let i=0;i<5;i++){ x-=odds[i]; if(x<0) return i+1; } return 1; };
+  const n = p.mega ? MEGA_CARDS : PACK_CARDS;
+  const out = [...Array(n)].map((_,i)=>{
+    let cat = pickCat(), v = pickV();
+    if(p.mega && i===n-1){ if(cat==="game") cat="world"; if(v<4) v=4; }   /* Méga pack : au moins une Rare en Or ou mieux */
+    const list = byR[cat], c = list[Math.floor(rand()*list.length)];
+    return {id:c.id, v};
+  });
+  return out.sort((a,b)=>a.v-b.v);
+}
+const ownedV = id => [1,2,3,4,5].filter(v=>tcg.coll[id+"#"+v]);
+const bestV = id => Math.max(0,...ownedV(id));
+function openPack(p){
+  const res = drawPack(p).map(({id,v})=>{ const k=id+"#"+v, n=tcg.coll[k]||0;
+    const isNew = !ownedV(id).length, newV = !n;
+    if(n>=MAX_COPIES){ tcg.frags+=FRAG_GAIN[v]; return {id,v,isNew,newV,frag:FRAG_GAIN[v]}; }
+    tcg.coll[k]=n+1; return {id,v,isNew,newV,frag:0}; });
+  tcg.opened.push(p.key); openedSet.add(p.key); if(p.mega) tcg.megaOpened++; saveTcg();
+  return res;
+}
+
+/* Photos Wikipédia (chargées une fois, puis gardées en mémoire du navigateur) */
+let photos = {}; try { photos = JSON.parse(localStorage.getItem(PHOTO_STORE)||"{}"); } catch(e) {}
+const savePhotos = () => { try { localStorage.setItem(PHOTO_STORE, JSON.stringify(photos)); } catch(e) {} };
+const photoWait = {}, photoErr = {};
+async function wikiSummary(title){
+  const r = await fetch("https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title.replace(/ /g,"_")));
+  if(!r.ok) throw new Error("Wikipédia a répondu " + r.status); const j = await r.json(); if(!j.thumbnail) throw new Error("pas de photo sur la page « " + title + " »"); return j;
+}
+function getPhoto(c){
+  const key = c.lat;
+  if(photos[key]) return Promise.resolve(photos[key]);
+  return photoWait[key] ||= (async()=>{
+    for(const t of [c.wiki, c.lat, c.lat.split(" ").slice(0,2).join(" ")]){
+      try{
+        const j = await wikiSummary(t);
+        const src = j.thumbnail.source;
+        const file = decodeURIComponent((j.originalimage||j.thumbnail).source.split("/").pop()).replace(/^\d+px-/,"");
+        const p = {src, page:(j.content_urls&&j.content_urls.desktop.page)||"", file, artist:"", lic:""};
+        try{
+          const m = await (await fetch("https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=File:"+encodeURIComponent(file))).json();
+          const md = Object.values(m.query.pages)[0].imageinfo[0].extmetadata;
+          p.artist = (md.Artist?md.Artist.value:"").replace(/<[^>]+>/g,"").trim(); p.lic = md.LicenseShortName?md.LicenseShortName.value:"";
+        }catch(e){}
+        photos[key]=p; savePhotos(); return p;
+      }catch(e){ photoErr[key] = (e && e.message) || String(e); }
+    }
+    return null;
+  })();
+}
+function fillPhotos(root){
+  root.querySelectorAll(".tc-photo[data-lat]:not([data-done])").forEach(el=>{
+    el.dataset.done=1; const c = CARD[el.dataset.id];
+    getPhoto(c).then(p=>{ if(!p) return; const img=new Image(); img.alt=""; img.src=p.src; if(c.fur) img.className="f-"+c.fur;
+      img.onload=()=>{ const ph=el.querySelector(".ph"); if(ph) ph.remove(); el.prepend(img); };
+      img.onerror=()=>{ photoErr[c.lat]="l'image n'a pas pu être téléchargée ("+p.src.split("/").pop()+")"; delete photos[c.lat]; savePhotos(); }; });
+  });
+}
+
+function cardHTML(id, v, missing=false){
+  const c = CARD[id], f = FAM[c.fam];
+  if(missing) return `<div class="tc missing" style="--vc:${VERS[v][1]}" data-lab="#${pad(c.num)} · ${VERS[v][0]}"></div>`;
+  const u = UICN[c.uicn]||UICN["—"];
+  return `<div class="tc v${v}" style="--vc:${VERS[v][1]};--fc:${f.color}"><div class="tc-in">
+    <div class="tc-top"><span class="tc-name">${esc(cardName(c))}</span><span class="tc-fam" title="${esc(f.name)}">${f.emoji}</span></div>
+    <div class="tc-photo" data-lat="${esc(c.lat)}" data-id="${esc(c.id)}"><span class="ph">${f.emoji}</span>${c.fur?`<span class="fur">${esc(RARE[c.fur]||c.fur)}</span>`:""}${c.game?`<span class="game">DANS LE JEU</span>`:""}</div>
+    <div class="tc-lat">${esc(c.lat)}</div>
+    <div class="tc-info"><span>Poids</span><b>${esc(c.poids)}</b><span class="sz">Taille</span><b class="sz">${esc(c.taille)}</b><span>Habitat</span><b title="${esc(c.zone)}">${esc(c.zone)}</b><span>Statut</span><b><span class="uicn" style="background:${u[1]}" title="${u[0]}">${c.uicn==="—"?"SS-ESP.":c.uicn}</span></b></div>
+    <div class="tc-txt">${esc(c.fact)}</div>
+  </div><div class="tc-foot"><span>${VERS[v][0]} · ${"★".repeat(v)}</span><span class="rar" style="--rr:${RARITY[rarOf(c)][2]}" title="${RARITY[rarOf(c)][0]}">${RARITY[rarOf(c)][1]} ${pad(c.num)}</span></div></div>`;
+}
+
+function renderShelf(){
+  const un = unopened(); const by = {}; un.forEach(p=>{ const k=p.mega?"mega":(p.fam||"mega"); by[k]=(by[k]||0)+1; });
+  document.getElementById("shelf").innerHTML = FAMILIES.map(f=>`<button class="pile" data-fam="${f.id}" style="--pc:${f.color}" ${by[f.id]?"":"disabled"}>
+    <div class="mini-pack">${f.emoji}</div><span class="nb">${by[f.id]||0}</span><span class="lb">${esc(f.name)}</span></button>`).join("")
+    + `<button class="pile mega" data-fam="mega" ${by.mega?"":"disabled"}><div class="mini-pack">✦</div><span class="nb">${by.mega||0}</span><span class="lb">Méga pack</span><span class="st">${MEGA_CARDS} cartes, toutes familles</span></button>`
+    + `<button class="pile mega" id="buyMega" ${tcg.frags<MEGA_COST?"disabled":""}><div class="mini-pack">＋</div><span class="lb">Acheter</span><span class="st">Méga pack · ${MEGA_COST} ◆</span></button>`;
+  document.getElementById("openAll").hidden = !un.length;
+  document.getElementById("t-cartes").textContent = un.length ? `Cartes (${un.length})` : "Cartes";
+}
+let albumObs = null;
+function renderAlbum(){
+  const own = CARDS.filter(c=>bestV(c.id)).length, ownV = CARDS.reduce((s,c)=>s+ownedV(c.id).length,0);
+  document.getElementById("collTitle").textContent = `Collection · ${ownV} / ${CARDS.length*5}`;
+  document.getElementById("collFill").style.width = (ownV/(CARDS.length*5)*100)+"%";
+  document.getElementById("collSub").textContent = `${own} espèces sur ${CARDS.length} · chaque carte existe en 5 brillances : Pierre, Bronze, Argent, Or, Diamant`;
+  document.getElementById("frags").innerHTML = `◆ ${tcg.frags}<small>fragments</small>`;
+  const ff = cfFam.value, ow = cfOwn.value, fv = +cfVer.value;
+  const html = FAMILIES.filter(f=>!ff||f.id===ff).map(f=>{
+    const slots = f.cards.filter(c=>ow!=="game"||c.game).flatMap(c=>[1,2,3,4,5].filter(v=>!fv||v===fv).map(v=>({c,v,has:!!tcg.coll[c.id+"#"+v]})))
+      .filter(s=>!ow || ow==="game" || (ow==="own"&&s.has) || (ow==="miss"&&!s.has));
+    if(!slots.length) return "";
+    const got = f.cards.reduce((s,c)=>s+ownedV(c.id).length,0);
+    return `<div class="fam-head" style="--fc:${f.color}"><h3>${f.emoji} ${esc(f.name)}</h3><span class="note">${got} / ${f.cards.length*5} cartes</span></div>
+    <div class="album">${slots.map(({c,v,has})=>
+      `<button class="slot-c" data-id="${esc(c.id)}" data-v="${v}" aria-label="${esc((has?cardName(c):"Carte manquante n° "+c.num)+" "+VERS[v][0])}">${cardHTML(c.id,v,!has)}</button>`).join("")}</div>`;
+  }).join("");
+  const al = document.getElementById("album");
+  al.innerHTML = html || `<div class="empty">Aucune carte ici pour l'instant.</div>`;
+  if(albumObs) albumObs.disconnect();
+  if("IntersectionObserver" in window){
+    albumObs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ albumObs.unobserve(e.target); fillPhotos(e.target); } }),{rootMargin:"300px"});
+    al.querySelectorAll(".slot-c").forEach(s=>albumObs.observe(s));
+  } else fillPhotos(al);
+}
+function renderTcg(){ renderShelf(); renderAlbum(); }
+
+const cfFam = document.getElementById("cfFam"), cfOwn = document.getElementById("cfOwn"), cfVer = document.getElementById("cfVer");
+cfVer.innerHTML += [1,2,3,4,5].map(v=>`<option value="${v}">${VERS[v][0]}</option>`).join("");
+cfFam.innerHTML += FAMILIES.map(f=>`<option value="${f.id}">${f.emoji} ${esc(f.name)}</option>`).join("");
+[cfFam,cfOwn,cfVer].forEach(s=>s.addEventListener("change",renderAlbum));
+
+function showPack(p){
+  const f = p.fam ? FAM[p.fam] : {name:"Méga pack", emoji:"✦", color:"#8fd3ff"};
+  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">${p.mega?"Toutes les familles":"Booster de famille"}</div><h2 id="dlgTitle">${esc(f.name)}</h2>
+    <div class="note">${p.r?`${esc(spName(p.r.sp))} prélevé le ${p.r.date.toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})} · note de chasse ${"★".repeat(p.r.s||0)||"aucune"}`:"Acheté avec tes fragments"}</div></div>
+    <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
+    <div class="opening" id="opening"><button class="bigpack" id="bigpack" style="--pc:${f.color};--sc:${VERS[p.tier][1]}"><span class="em">${f.emoji}</span><b>${esc(f.name)}</b><span class="st">${"★".repeat(p.tier)}</span></button>
+    <div class="note">Clique sur le booster pour l'ouvrir</div></div>`;
+  document.getElementById("dlgClose").onclick = ()=>dlg.close();
+  document.getElementById("bigpack").onclick = e=>{ const res = openPack(p); e.currentTarget.classList.add("tear"); setTimeout(()=>revealCards(res, p), 520); };
+  if(!dlg.open) dlg.showModal();
+}
+function nextPackFor(p){ const un=unopened(); return un.find(x=>x.fam===p.fam && !!x.mega===!!p.mega) || un[0]; }
+function revealCards(res, p){
+  const op = document.getElementById("opening");
+  op.innerHTML = `<div class="reveal">${res.map((x,i)=>
+    `<button class="flip ${x.v>=3?"glow":""}" style="--gc:${VERS[x.v][1]};animation-delay:${i*.08}s" aria-label="Retourner la carte"><div class="inner"><div class="back">CARNET</div><div class="front">${cardHTML(x.id,x.v)}</div></div>
+      ${x.isNew?`<span class="tag n">Nouvelle !</span>`:x.frag?`<span class="tag f">+${x.frag} ◆</span>`:x.newV?`<span class="tag d">Nouvelle version</span>`:""}</button>`).join("")}</div>
+    <div class="toolbar" style="justify-content:center"><button class="btn" id="flipAll">Tout retourner</button><button class="btn solid" id="nextPack" hidden>Booster suivant</button><button class="btn" id="donePack" hidden>Terminer</button></div>`;
+  fillPhotos(op);
+  const flips = [...op.querySelectorAll(".flip")];
+  const check = ()=>{ if(flips.every(f=>f.classList.contains("on"))){ document.getElementById("flipAll").hidden=true;
+    document.getElementById("nextPack").hidden=!unopened().length; document.getElementById("donePack").hidden=false; } };
+  flips.forEach(f=>f.onclick=()=>{ f.classList.add("on"); check(); });
+  document.getElementById("flipAll").onclick = ()=>{ flips.forEach((f,i)=>setTimeout(()=>{f.classList.add("on");check();},i*140)); };
+  document.getElementById("nextPack").onclick = ()=>{ const nx=nextPackFor(p); if(nx) showPack(nx); };
+  document.getElementById("donePack").onclick = ()=>dlg.close();
+  renderTcg();
+}
+function openAllPacks(){
+  const un = unopened(); if(!un.length) return;
+  const news = [], f0 = tcg.frags;
+  un.forEach(p=>openPack(p).forEach(x=>{ if(x.isNew && !news.find(n=>n.id===x.id)) news.push(x); }));
+  news.sort((a,b)=>b.v-a.v);
+  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">${un.length} booster${un.length>1?"s":""} ouvert${un.length>1?"s":""}</div><h2 id="dlgTitle">${news.length} nouvelle${news.length>1?"s":""} carte${news.length>1?"s":""}</h2>
+    <div class="note">${un.reduce((s,p)=>s+(p.mega?MEGA_CARDS:PACK_CARDS),0)} cartes tirées · +${tcg.frags-f0} fragments</div></div>
+    <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
+    <div class="album">${news.map(x=>`<div class="slot-c">${cardHTML(x.id,x.v)}<span class="new">Nouvelle</span></div>`).join("")||`<div class="empty">Pas de nouvelle espèce cette fois.</div>`}</div>`;
+  document.getElementById("dlgClose").onclick = ()=>dlg.close();
+  fillPhotos(dlgBody); dlg.showModal(); renderTcg();
+}
+function showCard(id, v){
+  const c = CARD[id], f = FAM[c.fam], ov = ownedV(id); v = v || bestV(id) || 1;
+  const owned = ov.includes(v), n = tcg.coll[id+"#"+v]||0;
+  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow" style="color:${f.color}">${f.emoji} ${esc(f.name)} · #${pad(c.num)}</div><h2 id="dlgTitle">${esc(cardName(c))}</h2><div class="latin">${esc(c.lat)}</div></div>
+    <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
+    <div class="zoom"><div class="tcbox">${cardHTML(id,v,!ov.length)}</div><div class="side">
+      <div class="vers">${[1,2,3,4,5].map(x=>`<button data-v="${x}" class="${ov.includes(x)?"own":""}" style="--vc:${VERS[x][1]}" aria-pressed="${x===v}">${VERS[x][0]}${tcg.coll[id+"#"+x]>1?" ×"+tcg.coll[id+"#"+x]:""}</button>`).join("")}</div>
+      <div class="note">${ov.length?(owned?`Tu as ${n} exemplaire${n>1?"s":""} de cette version. Au-delà de ${MAX_COPIES}, les doublons sont détruits en fragments.`:"Tu n'as pas encore cette version."):"Tu n'as pas encore cette carte. Prélève un animal de la famille des "+esc(f.name)+" pour avoir une chance de la tirer."}</div>
+      <div class="note"><b style="color:${RARITY[rarOf(c)][2]}">${RARITY[rarOf(c)][1]} ${RARITY[rarOf(c)][0]}</b> · ${c.fur?"fourrure rare d'un animal du jeu":c.game?"cet animal se chasse dans le jeu":"espèce du monde, absente du jeu"}</div>
+      ${ov.length?`<div class="credit" id="credit">Photo en cours de chargement…</div>`:""}
+    </div></div>`;
+  document.getElementById("dlgClose").onclick = ()=>dlg.close();
+  dlgBody.querySelectorAll(".vers button").forEach(b=>b.onclick=()=>showCard(id,+b.dataset.v));
+  if(ov.length){ fillPhotos(dlgBody); getPhoto(c).then(p=>{ const el=document.getElementById("credit"); if(!el) return;
+    el.innerHTML = photoErr[c.lat] ? "Photo indisponible : " + esc(photoErr[c.lat]) : p ? `Photo : ${esc(p.artist||"auteur inconnu")}${p.lic?" · "+esc(p.lic):""} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file)}" target="_blank" rel="noopener">Wikimedia Commons</a>${p.page?` · <a href="${esc(p.page)}" target="_blank" rel="noopener">Wikipédia</a>`:""}`
+      : "Photo indisponible : " + esc(photoErr[c.lat]||"pas de réponse de Wikipédia"); }); }
+  if(!dlg.open) dlg.showModal();
+}
+document.getElementById("shelf").addEventListener("click",e=>{ const b=e.target.closest(".pile"); if(!b||b.disabled) return;
+  if(b.id==="buyMega"){ if(tcg.frags<MEGA_COST) return; tcg.frags-=MEGA_COST; tcg.megaBought++; saveTcg(); PACKLIST=buildPacks(); renderTcg();
+    showPack(unopened().find(p=>p.mega)); return; }
+  const fam = b.dataset.fam; const p = unopened().find(p=>fam==="mega" ? (p.mega||!p.fam) : p.fam===fam); if(p) showPack(p); });
+document.getElementById("album").addEventListener("click",e=>{ const b=e.target.closest(".slot-c"); if(b) showCard(b.dataset.id,+b.dataset.v); });
+document.getElementById("openAll").addEventListener("click",openAllPacks);
+
+/* Nouveau booster gagné depuis la dernière visite */
+(function(){
+  const nat = PACKLIST.filter(p=>!p.mega), tot = nat.length;
+  if(tcg.known>=0 && tot>tcg.known){
+    const n = tot-tcg.known, last = nat[tot-1], f = last.fam?FAM[last.fam]:null;
+    const t = document.createElement("div"); t.className="toast"; t.setAttribute("role","status");
+    t.innerHTML = `<b>+${n} booster${n>1?"s":""} !</b> ${f?f.emoji+" "+esc(f.name):""} · ${esc(spName(last.r.sp))} ${"★".repeat(last.tier)}`;
+    t.onclick = ()=>{ t.remove(); showTab("cartes"); };
+    document.body.appendChild(t); setTimeout(()=>t.remove(), 9000);
+  }
+  tcg.known = tot; saveTcg();
+})();
+renderTcg();
+
+refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","trophees","stats","journal","cartes"].includes(prefs.tab)?prefs.tab:"bestiaire");
 </script>

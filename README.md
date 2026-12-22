@@ -5,7 +5,8 @@ L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_
 
 - Bestiaire par espèce : prises, mâles/femelles, records, poids total, tirs mortels, armes enregistrées
 - Trophées : taxidermies (avec l'animal exposé), grille des trophées, albinos et animaux rares
-- Statistiques et journal de chasse complet
+- Statistiques, prises d'un jour précis (résumé ou détail) et journal de chasse complet
+- Cartes à collectionner : chaque prise donne un booster (photos chargées depuis Wikipédia)
 - Mode direct pendant que tu joues (`--watch`)
 
 ## Utilisation
