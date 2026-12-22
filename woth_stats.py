@@ -349,6 +349,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-bestiaire" aria-controls="p-bestiaire" aria-selected="true">Bestiaire</button>
     <button role="tab" id="t-chasse" aria-controls="p-chasse" aria-selected="false">Préparer une chasse</button>
+    <button role="tab" id="t-vivants" aria-controls="p-vivants" aria-selected="false">Animaux vivants</button>
     <button role="tab" id="t-trophees" aria-controls="p-trophees" aria-selected="false">Trophées</button>
     <button role="tab" id="t-stats" aria-controls="p-stats" aria-selected="false">Statistiques</button>
     <button role="tab" id="t-journal" aria-controls="p-journal" aria-selected="false">Journal</button>
@@ -396,6 +397,28 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <h2>Albinos et animaux rares</h2>
       <div class="note">Variantes de couleur rares de la Vallée des Nez-Percés (liste établie par des joueurs) et toutes celles trouvées dans ta sauvegarde.</div>
       <div class="rgrid" id="rareGrid"></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-vivants" aria-labelledby="t-vivants" hidden>
+    <div class="panel">
+      <h2 id="liveTitle">Animaux vivants</h2>
+      <div class="note" id="liveNote"></div>
+      <div class="rgrid" id="liveRare" style="margin-top:0"></div>
+    </div>
+    <div id="liveMain">
+      <div class="toolbar" style="margin-bottom:10px">
+        <select id="liveSp" aria-label="Espèce"></select>
+        <select id="liveZone" aria-label="Zone"></select>
+        <select id="liveSex" aria-label="Sexe"><option value="M">Mâles</option><option value="F">Femelles</option><option value="">Mâles et femelles</option></select>
+        <select id="liveSort" aria-label="Trier par"><option value="q">Meilleure qualité</option><option value="a">Plus âgés</option></select>
+        <span class="note" id="liveCount" aria-live="polite"></span>
+      </div>
+      <div class="tablebox"><table style="min-width:560px">
+        <thead><tr><th>Espèce</th><th>Sexe</th><th>Âge</th><th>Qualité</th><th>Zone</th></tr></thead>
+        <tbody id="liveRows"></tbody>
+      </table></div>
+      <button class="link" id="liveMore" style="margin-top:10px" hidden>Afficher plus</button>
     </div>
   </section>
 
@@ -931,6 +954,39 @@ barList("trophyDist", [5,4,3,2,1,0].map(n=>[`<span class="stars">${stars(n)}</sp
 if (LOST.length) barList("lost", Object.entries(lostBy).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>[esc(spName(k)),v.length]));
 else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie perdue.</div>';
 
+/* ===== Animaux vivants ===== */
+/* Contours des zones nommées, par carte du jeu, en mètres dans le monde du jeu (relevés sur la carte en jeu).
+   Un animal hors de ces contours s'affiche « Zone à relever ». */
+const ZONES = {np:{"Côtes de Kaniksu":[[1169,-4951],[1383,-5134],[1740,-5255],[1995,-5347],[2760,-5266],[3269,-5205],[3228,-4728],[3004,-4293],[3004,-3614],[2882,-3441],[2811,-3006],[2739,-2702],[2556,-2347],[2250,-2023],[1842,-1719],[1536,-1384],[1353,-999],[986,-827],[435,-949],[598,-1435],[976,-2185],[721,-2692],[1088,-3411],[1190,-4272]],"Bassin des chutes":[[3269,-5205],[4034,-5154],[4493,-5002],[4951,-5205],[5461,-4931],[5369,-4576],[5390,-3664],[5563,-2935],[5053,-3006],[4289,-2823],[3983,-2692],[3575,-2854],[3167,-3208],[2882,-3441],[3004,-3614],[3004,-4293],[3228,-4728]],"Brise-lames":[[2882,-3441],[3167,-3208],[3575,-2854],[3983,-2692],[4289,-2823],[5053,-3006],[5563,-2935],[5461,-2499],[5308,-1942],[5176,-1232],[4849,-1465],[4595,-1354],[3830,-1334],[3320,-999],[2535,-969],[2291,-766],[1557,-867],[1353,-999],[1536,-1384],[1842,-1719],[2250,-2023],[2556,-2347],[2739,-2702],[2811,-3006]],"Bois de coton":[[435,-949],[986,-827],[1353,-999],[1557,-867],[2291,-766],[2433,-199],[2189,24],[1791,105],[1638,308],[1414,643],[1434,1301],[1485,1737],[1230,1838],[1078,2213],[619,2061],[-34,1808],[27,1504],[170,896],[435,572],[721,4],[242,-594]]}};
+const NO_ZONE = "Zone à relever";
+const inPoly = (x,y,p) => { let c=false; for(let i=0,j=p.length-1;i<p.length;j=i++){ const [xi,yi]=p[i],[xj,yj]=p[j]; if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) c=!c; } return c; };
+const zoneOf = (g,x,y) => Object.keys(ZONES[g]||{}).find(n=>inPoly(x,y,ZONES[g][n])) || NO_ZONE;
+(function(){
+  const $ = id => document.getElementById(id), live = DATA.alive || {map:"",list:[]}, g = regionOf(live.map);
+  const L = live.list.map(([sp,sex,v,age,q,x,y])=>({sp:canonSpecies(sp,live.map),sex,v,age,q,zone:zoneOf(g,x,y)}));
+  if(!L.length){ $("liveNote").textContent = "Aucun animal vivant lu dans cette sauvegarde."; $("liveMain").hidden = true; return; }
+  const name = k => spName(k), byName = (a,b)=>name(a).localeCompare(name(b),"fr"), nb = n => n.toLocaleString("fr-FR");
+  $("liveTitle").textContent = "Animaux vivants · " + mapName(live.map);
+  $("liveNote").textContent = `${nb(L.length)} animaux sur la carte à la dernière sauvegarde du jeu. Ils ont pu bouger depuis : la zone te dit où chercher. Le jeu ne donne pas de qualité aux femelles.`;
+  const rares = L.filter(a=>a.v);
+  $("liveRare").innerHTML = rares.map(a=>`<div class="rcard got">${iconHTML(a.sp)}<div><b>${esc(name(a.sp))} ${a.sex==="M"?"♂":"♀"}</b><span class="chip rare">${esc(RARE[a.v]||a.v)}</span><div class="st">${esc(a.zone)} · ${a.age} an${a.age>1?"s":""}${a.sex==="M"?` · ${fmt(a.q*100,1)} %`:""}</div></div></div>`).join("") || `<div class="note">Aucun animal rare en ce moment.</div>`;
+  const count = f => L.reduce((o,a)=>{ o[f(a)]=(o[f(a)]||0)+1; return o; },{}), cs = count(a=>a.sp), cz = count(a=>a.zone);
+  $("liveSp").innerHTML = `<option value="">Toutes les espèces</option>`+Object.keys(cs).sort(byName).map(k=>`<option value="${k}">${esc(name(k))} (${cs[k]})</option>`).join("");
+  $("liveZone").innerHTML = `<option value="">Toutes les zones</option>`+Object.keys(cz).sort((a,b)=>(a===NO_ZONE)-(b===NO_ZONE)||a.localeCompare(b,"fr")).map(z=>`<option value="${esc(z)}">${esc(z)} (${cz[z]})</option>`).join("");
+  const saved = prefs.live||{}, F = {sp:$("liveSp"),zone:$("liveZone"),sex:$("liveSex"),sort:$("liveSort")};
+  for(const k in F) if([...F[k].options].some(o=>o.value===saved[k])) F[k].value = saved[k];
+  let max = 40;
+  function render(){
+    const l = L.filter(a=>(!F.sp.value||a.sp===F.sp.value)&&(!F.zone.value||a.zone===F.zone.value)&&(!F.sex.value||a.sex===F.sex.value));
+    l.sort((a,b)=>F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
+    $("liveCount").textContent = `${nb(l.length)} ${l.length>1?"animaux":"animal"}`;
+    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td>${a.zone===NO_ZONE?`<span class="note">${NO_ZONE}</span>`:esc(a.zone)}</td></tr>`).join("") || `<tr><td colspan="5" class="note">Aucun animal avec ces filtres.</td></tr>`;
+    $("liveMore").hidden = l.length<=max;
+  }
+  for(const k in F) F[k].addEventListener("change",()=>{ max=40; prefs.live=Object.fromEntries(Object.entries(F).map(([n,e])=>[n,e.value])); savePrefs(); render(); });
+  $("liveMore").addEventListener("click",()=>{ max+=100; render(); });
+  render();
+})();
 const fsp = document.getElementById("fsp");
 Object.keys(bySp).sort((a,b)=>spName(a).localeCompare(spName(b),"fr")).forEach(k=>fsp.insertAdjacentHTML("beforeend",`<option value="${k}">${esc(spName(k))}</option>`));
 let showAll = false;
@@ -1526,14 +1582,14 @@ document.getElementById("resetTcg").addEventListener("click",askReset);
 })();
 renderTcg();
 
-refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","trophees","stats","journal","cartes"].includes(prefs.tab)?prefs.tab:"bestiaire");
+refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","vivants","trophees","stats","journal","cartes"].includes(prefs.tab)?prefs.tab:"bestiaire");
 </script>
 '''
 
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.22.8'
+VERSION = '2026.12.22.9'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
@@ -1680,6 +1736,26 @@ def displayed_ids(d, names, end):
     return ids
 
 
+def living(d, names, end):
+    """Animaux vivants du monde en cours : [espèce, sexe, variante, âge, qualité, x, y] (x, y en mètres)."""
+    world = next((m.group(1) for m in (re.search(r'/Maps/([^/]+)/', n) for n in names.values()
+                                       if n.startswith('SpawnAreaData ')) if m), '')
+    out = []
+    for h, n in names.items():
+        m = re.search(r'\.BP_([A-Za-z]+)_([MF])(?:_(\w+))?_C$', n)
+        if not m or '/Animals/' not in n:
+            continue
+        i = d.find(h, 0, end)
+        while i != -1:
+            if i + 45 <= end:
+                age, q, sex, _id, x, y, _z = struct.unpack_from('<IfBI3f', d, i + 20)
+                if 0 < age < 100 and 0 <= q <= 1 and sex in (1, 2) and abs(x) < 2e6 and abs(y) < 2e6:
+                    out.append([m.group(1), m.group(2), m.group(3) or '', age, round(q, 4),
+                                round(x / 100), round(y / 100)])
+            i = d.find(h, i + 8, end)
+    return {'map': world, 'list': out}
+
+
 LIVE_JS = """<script>
 /* Mode direct : la page se recharge toute seule (onglet, chasse et armes sont gardés). */
 (function(){
@@ -1710,7 +1786,12 @@ def build(path, live=False):
         x['ex'] = 1 if x['tx'] and x['id'] in shown else 0  # posé sur un socle du chalet
         del x['id']
     data = {'generated': datetime.datetime.now().isoformat(), 'records': recs}
-    html = TEMPLATE.replace('/*__DATA__*/', json.dumps(data, ensure_ascii=False))
+    try:
+        alive = living(d, names, end)
+    except Exception as e:                # le reste du carnet doit s'afficher quand même
+        print("Animaux vivants illisibles :", e)
+        alive = {'map': '', 'list': []}
+    html = TEMPLATE.replace('/*__DATA__*/', json.dumps(dict(data, alive=alive), ensure_ascii=False))
     out_dir = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(out_dir, 'carnet_du_chasseur.html')
     tmp = out + '.tmp'
