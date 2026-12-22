@@ -433,8 +433,11 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
   <section role="tabpanel" id="p-cartes" aria-labelledby="t-cartes" hidden>
     <div class="panel">
       <div class="phead"><h2>Boosters à ouvrir</h2><button class="link" id="openAll">Tout ouvrir</button></div>
-      <div class="note">Chaque animal prélevé donne un booster de sa famille : 3 cartes tirées parmi les animaux du jeu de cette famille, leurs fourrures rares et une vingtaine d'autres espèces du monde entier. Les animaux du jeu sont <b style="color:#b9c1b5">● communs</b>, les espèces du monde <b style="color:#5fa8e8">◆ rares</b>, les animaux des DLC <b style="color:#4fd1b5">⬢ exclus DLC</b> (uniquement dans les boosters gagnés en chassant sur la carte du DLC, avec une exclu garantie à chaque fois), les fourrures rares <b style="color:#ff9a5c">✦ ultra rares</b> (3 %). Les doublons sont détruits en fragments, qui servent à acheter des Méga packs. Ta note de chasse décide de la brillance des cartes, de Pierre à Diamant.</div>
+      <div class="note">Chaque animal prélevé donne un booster de sa famille : 3 cartes tirées parmi les animaux du jeu de cette famille, leurs fourrures rares et une vingtaine d'autres espèces du monde entier. Les animaux du jeu sont <b style="color:#b9c1b5">● communs</b>, les espèces du monde <b style="color:#5fa8e8">◆ rares</b>, les fourrures rares <b style="color:#ff9a5c">✦ ultra rares</b> (3 %). Les doublons sont détruits en fragments, qui servent à acheter des Méga packs. Ta note de chasse décide de la brillance des cartes, de Pierre à Diamant.</div>
       <div class="shelf" id="shelf"></div>
+      <h3 style="margin-top:6px">Boosters DLC</h3>
+      <div class="note">Une prise sur la carte d'un DLC donne le booster de ce DLC à la place du booster de famille : 3 cartes parmi les animaux de cette carte, dont au moins une <b style="color:#4fd1b5">⬢ exclu DLC</b>. C'est le seul moyen de les obtenir.</div>
+      <div class="shelf" id="shelfDlc"></div>
     </div>
     <div class="panel">
       <div class="tcg-bar">
@@ -1211,8 +1214,9 @@ const VERS = [null,["Pierre","#9b9384"],["Bronze","#c0814f"],["Argent","#c3cad2"
 /* Chances (%) d'obtenir chaque version (Pierre → Diamant), selon la note de chasse de l'animal */
 const ODDS = [null,[78,18,3.5,.5,0],[60,28,9,2.5,.5],[42,34,17,6,1],[28,36,24,10,2],[15,33,32,15,5]];
 /* Rareté des espèces : animaux du jeu courants, espèces du monde rares, fourrures rares ultra rares */
-const RARITY = {game:["Commune","●","#b9c1b5",50], world:["Rare","◆","#5fa8e8",47], dlc:["Exclu DLC","⬢","#4fd1b5",20], fur:["Ultra rare","✦","#ff9a5c",3]};
-const DLC_SHARE = 2;                          /* % par animal DLC de la famille (max 20 %), dans un booster gagné sur une carte DLC, en plus de l'exclu garantie */
+const RARITY = {game:["Commune","●","#b9c1b5",50], world:["Rare","◆","#5fa8e8",47], dlc:["Exclu DLC","⬢","#4fd1b5",50], fur:["Ultra rare","✦","#ff9a5c",3]};
+/* Boosters DLC : un par DLC, gagnés uniquement en chassant sur sa carte */
+const DLC_PACKS = {au:["🏔️","#6fb3d9"], ti:["🌍","#d9953f"], ma:["🌿","#5fb56a"], li:["❄️","#9fb8e8"], el:["🌲","#4fd1b5"]};
 const GAME_SHARE = 12;                        /* % de cartes communes par animal du jeu de la famille (max 50 %) */
 const rarOf = c => c.fur ? "fur" : !c.game ? "world" : isDlc(c.game) ? "dlc" : "game";
 const isDlcCard = c => !!c.game && isDlc(c.game);
@@ -1271,21 +1275,25 @@ const oldR = R.filter(r=>r.d<=tcg.start);
 const packDlc = r => { const g=regionOf(r.map); return g ? (REGIONS[g][1] ? g : "") : isDlc(r.sp) ? regionsOf(r.sp)[0] : ""; };
 function buildPacks(){
   const list = [...oldR.slice(-WELCOME), ...R.filter(r=>r.d>tcg.start)].map(r=>{ const c=speciesCard(r.sp);
-    return {key:packKey(r), r, fam:c?c.fam:null, tier:Math.max(1,r.s||0), dlc:packDlc(r)}; });
+    const dlc=packDlc(r);
+    return {key:packKey(r), r, fam:!dlc&&c?c.fam:null, tier:Math.max(1,r.s||0), dlc}; });
   for(let i=0;i<tcg.megaBought;i++) list.push({key:"mega|"+i, fam:null, tier:MEGA_TIER, mega:true});
   return list;
 }
 Object.keys(bySp).forEach(k=>{ if(!SPECIES[k]){ const c=speciesCard(k); if(c) SPECIES[k]=[c.fr,c.lat]; } });
 let PACKLIST = buildPacks();
+/* Pile du booster (DLC, famille ou Méga pack) et son habillage */
+const pileOf = p => p.mega ? "mega" : p.dlc || p.fam || "mega";
+const packLook = p => p.dlc ? {name:REGIONS[p.dlc][0], emoji:DLC_PACKS[p.dlc][0], color:DLC_PACKS[p.dlc][1]} : p.fam ? FAM[p.fam] : {name:"Méga pack", emoji:"✦", color:"#8fd3ff"};
 const unopened = () => PACKLIST.filter(p=>!openedSet.has(p.key));
 
 function drawPack(p){
   const rand = rng(hashStr(p.key)), odds = ODDS[p.tier];
-  /* Les cartes DLC ne sortent que d'une chasse sur une carte de ce DLC : ni les autres boosters, ni les Méga packs */
-  const pool = (p.fam ? FAM[p.fam].cards : CARDS).filter(c=>!isDlcCard(c) || (p.dlc && inDlc(c,p.dlc)));
+  /* Booster DLC : les animaux de la carte du DLC. Ailleurs (familles, Méga packs), jamais de carte DLC */
+  const pool = p.dlc ? CARDS.filter(c=>c.game && regionsOf(c.game).includes(p.dlc) && (!c.fur || isDlcCard(c))) : (p.fam ? FAM[p.fam].cards : CARDS).filter(c=>!isDlcCard(c));
   const byR = {game:[],world:[],dlc:[],fur:[]}; pool.forEach(c=>byR[rarOf(c)].push(c));
-  const w = {game:p.fam ? Math.min(RARITY.game[3], GAME_SHARE*byR.game.length) : RARITY.game[3], dlc:Math.min(RARITY.dlc[3], DLC_SHARE*byR.dlc.length), fur:RARITY.fur[3]};
-  w.world = 100 - w.game - w.dlc - w.fur;
+  const w = {game:p.fam ? Math.min(RARITY.game[3], GAME_SHARE*byR.game.length) : RARITY.game[3], fur:RARITY.fur[3], dlc:p.dlc ? RARITY.dlc[3] : 0};
+  w.world = p.dlc ? 0 : 100 - w.game - w.fur;
   const cats = Object.keys(byR).filter(k=>byR[k].length), tot = cats.reduce((s,k)=>s+w[k],0);
   const pickCat = () => { let y = rand()*tot; for(const k of cats){ y-=w[k]; if(y<0) return k; } return cats[cats.length-1]; };
   const pickV = () => { let x = rand()*100; for(let i=0;i<5;i++){ x-=odds[i]; if(x<0) return i+1; } return 1; };
@@ -1294,7 +1302,7 @@ function drawPack(p){
     let cat = pickCat(), v = pickV();
     if(p.mega && i===n-1){ if(cat==="game") cat="world"; if(v<4) v=4; }   /* Méga pack : au moins une Rare en Or ou mieux */
     let list = byR[cat];
-    if(i===0 && p.dlc) list = byR.dlc.length ? byR.dlc : CARDS.filter(c=>!c.fur && inDlc(c,p.dlc));   /* une exclu garantie, de la famille si possible */
+    if(i===0 && p.dlc) list = byR.dlc;   /* au moins une exclu DLC */
     const c = list[Math.floor(rand()*list.length)];
     return {id:c.id, v};
   });
@@ -1363,11 +1371,13 @@ function cardHTML(id, v, missing=false){
 }
 
 function renderShelf(){
-  const un = unopened(); const by = {}; un.forEach(p=>{ const k=p.mega?"mega":(p.fam||"mega"); by[k]=(by[k]||0)+1; });
+  const un = unopened(); const by = {}; un.forEach(p=>{ const k=pileOf(p); by[k]=(by[k]||0)+1; });
   document.getElementById("shelf").innerHTML = FAMILIES.map(f=>`<button class="pile" data-fam="${f.id}" style="--pc:${f.color}" ${by[f.id]?"":"disabled"}>
     <div class="mini-pack">${f.emoji}</div><span class="nb">${by[f.id]||0}</span><span class="lb">${esc(f.name)}</span></button>`).join("")
     + `<button class="pile mega" data-fam="mega" ${by.mega?"":"disabled"}><div class="mini-pack">✦</div><span class="nb">${by.mega||0}</span><span class="lb">Méga pack</span><span class="st">${MEGA_CARDS} cartes, toutes familles</span></button>`
     + `<button class="pile mega" id="buyMega" ${tcg.frags<MEGA_COST?"disabled":""}><div class="mini-pack">＋</div><span class="lb">Acheter</span><span class="st">Méga pack · ${MEGA_COST} ◆</span></button>`;
+  document.getElementById("shelfDlc").innerHTML = DLCS.map(g=>`<button class="pile" data-fam="${g}" style="--pc:${DLC_PACKS[g][1]}" ${by[g]?"":"disabled"}>
+    <div class="mini-pack">${DLC_PACKS[g][0]}</div><span class="nb">${by[g]||0}</span><span class="lb">${esc(REGIONS[g][0])}</span></button>`).join("");
   document.getElementById("openAll").hidden = !un.length;
   document.getElementById("t-cartes").textContent = un.length ? `Cartes (${un.length})` : "Cartes";
 }
@@ -1411,8 +1421,8 @@ document.getElementById("dlcBar").addEventListener("click",e=>{ const b=e.target
 [cfFam,cfOwn,cfVer,cfDlc].forEach(s=>s.addEventListener("change",renderAlbum));
 
 function showPack(p){
-  const f = p.fam ? FAM[p.fam] : {name:"Méga pack", emoji:"✦", color:"#8fd3ff"};
-  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">${p.mega?"Toutes les familles":p.dlc?"Booster DLC · "+esc(REGIONS[p.dlc][0]):"Booster de famille"}</div><h2 id="dlgTitle">${esc(f.name)}</h2>
+  const f = packLook(p);
+  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">${p.mega?"Toutes les familles":p.dlc?"Booster DLC":"Booster de famille"}</div><h2 id="dlgTitle">${esc(f.name)}</h2>
     <div class="note">${p.r?`${esc(spName(p.r.sp))} prélevé le ${p.r.date.toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"})} · note de chasse ${"★".repeat(p.r.s||0)||"aucune"}`:"Acheté avec tes fragments"}</div></div>
     <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
     <div class="opening" id="opening"><button class="bigpack" id="bigpack" style="--pc:${f.color};--sc:${VERS[p.tier][1]}"><span class="em">${f.emoji}</span><b>${esc(f.name)}</b><span class="st">${"★".repeat(p.tier)}</span></button>
@@ -1421,7 +1431,7 @@ function showPack(p){
   document.getElementById("bigpack").onclick = e=>{ const res = openPack(p); e.currentTarget.classList.add("tear"); setTimeout(()=>revealCards(res, p), 520); };
   if(!dlg.open) dlg.showModal();
 }
-function nextPackFor(p){ const un=unopened(); return un.find(x=>x.fam===p.fam && !!x.mega===!!p.mega) || un[0]; }
+function nextPackFor(p){ const un=unopened(); return un.find(x=>pileOf(x)===pileOf(p)) || un[0]; }
 function revealCards(res, p){
   const op = document.getElementById("opening");
   op.innerHTML = `<div class="reveal">${res.map((x,i)=>
@@ -1468,10 +1478,10 @@ function showCard(id, v){
       : "Photo indisponible : " + esc(photoErr[c.lat]||"pas de réponse de Wikipédia"); }); }
   if(!dlg.open) dlg.showModal();
 }
-document.getElementById("shelf").addEventListener("click",e=>{ const b=e.target.closest(".pile"); if(!b||b.disabled) return;
+["shelf","shelfDlc"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{ const b=e.target.closest(".pile"); if(!b||b.disabled) return;
   if(b.id==="buyMega"){ if(tcg.frags<MEGA_COST) return; tcg.frags-=MEGA_COST; tcg.megaBought++; saveTcg(); PACKLIST=buildPacks(); renderTcg();
     showPack(unopened().find(p=>p.mega)); return; }
-  const fam = b.dataset.fam; const p = unopened().find(p=>fam==="mega" ? (p.mega||!p.fam) : p.fam===fam); if(p) showPack(p); });
+  const fam = b.dataset.fam; const p = unopened().find(p=>pileOf(p)===fam); if(p) showPack(p); }));
 document.getElementById("album").addEventListener("click",e=>{ const b=e.target.closest(".slot-c"); if(b) showCard(b.dataset.id,+b.dataset.v); });
 document.getElementById("openAll").addEventListener("click",openAllPacks);
 
@@ -1479,7 +1489,7 @@ document.getElementById("openAll").addEventListener("click",openAllPacks);
 (function(){
   const nat = PACKLIST.filter(p=>!p.mega), tot = nat.length;
   if(tcg.known>=0 && tot>tcg.known){
-    const n = tot-tcg.known, last = nat[tot-1], f = last.fam?FAM[last.fam]:null;
+    const n = tot-tcg.known, last = nat[tot-1], f = last.dlc||last.fam ? packLook(last) : null;
     const t = document.createElement("div"); t.className="toast"; t.setAttribute("role","status");
     t.innerHTML = `<b>+${n} booster${n>1?"s":""} !</b> ${f?f.emoji+" "+esc(f.name):""} · ${esc(spName(last.r.sp))} ${"★".repeat(last.tier)}`;
     t.onclick = ()=>{ t.remove(); showTab("cartes"); };
@@ -1496,7 +1506,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","tr
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.22.5'
+VERSION = '2026.12.22.6'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
