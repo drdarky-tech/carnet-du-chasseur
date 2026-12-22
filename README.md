@@ -6,7 +6,7 @@ L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_
 - Bestiaire des 60 espèces du jeu, rangées par DLC (28 dans le jeu de base, 32 dans les DLC) : prises, mâles/femelles, records, poids total, tirs mortels, armes enregistrées
 - Trophées : taxidermies (avec l'animal exposé), progression par carte, grille des trophées, albinos et animaux rares
 - Statistiques, prises d'un jour précis (résumé ou détail) et journal de chasse complet
-- Cartes à collectionner : chaque prise donne un booster, avec des exclus DLC (photos chargées depuis Wikipédia)
+- Cartes à collectionner : chaque prise donne un booster de famille, ou celui du DLC où tu chasses (photos chargées depuis Wikipédia)
 - Mode direct pendant que tu joues (`--watch`)
 
 ## Utilisation
