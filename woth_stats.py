@@ -186,6 +186,14 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .hours{position:relative;height:18px;font-size:.72rem;color:var(--muted)}
 .hours span{position:absolute;transform:translateX(-50%)}
 .tlbox{overflow-x:auto} .tlbox>.timeline{min-width:560px}
+.sgrid{width:100%;min-width:0;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.sgrid th,.sgrid td{padding:6px 4px;text-align:center;border:0;font-variant-numeric:tabular-nums}
+.sgrid td{background:rgba(0,0,0,.22);border-bottom:2px solid var(--tier,var(--line));color:var(--tier,var(--muted))}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.rec{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:12px;display:flex;flex-direction:column;gap:10px}
+.rec h4{margin:0;font-weight:500;color:var(--gold)}
+.rec .l{display:grid;gap:2px}
+.rec .l>span{font-size:.78rem;color:var(--muted)} .rec .l b{font-size:1.25rem;font-weight:600}
 .empty{border:1px dashed var(--line);padding:14px;color:var(--muted);font-size:.9rem}
 dialog{border:1px solid var(--gold);background:var(--panel-solid);color:var(--ink);padding:0;max-width:min(860px,calc(100vw - 24px));width:100%;max-height:calc(100vh - 32px)}
 dialog::backdrop{background:rgba(5,8,6,.72)}
@@ -410,11 +418,11 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="toolbar" style="margin-bottom:10px">
         <select id="liveSp" aria-label="Espèce"></select>
         <select id="liveSex" aria-label="Sexe"><option value="M">Mâles</option><option value="F">Femelles</option><option value="">Mâles et femelles</option></select>
-        <select id="liveSort" aria-label="Trier par"><option value="q">Meilleure qualité</option><option value="a">Plus âgés</option></select>
+        <select id="liveSort" aria-label="Trier par"><option value="s">Meilleur score</option><option value="q">Meilleure qualité</option><option value="a">Plus âgés</option></select>
         <span class="note" id="liveCount" aria-live="polite"></span>
       </div>
       <div class="tablebox"><table style="min-width:560px">
-        <thead><tr><th>Espèce</th><th>Sexe</th><th>Âge</th><th>Qualité</th><th>Carte</th></tr></thead>
+        <thead><tr><th>Espèce</th><th>Sexe</th><th>Âge</th><th>Qualité</th><th>Score</th><th>Carte</th></tr></thead>
         <tbody id="liveRows"></tbody>
       </table></div>
       <button class="link" id="liveMore" style="margin-top:10px" hidden>Afficher plus</button>
@@ -435,6 +443,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       </div>
       <div id="dayBody"></div>
     </div>
+    <div class="panel"><h2>Tes meilleurs et tes pires</h2><div class="recs" id="recs"></div></div>
     <div class="grid2">
       <div class="panel"><h3>Tirs mortels</h3><div class="bars" id="organs"></div></div>
       <div class="panel"><h3>Classement de chasse</h3><div class="bars" id="starsDist"></div></div>
@@ -449,7 +458,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <span class="note" id="fcount"></span>
     </div>
     <div class="tablebox"><table>
-      <thead><tr><th>#</th><th>Date</th><th>Espèce</th><th>Sexe</th><th>Poids</th><th>Qualité</th><th>Tir mortel</th><th>Chasse</th><th>Trophée</th><th>Heure (jeu)</th><th>Carte</th></tr></thead>
+      <thead><tr><th>#</th><th>Date</th><th>Espèce</th><th>Sexe</th><th>Poids</th><th>Qualité</th><th>Tir mortel</th><th>Chasse</th><th>Trophée</th><th>Score</th><th>Heure (jeu)</th><th>Carte</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
     <button class="link" id="more" hidden>Afficher tout le journal</button>
@@ -638,6 +647,14 @@ const spName = k => (SPECIES[k]||[k.replace(/([a-z])([A-Z])/g,"$1 $2")])[0];
 const latin = k => (SPECIES[k]||["",""])[1];
 const organName = o => ORGANS[o] || ("Autre (n°"+o+")");
 const stars = n => "★".repeat(n)+"<i>"+"•".repeat(Math.max(0,5-n))+"</i>";
+/* Score de trophée des mâles = min + (500 - min) × qualité × âge ÷ âge maximum. [min, âge maximum], vérifié sur de vraies prises. */
+const SCORE = {AnserRossii:[127,20], OdocoileusHemionus:[139,12], AnasPlatyrhynchos:[180,10], AlcesAmericanus:[101,12], AythyaAffinis:[210,18],
+  OdocoileusVirginianus:[118,8], TaxideaTaxus:[212,10], CervusCanadensis:[160,12], PhasianusColchicus:[225,6], UrsusAmericanus:[357,39],
+  VulpesVulpes:[296,6], PumaConcolorCouguar:[344,20], CanisLupus:[336,13], MeleagrisGallopavoSilvestris:[188,5]};
+/* Rangs de trophée connus exactement : score à partir duquel on a 2★, 3★, 4★, 5★ (tableau « Rangs de trophée » de l'encyclopédie du jeu) */
+const RANKS = {MeleagrisGallopavoSilvestris:[300,373,411,468], CanisLupus:[400,436,461,483]};
+const SCORE_MAX = 500;
+const scoreAt = ([min,top],q,a) => min+(SCORE_MAX-min)*q*Math.min(1,a/top);
 const fmt = (x,d=1) => x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
 const kg = w => w>=100?fmt(w,0)+" kg":fmt(w,2)+" kg";
 const esc = s => String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -658,6 +675,44 @@ const R = DATA.records.filter(r=>r.d).sort((a,b)=>a.d<b.d?-1:1);
 R.forEach((r,i)=>{ r.n=i+1; r.date=new Date(r.d); });
 const LOST = DATA.records.filter(r=>!r.d);
 const bySp = {}; R.forEach(r=>(bySp[r.sp] ||= []).push(r));
+/* Barème d'une espèce : connu, ou retrouvé à partir d'au moins 3 mâles du journal s'il n'y a qu'une solution */
+const ruleCache = {};
+function scoreRule(k){
+  if(SCORE[k]) return SCORE[k];
+  if(k in ruleCache) return ruleCache[k];
+  const l = DATA.records.filter(r=>r.sp===k&&r.sex==="M"&&r.t&&r.sc), sol = [];
+  if(l.length>=3) for(let top=Math.max(2,...l.map(r=>r.a)); top<=60; top++) for(let min=50; min<=Math.min(...l.map(r=>r.sc)); min++){
+    let e=0, ok=true; for(const r of l){ const d=scoreAt([min,top],r.q,r.a)-r.sc; if(Math.abs(d)>.6){ ok=false; break; } e+=d*d; }
+    if(ok) sol.push([e,min,top]); }
+  sol.sort((a,b)=>a[0]-b[0]);
+  return ruleCache[k] = sol.length && sol.every(s=>s[2]===sol[0][2]&&Math.abs(s[1]-sol[0][1])<=1) ? [sol[0][1],sol[0][2]] : null;
+}
+/* Début de chaque rang (indice 1 à 5) : [au plus tôt, au plus tard]. Les prises du journal resserrent les rangs pas encore connus. */
+const rankCache = {};
+function ranks(k){
+  if(rankCache[k]) return rankCache[k];
+  const rule = scoreRule(k), l = DATA.records.filter(r=>r.sp===k&&r.sex==="M"&&r.t&&r.sc), out = [null,rule?[rule[0],rule[0]]:null];
+  for(let n=2;n<=5;n++) out[n] = RANKS[k] ? [RANKS[k][n-2],RANKS[k][n-2]] :
+    [Math.max(rule?rule[0]+1:0,...l.filter(r=>r.t<n).map(r=>r.sc+1)), Math.min(SCORE_MAX,...l.filter(r=>r.t>=n).map(r=>r.sc))];
+  return rankCache[k] = out;
+}
+/* Rang sûr pour un score, sinon 0 */
+const rankOf = (k,s) => { const g=ranks(k); s=Math.round(s); for(let n=5;n>=1;n--) if(g[n]&&s>=g[n][1]&&(n===5||s<g[n+1][0])) return n; return 0; };
+function scoreChart(k){
+  const rule = scoreRule(k), g = ranks(k), exact = !!RANKS[k];
+  if(!rule) return `<div class="note">Pas encore de charte pour cet animal : le jeu ne donne pas son barème dans la sauvegarde. Le carnet le calculera tout seul quand tu auras récupéré assez de mâles d'âges et de qualités différents (au moins 3).</div>`;
+  const [min,top] = rule, pct = s => Math.min(100,Math.ceil((s-min)/(SCORE_MAX-min)*100));
+  const rows = [1,2,3,4,5].map(n=>{ const [a,b]=g[n], end = n===5 ? SCORE_MAX : g[n+1][0]===g[n+1][1] ? g[n+1][0]-1 : null, known = a===b;
+    return `<tr><td>${tierTag(n)}</td><td class="num">${known&&end!==null ? `${a} à ${end}` : known ? `dès ${a}` : `entre ${a} et ${b}`}</td><td class="num">${n===1?"toutes":known ? `dès ${pct(a)} %` : pct(a)===pct(b) ? `dès ${pct(a)} %` : `entre ${pct(a)} et ${pct(b)} %`}</td></tr>`; }).join("");
+  const ages = [...new Set([.25,.5,.75,1].map(x=>Math.max(1,Math.round(top*x))))], an = a => a+" an"+(a>1?"s":"");
+  const grid = [100,90,80,70,60,50,40].map(q=>`<tr><th scope="row">${q} %</th>${ages.map(a=>{ const s=Math.round(scoreAt(rule,q/100,a)), t=rankOf(k,s); return `<td ${t?`style="${tierVar(t)}" title="${TIERS[t][0]}"`:""}>${s}${t?` <small>${t}★</small>`:""}</td>`; }).join("")}</tr>`).join("");
+  return `<div class="note">Le score va de ${min} à ${SCORE_MAX}. Il dépend de la qualité <b>et</b> de l'âge : cet animal ne donne tout son score qu'à ${an(top)}. Un jeune à 100 % vaut donc moins qu'un vieux moyen.</div>
+    <div class="tablebox" style="margin-top:8px"><table style="min-width:0"><thead><tr><th>Trophée</th><th>Score de départ</th><th>Qualité qu'il faut à ${an(top)}</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${exact?"":`<div class="note" style="margin-top:6px">« entre … et … » : le rang commence quelque part entre ces deux scores. Tes prochaines prises le préciseront.</div>`}
+    <div class="note" style="margin:12px 0 4px">Score exact selon la qualité et l'âge${exact?"":" (sans étoile : rang pas encore sûr)"}</div>
+    <div style="overflow-x:auto"><table class="sgrid"><thead><tr><th>Qualité</th>${ages.map(a=>`<th>${an(a)}</th>`).join("")}</tr></thead><tbody>${grid}</tbody></table></div>`;
+}
+const scoreTxt = r => r.t&&r.sc ? Math.round(r.sc) : "–";
 const lostBy = {}; LOST.forEach(r=>(lostBy[r.sp] ||= []).push(r));
 const allSpecies = [...new Set([...Object.keys(SPECIES), ...Object.keys(bySp)])];
 document.getElementById("sub").textContent =
@@ -758,6 +813,7 @@ function openSpecies(k){
       <div class="fact"><span>Poids moyen</span><b>${kg(st.avgW)}</b></div>
       <div class="fact"><span>Poids total</span><b>${kg(st.totW)}</b></div>
       <div class="fact"><span>Meilleure qualité</span><b>${fmt(st.bq.q*100,2)} %</b></div>
+      <div class="fact"><span>Meilleur score</span><b>${Math.max(0,...st.rs.map(r=>r.t?r.sc:0))?Math.round(Math.max(...st.rs.map(r=>r.t?r.sc:0))):"–"}</b></div>
       <div class="fact"><span>Meilleur trophée</span><b class="stars">${stars(st.bestT)}</b></div>
       <div class="fact"><span>Chasse moyenne</span><b>${fmt(st.avgS,1)} ★</b></div>
       <div class="fact"><span>Proies perdues</span><b>${lost}</b></div>
@@ -765,6 +821,7 @@ function openSpecies(k){
     <div><h3>Trophées obtenus</h3><div class="note" style="margin:4px 0 8px">0★ = femelles (jamais de trophée) et éventuels mâles sans étoile. Meilleur : ${tierTag(st.bestT)}</div><div style="overflow-x:auto"><div style="min-width:500px">${trophyGrid([k],false)}</div></div></div>
     <div><h3>Tirs mortels</h3><div class="bars" style="margin-top:8px">${orgBars}</div></div>`
     :`<div class="empty">Tu n'as pas encore chassé cet animal.</div>`}
+    <div><h3>Charte des scores de trophée (mâles)</h3><div style="margin-top:6px">${scoreChart(k)}</div></div>
     ${regionsOf(k).length?`<div><h3>Où le trouver</h3><div class="chips" style="margin-top:8px">${regionsOf(k).map(x=>`<span class="chip">${esc(REGIONS[x][0])}${REGIONS[x][1]?` <span class="dlc">DLC</span>`:""}</span>`).join("")}</div></div>`:""}
     <div><h3>Équipement enregistré</h3>
       <div class="slots" style="margin-top:8px">
@@ -777,8 +834,8 @@ function openSpecies(k){
       <button class="btn solid" id="dlgPlan">${inPlan?"Retirer de la chasse":"Ajouter à la prochaine chasse"}</button>
       ${st?`<button class="btn" id="dlgLog">Voir les ${st.rs.length} prises</button>`:""}
     </div>
-    ${last.length?`<div><h3>Dernières prises</h3><div class="tablebox" style="margin-top:8px"><table style="min-width:560px"><thead><tr><th>#</th><th>Date</th><th>Poids</th><th>Qualité</th><th>Tir mortel</th><th>Chasse</th><th>Trophée</th></tr></thead><tbody>
-      ${last.map(r=>`<tr><td class="num">${r.n}</td><td>${r.date.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}${r.v?` <span class="chip rare">${esc(RARE[r.v]||r.v)}</span>`:""}</td><td class="num">${kg(r.w)}</td><td class="num">${fmt(r.q*100,1)} %</td><td>${esc(organName(r.o))}</td><td><span class="stars">${stars(r.s)}</span></td><td><span class="stars">${stars(r.t||0)}</span></td></tr>`).join("")}
+    ${last.length?`<div><h3>Dernières prises</h3><div class="tablebox" style="margin-top:8px"><table style="min-width:560px"><thead><tr><th>#</th><th>Date</th><th>Poids</th><th>Qualité</th><th>Tir mortel</th><th>Chasse</th><th>Trophée</th><th>Score</th></tr></thead><tbody>
+      ${last.map(r=>`<tr><td class="num">${r.n}</td><td>${r.date.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}${r.v?` <span class="chip rare">${esc(RARE[r.v]||r.v)}</span>`:""}</td><td class="num">${kg(r.w)}</td><td class="num">${fmt(r.q*100,1)} %</td><td>${esc(organName(r.o))}</td><td><span class="stars">${stars(r.s)}</span></td><td><span class="stars">${stars(r.t||0)}</span></td><td class="num">${scoreTxt(r)}</td></tr>`).join("")}
     </tbody></table></div></div>`:""}`;
   const saveGuns = () => { prefs.guns[k] = [document.getElementById("gun1").value.trim(), document.getElementById("gun2").value.trim()]; savePrefs(); refreshGunList(); renderCards(); renderPlan(); };
   dlgBody.querySelectorAll("#gun1,#gun2").forEach(i=>i.addEventListener("change",saveGuns));
@@ -872,10 +929,10 @@ document.getElementById("planHero").addEventListener("click",e=>{
         <div class="st">♂ ${ml} · ♀ ${l.length-ml} · max ${kg(best.w)}</div>${t?`<div class="st">${tierTag(t)}</div>`:""}</div></div>`; }).join("")}</div>`;
   }
   function detail(rs){
-    return `<div class="tablebox"><table><thead><tr><th>#</th><th>Heure</th><th>Espèce</th><th>Sexe</th><th>Poids</th><th>Qualité</th><th>Tir mortel</th><th>Chasse</th><th>Trophée</th><th>Heure (jeu)</th><th>Carte</th></tr></thead><tbody>
+    return `<div class="tablebox"><table><thead><tr><th>#</th><th>Heure</th><th>Espèce</th><th>Sexe</th><th>Poids</th><th>Qualité</th><th>Tir mortel</th><th>Chasse</th><th>Trophée</th><th>Score</th><th>Heure (jeu)</th><th>Carte</th></tr></thead><tbody>
       ${rs.map(r=>`<tr><td class="num">${r.n}</td><td>${time(r)}</td><td>${esc(spName(r.sp))}${rare(r)}</td><td>${r.sex==="M"?"Mâle":"Femelle"}</td>
         <td class="num">${kg(r.w)}</td><td class="num">${fmt(r.q*100,2)} %</td><td>${esc(organName(r.o))}</td><td><span class="stars">${stars(r.s)}</span></td>
-        <td><span class="stars">${stars(r.t||0)}</span></td><td class="num">${r.gt}</td><td>${esc(mapName(r.map))}</td></tr>`).join("")}
+        <td><span class="stars">${stars(r.t||0)}</span></td><td class="num">${scoreTxt(r)}</td><td class="num">${r.gt}</td><td>${esc(mapName(r.map))}</td></tr>`).join("")}
     </tbody></table></div>`;
   }
   function render(){
@@ -953,16 +1010,32 @@ barList("trophyDist", [5,4,3,2,1,0].map(n=>[`<span class="stars">${stars(n)}</sp
 if (LOST.length) barList("lost", Object.entries(lostBy).sort((a,b)=>b[1].length-a[1].length).map(([k,v])=>[esc(spName(k)),v.length]));
 else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie perdue.</div>';
 
+/* ===== Meilleurs et pires ===== */
+(function(){
+  const dur = s => { const m=Math.round(s/60); return s<60 ? Math.round(s)+" s" : m<60 ? m+" min" : m<1440 ? Math.floor(m/60)+" h "+String(m%60).padStart(2,"0") : Math.floor(m/1440)+" j "+Math.floor(m%1440/60)+" h"; };
+  const dist = m => m>=1000 ? fmt(m/1000,2)+" km" : Math.round(m)+" m";
+  const an = a => a+" an"+(a>1?"s":""), all = R.filter(r=>r.a!=null);
+  const M = [
+    ["Score de trophée","Meilleur","Pire",r=>r.sc,r=>String(Math.round(r)),1,all.filter(r=>r.t&&r.sc)],
+    ["Âge de l'animal","Plus vieux","Plus jeune",r=>r.a,an,1,all],
+    ["Prix de vente","Plus cher","Moins cher",r=>r.p,x=>String(Math.round(x)),1,all],
+    ["Temps pour le retrouver (jeu)","Plus rapide","Plus long",r=>r.tr,dur,-1,all.filter(r=>r.tr>=0)],
+    ["Distance parcourue après le tir","Plus courte","Plus longue",r=>r.fl,dist,-1,all.filter(r=>r.fl>=0)]
+  ];
+  const line = (lab,l,val,show,dir) => { const b=l.reduce((x,y)=>dir*val(y)>dir*val(x)?y:x), same=l.filter(r=>show(val(r))===show(val(b))).length-1;
+    return `<div class="l"><span>${lab}</span><b>${show(val(b))}</b><div class="note">${esc(spName(b.sp))} ${b.sex==="M"?"♂":"♀"} · ${b.date.toLocaleDateString("fr-FR")}${same?` · et ${same} autre${same>1?"s":""}`:""}</div></div>`; };
+  document.getElementById("recs").innerHTML = M.filter(m=>m[6].length).map(([t,a,b,val,show,dir,l])=>`<div class="rec"><h4>${t}</h4>${line(a,l,val,show,dir)}${line(b,l,val,show,-dir)}</div>`).join("") || `<div class="note">Aucune prise pour l'instant.</div>`;
+})();
 /* ===== Animaux vivants ===== */
 (function(){
   const $ = id => document.getElementById(id), live = DATA.alive || {map:"",list:[]}, map = mapName(live.map);
-  const L = live.list.map(([sp,sex,v,age,q])=>({sp:canonSpecies(sp,live.map),sex,v,age,q}));
+  const L = live.list.map(([sp,sex,v,age,q])=>{ const k=canonSpecies(sp,live.map), rule=sex==="M"?scoreRule(k):null, s=rule?Math.round(scoreAt(rule,q,age)):0; return {sp:k,sex,v,age,q,s,t:s?rankOf(k,s):0}; });
   if(!L.length){ $("liveNote").textContent = "Aucun animal vivant lu dans cette sauvegarde."; $("liveMain").hidden = true; return; }
   const name = k => spName(k), byName = (a,b)=>name(a).localeCompare(name(b),"fr"), nb = n => n.toLocaleString("fr-FR");
   $("liveTitle").textContent = "Animaux vivants · " + map;
-  $("liveNote").textContent = `${nb(L.length)} animaux sur la carte à la dernière sauvegarde du jeu. Le jeu ne donne pas de qualité aux femelles.`;
+  $("liveNote").textContent = `${nb(L.length)} animaux sur la carte à la dernière sauvegarde du jeu. Le jeu ne donne pas de qualité aux femelles. Le score est calculé avec l'âge et la qualité ; les étoiles n'apparaissent que si le rang est sûr.`;
   const rares = L.filter(a=>a.v);
-  $("liveRare").innerHTML = rares.map(a=>`<div class="rcard got">${iconHTML(a.sp)}<div><b>${esc(name(a.sp))} ${a.sex==="M"?"♂":"♀"}</b><span class="chip rare">${esc(RARE[a.v]||a.v)}</span><div class="st">${esc(map)} · ${a.age} an${a.age>1?"s":""}${a.sex==="M"?` · ${fmt(a.q*100,1)} %`:""}</div></div></div>`).join("") || `<div class="note">Aucun animal rare en ce moment.</div>`;
+  $("liveRare").innerHTML = rares.map(a=>`<div class="rcard got">${iconHTML(a.sp)}<div><b>${esc(name(a.sp))} ${a.sex==="M"?"♂":"♀"}</b><span class="chip rare">${esc(RARE[a.v]||a.v)}</span><div class="st">${esc(map)} · ${a.age} an${a.age>1?"s":""}${a.sex==="M"?` · ${fmt(a.q*100,1)} %${a.s?` · score ${a.s}`:""}`:""}</div></div></div>`).join("") || `<div class="note">Aucun animal rare en ce moment.</div>`;
   const count = f => L.reduce((o,a)=>{ o[f(a)]=(o[f(a)]||0)+1; return o; },{}), cs = count(a=>a.sp);
   $("liveSp").innerHTML = `<option value="">Toutes les espèces</option>`+Object.keys(cs).sort(byName).map(k=>`<option value="${k}">${esc(name(k))} (${cs[k]})</option>`).join("");
   const saved = prefs.live||{}, F = {sp:$("liveSp"),sex:$("liveSex"),sort:$("liveSort")};
@@ -970,9 +1043,9 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
   let max = 40;
   function render(){
     const l = L.filter(a=>(!F.sp.value||a.sp===F.sp.value)&&(!F.sex.value||a.sex===F.sex.value));
-    l.sort((a,b)=>F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
+    l.sort((a,b)=>F.sort.value==="s" ? b.s-a.s||b.q-a.q : F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
     $("liveCount").textContent = `${nb(l.length)} ${l.length>1?"animaux":"animal"}`;
-    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="5" class="note">Aucun animal avec ces filtres.</td></tr>`;
+    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}${a.t?` <span class="stars">${"★".repeat(a.t)}</span>`:""}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="5" class="note">Aucun animal avec ces filtres.</td></tr>`;
     $("liveMore").hidden = l.length<=max;
   }
   for(const k in F) F[k].addEventListener("change",()=>{ max=40; prefs.live=Object.fromEntries(Object.entries(F).map(([n,e])=>[n,e.value])); savePrefs(); render(); });
@@ -992,7 +1065,7 @@ function renderRows(){
     <td class="num">${r.n}</td><td>${r.date.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td>
     <td>${esc(spName(r.sp))}${r.v?` <span class="chip rare">${esc(RARE[r.v]||r.v)}</span>`:""}</td>
     <td>${r.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${kg(r.w)}</td><td class="num">${fmt(r.q*100,2)} %</td>
-    <td>${esc(organName(r.o))}</td><td><span class="stars">${stars(r.s)}</span></td><td><span class="stars">${stars(r.t||0)}</span></td><td class="num">${r.gt}</td><td>${esc(mapName(r.map))}</td></tr>`).join("");
+    <td>${esc(organName(r.o))}</td><td><span class="stars">${stars(r.s)}</span></td><td><span class="stars">${stars(r.t||0)}</span></td><td class="num">${scoreTxt(r)}</td><td class="num">${r.gt}</td><td>${esc(mapName(r.map))}</td></tr>`).join("");
 }
 fsp.addEventListener("change",()=>{showAll=false;renderRows();});
 
@@ -1684,6 +1757,11 @@ def harvests(d, names, end):
             'o': rec[75],
             's': max(0, min(5, math.floor(f(77) * 5 + 0.5))),
             't': rec[28],
+            'a': struct.unpack_from('<I', rec, 12)[0],                 # âge
+            'sc': round(f(24), 1),                                     # score de trophée exact
+            'p': round(f(29), 2),                                      # prix de vente
+            'tr': round((struct.unpack_from('<q', rec, 81)[0] - struct.unpack_from('<q', rec, 67)[0]) / 1e7),  # secondes du jeu entre le tir et la récupération
+            'fl': round(f(49) / 100, 1),                               # mètres parcourus après le tir
             'd': (BASE + datetime.timedelta(microseconds=ts // 10)).isoformat() if ts > 0 else None,
             'gt': '%02d:%02d' % (gt // 3600, gt % 3600 // 60),
             'map': names.get(rec[55:63], ''),
