@@ -416,6 +416,16 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="note" id="liveNote"></div>
       <div class="rgrid" id="liveRare" style="margin-top:0"></div>
     </div>
+    <div class="panel">
+      <h3>Prédit ou réel ?</h3>
+      <div class="note" id="checkNote"></div>
+      <div class="recs" id="checkSum"></div>
+      <div class="tablebox" id="checkBox" hidden><table style="min-width:560px">
+        <thead><tr><th>Date</th><th>Animal</th><th>Score prédit</th><th>Score réel</th><th>Trophée prédit</th><th>Trophée réel</th><th>Résultat</th></tr></thead>
+        <tbody id="checkRows"></tbody>
+      </table></div>
+      <button class="link" id="checkMore" style="margin-top:10px" hidden>Afficher tout</button>
+    </div>
     <div id="liveMain">
       <div class="toolbar" style="margin-bottom:10px">
         <select id="liveSp" aria-label="Espèce"></select>
@@ -649,12 +659,8 @@ const spName = k => (SPECIES[k]||[k.replace(/([a-z])([A-Z])/g,"$1 $2")])[0];
 const latin = k => (SPECIES[k]||["",""])[1];
 const organName = o => ORGANS[o] || ("Autre (n°"+o+")");
 const stars = n => "★".repeat(n)+"<i>"+"•".repeat(Math.max(0,5-n))+"</i>";
-/* Score de trophée des mâles = min + (500 - min) × qualité × âge ÷ âge maximum. [min, âge maximum], vérifié sur de vraies prises. */
-const SCORE = {AnserRossii:[127,20], OdocoileusHemionus:[139,12], AnasPlatyrhynchos:[180,10], AlcesAmericanus:[101,12], AythyaAffinis:[210,18],
-  OdocoileusVirginianus:[118,8], TaxideaTaxus:[212,10], CervusCanadensis:[160,12], PhasianusColchicus:[225,6], UrsusAmericanus:[357,39],
-  VulpesVulpes:[296,6], PumaConcolorCouguar:[344,20], CanisLupus:[336,13], MeleagrisGallopavoSilvestris:[188,5]};
-/* Rangs de trophée connus exactement : score à partir duquel on a 2★, 3★, 4★, 5★ (tableau « Rangs de trophée » de l'encyclopédie du jeu) */
-const RANKS = {MeleagrisGallopavoSilvestris:[300,373,411,468], CanisLupus:[400,436,461,483]};
+/* Barèmes envoyés par woth_stats.py. score : [min, âge maximum] ; ranks : débuts exacts de 2★ à 5★ ; prior : position habituelle de ces débuts, réajustée à chaque prise. */
+const {score:SCORE, ranks:RANKS, prior:RANK_PRIOR} = DATA.rules;
 const SCORE_MAX = 500;
 const scoreAt = ([min,top],q,a) => min+(SCORE_MAX-min)*q*Math.min(1,a/top);
 const fmt = (x,d=1) => x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -698,8 +704,6 @@ function ranks(k){
     [Math.max(rule?rule[0]+1:0,...l.filter(r=>r.t<n).map(r=>r.sc+1)), Math.min(SCORE_MAX,...l.filter(r=>r.t>=n).map(r=>r.sc))];
   return rankCache[k] = out;
 }
-/* Où commencent d'habitude 2★, 3★, 4★, 5★, en part du chemin entre le score min et 500 : [moyenne, écart]. Tiré des 14 espèces au barème connu. */
-const RANK_PRIOR = {2:[.375,.025], 3:[.58,.03], 4:[.735,.03], 5:[.895,.03]};
 /* Poids de chaque début de rang possible dans la fourchette laissée par les prises */
 const guessCache = {};
 function rankGuess(k,n){
@@ -1047,6 +1051,25 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
     return `<div class="l"><span>${lab}</span><b>${show(val(b))}</b><div class="note">${esc(spName(b.sp))} ${b.sex==="M"?"♂":"♀"} · ${b.date.toLocaleDateString("fr-FR")}${same?` · et ${same} autre${same>1?"s":""}`:""}</div></div>`; };
   document.getElementById("recs").innerHTML = M.filter(m=>m[6].length).map(([t,a,b,val,show,dir,l])=>`<div class="rec"><h4>${t}</h4>${line(a,l,val,show,dir)}${line(b,l,val,show,-dir)}</div>`).join("") || `<div class="note">Aucune prise pour l'instant.</div>`;
 })();
+/* ===== Prédictions notées avant le tir, comparées aux prises ===== */
+const oddsHTML = o => !o ? "–" : o.p>=.995 ? `<span class="stars">${"★".repeat(o.n)}</span>` : `<span class="odds">≈ <i>${"★".repeat(o.n)}</i> ${oddsTxt(o.p)}</span>`;
+(function(){
+  const $ = id => document.getElementById(id), C = DATA.checks || {links:[],missed:0}, l = C.links.slice().sort((a,b)=>a.d<b.d?1:-1), s = n => n>1?"s":"";
+  $("checkNote").textContent = "Le carnet note sa prédiction pour chaque mâle vivant. Quand tu en prélèves un, il le retrouve dans ton journal grâce à son espèce, son âge et sa qualité, puis il compare. Chaque prise resserre aussi les limites entre trophées."
+    + (l.length||C.missed ? "" : " Aucune prise à vérifier pour l'instant : laisse le carnet ouvert en mode direct pendant que tu joues.")
+    + (C.missed ? ` ${C.missed} mâle${s(C.missed)} prélevé${s(C.missed)} sans prédiction notée avant, donc non compté${s(C.missed)}.` : "");
+  if(!l.length) return;
+  const ok = x => x.n===x.t, good = l.filter(ok).length, un = l.filter(x=>x.p<.995), hit = un.filter(ok).length, exp = un.reduce((a,x)=>a+x.p,0);
+  const gap = l.reduce((a,x)=>a+Math.abs(x.s-x.sc),0)/l.length;
+  const box = (t,b,n) => `<div class="rec"><h4>${t}</h4><div class="l"><b>${b}</b><div class="note">${n}</div></div></div>`;
+  $("checkSum").innerHTML = box("Bon trophée",`${good} sur ${l.length}`,`${Math.round(good/l.length*100)} % de réussite`)
+    + box("Quand il hésitait",un.length?`${hit} sur ${un.length}`:"–",un.length?`Ses pourcentages annonçaient ${fmt(exp)} bonne${s(exp)} réponse${s(exp)}`:"Aucun cas incertain pour l'instant")
+    + box("Écart de score",`${fmt(gap)} point${s(gap)}`,"En moyenne, entre le score prédit et le score réel");
+  $("checkBox").hidden = false;
+  const show = n => { $("checkRows").innerHTML = l.slice(0,n).map(x=>`<tr><td>${new Date(x.d).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})}</td><td>${esc(spName(canonSpecies(x.sp,x.map)))}${x.v?` <span class="chip rare">${esc(RARE[x.v]||x.v)}</span>`:""}</td><td class="num">${x.s}</td><td class="num">${fmt(x.sc,0)}</td><td>${oddsHTML(x)}</td><td>${x.t?`<span class="stars">${"★".repeat(x.t)}</span>`:"Aucun"}</td><td>${ok(x)?"✓ Juste":"✗ Raté"}</td></tr>`).join(""); $("checkMore").hidden = l.length<=n; };
+  $("checkMore").addEventListener("click",()=>show(l.length));
+  show(10);
+})();
 /* ===== Animaux vivants ===== */
 (function(){
   const $ = id => document.getElementById(id), live = DATA.alive || {map:"",list:[]}, map = mapName(live.map);
@@ -1061,13 +1084,12 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
   $("liveSp").innerHTML = `<option value="">Toutes les espèces</option>`+Object.keys(cs).sort(byName).map(k=>`<option value="${k}">${esc(name(k))} (${cs[k]})</option>`).join("");
   const saved = prefs.live||{}, F = {sp:$("liveSp"),sex:$("liveSex"),sort:$("liveSort")};
   for(const k in F) if([...F[k].options].some(o=>o.value===saved[k])) F[k].value = saved[k];
-  const odds = a => !a.o ? "–" : a.o.p>=.995 ? `<span class="stars">${"★".repeat(a.o.n)}</span>` : `<span class="odds">≈ <i>${"★".repeat(a.o.n)}</i> ${oddsTxt(a.o.p)}</span>`;
   let max = 40;
   function render(){
     const l = L.filter(a=>(!F.sp.value||a.sp===F.sp.value)&&(!F.sex.value||a.sex===F.sex.value));
     l.sort((a,b)=>F.sort.value==="s" ? b.s-a.s||b.q-a.q : F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
     $("liveCount").textContent = `${nb(l.length)} ${l.length>1?"animaux":"animal"}`;
-    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}</td><td>${odds(a)}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="7" class="note">Aucun animal avec ces filtres.</td></tr>`;
+    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}</td><td>${oddsHTML(a.o)}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="7" class="note">Aucun animal avec ces filtres.</td></tr>`;
     $("liveMore").hidden = l.length<=max;
   }
   for(const k in F) F[k].addEventListener("change",()=>{ max=40; prefs.live=Object.fromEntries(Object.entries(F).map(([n,e])=>[n,e.value])); savePrefs(); render(); });
@@ -1847,6 +1869,143 @@ def living(d, names, end):
     return {'map': world, 'list': out}
 
 
+# Score de trophée des mâles = min + (500 - min) x qualité x âge / âge maximum : [min, âge maximum], vérifié sur de vraies prises.
+SCORE_MAX = 500
+SCORE = {'AnserRossii': [127, 20], 'OdocoileusHemionus': [139, 12], 'AnasPlatyrhynchos': [180, 10],
+         'AlcesAmericanus': [101, 12], 'AythyaAffinis': [210, 18], 'OdocoileusVirginianus': [118, 8],
+         'TaxideaTaxus': [212, 10], 'CervusCanadensis': [160, 12], 'PhasianusColchicus': [225, 6],
+         'UrsusAmericanus': [357, 39], 'VulpesVulpes': [296, 6], 'PumaConcolorCouguar': [344, 20],
+         'CanisLupus': [336, 13], 'MeleagrisGallopavoSilvestris': [188, 5]}
+# Débuts exacts de 2, 3, 4 et 5 étoiles (tableau « Rangs de trophée » de l'encyclopédie du jeu).
+RANKS = {'MeleagrisGallopavoSilvestris': [300, 373, 411, 468], 'CanisLupus': [400, 436, 461, 483]}
+# Où commencent d'habitude ces rangs, en part du chemin entre le score min et 500 : [moyenne, écart].
+RANK_PRIOR = {2: [.375, .025], 3: [.58, .03], 4: [.735, .03], 5: [.895, .03]}
+
+
+class Oracle:
+    """Prédit le score et le trophée d'un mâle à partir des prises du journal (mêmes calculs que la page)."""
+
+    def __init__(self, recs):
+        self.by, self.rules, self.cuts = {}, dict(SCORE), {}
+        for r in recs:
+            if r['sex'] == 'M' and r['t'] and r['sc']:
+                self.by.setdefault(r['sp'], []).append(r)
+        self.prior = {n: self.fit(n) for n in RANK_PRIOR}
+
+    def rule(self, sp):
+        """[min, âge maximum], retrouvé avec au moins 3 mâles si l'espèce n'est pas connue."""
+        if sp not in self.rules:
+            l, sol = self.by.get(sp, []), []
+            if len(l) >= 3:
+                for top in range(max(2, max(r['a'] for r in l)), 61):
+                    for lo in range(50, int(min(r['sc'] for r in l)) + 1):
+                        err = 0
+                        for r in l:
+                            e = lo + (SCORE_MAX - lo) * r['q'] * min(1, r['a'] / top) - r['sc']
+                            if abs(e) > .6:
+                                break
+                            err += e * e
+                        else:
+                            sol.append((err, lo, top))
+            sol.sort()
+            one = sol and all(s[2] == sol[0][2] and abs(s[1] - sol[0][1]) <= 1 for s in sol)
+            self.rules[sp] = [sol[0][1], sol[0][2]] if one else None
+        return self.rules[sp]
+
+    def bounds(self, sp, n):
+        """Début du rang n : [au plus tôt, au plus tard] d'après les prises."""
+        if sp in RANKS:
+            return RANKS[sp][n - 2], RANKS[sp][n - 2]
+        l = self.by.get(sp, [])
+        return (max([self.rule(sp)[0] + 1] + [int(r['sc']) + 1 for r in l if r['t'] < n]),
+                min([SCORE_MAX] + [int(r['sc']) for r in l if r['t'] >= n]))
+
+    def fit(self, n):
+        """Réajuste la position habituelle du rang n avec les fourchettes de toutes les espèces."""
+        cdf = lambda z: .5 * (1 + math.erf(z / 2 ** .5))
+        base, spans = RANK_PRIOR[n][0], []
+        for sp in SCORE:
+            lo, hi = self.bounds(sp, n)
+            low = SCORE[sp][0]
+            spans.append(((lo - .5 - low) / (SCORE_MAX - low), (hi + .5 - low) / (SCORE_MAX - low)))
+        best = None
+        for i in range(-20, 21):
+            mu = base + i * .005
+            for sd in (.03, .035, .04, .05, .06):
+                v = (sum(math.log(max(1e-12, cdf((b - mu) / sd) - cdf((a - mu) / sd))) for a, b in spans)
+                     - abs(sd - .03) * 5 - ((mu - base) / .05) ** 2 / 2)
+                if best is None or v > best[0]:
+                    best = (v, round(mu, 4), sd)
+        return [best[1], best[2]]
+
+    def reach(self, sp, n, s):
+        """Chance qu'un score s atteigne le rang n."""
+        if (sp, n) not in self.cuts:
+            lo, hi = self.bounds(sp, n)
+            low = self.rule(sp)[0]
+            mu, sd = (x * (SCORE_MAX - low) for x in self.prior[n])
+            e = [((t - low - mu) / sd) ** 2 / 2 for t in range(lo, hi + 1)]
+            w = [math.exp(min(e) - x) for x in e]
+            tot, c, cum = sum(w), 0, []
+            for x in w:
+                c += x
+                cum.append(c / tot)
+            self.cuts[sp, n] = lo, hi, cum
+        lo, hi, cum = self.cuts[sp, n]
+        return 0 if s < lo else 1 if s >= hi else cum[s - lo]
+
+    def predict(self, sp, age, q):
+        """[score, étoiles les plus probables, chance], ou None si le barème de l'espèce est inconnu."""
+        rule = self.rule(sp)
+        if not rule:
+            return None
+        s = math.floor(rule[0] + (SCORE_MAX - rule[0]) * q * min(1, age / rule[1]) + .5)
+        at = [1]
+        for n in range(2, 6):
+            at.append(min(at[-1], self.reach(sp, n, s)))
+        at.append(0)
+        p, n = max((at[i] - at[i + 1], -i) for i in range(5))
+        return [s, 1 - n, round(p, 4)]
+
+
+def check_predictions(path, recs, alive, oracle):
+    """Note la prédiction de chaque mâle vivant, puis la compare quand il arrive dans le journal.
+
+    La prédiction comparée est toujours celle écrite lors d'une lecture précédente, donc avant la prise."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            old = json.load(fh)
+    except FileNotFoundError:
+        old = None
+    except ValueError:                    # fichier abîmé : on le garde de côté et on repart
+        os.replace(path, path + '.abime')
+        old = None
+    key = lambda sp, v, age, q: '%s|%s|%d|%.4f' % (sp, v, age, q)
+    now = max((r['d'] for r in recs if r['d']), default='')
+    out = {'last': now, 'missed': 0, 'links': [], 'seen': {}}
+    if old:
+        out['missed'], out['links'] = old['missed'], old['links']
+        if now < old['last']:             # sauvegarde plus ancienne que la dernière lue : on ne touche à rien
+            return out
+        for r in recs:
+            if not r['d'] or r['d'] <= old['last'] or r['sex'] != 'M' or not r['sc']:
+                continue
+            guess = old['seen'].get(key(r['sp'], r['v'], r['a'], r['q']))
+            if guess:
+                out['links'].append({'d': r['d'], 'sp': r['sp'], 'v': r['v'], 'map': r['map'], 'a': r['a'], 'q': r['q'],
+                                     's': guess[0], 'n': guess[1], 'p': guess[2], 'sc': r['sc'], 't': r['t']})
+            else:
+                out['missed'] += 1
+    for sp, sex, v, age, q in alive['list']:
+        guess = oracle.predict(sp, age, q) if sex == 'M' else None
+        if guess:
+            out['seen'][key(sp, v, age, q)] = guess
+    with open(path + '.tmp', 'w', encoding='utf-8') as fh:
+        json.dump(out, fh, ensure_ascii=False)
+    os.replace(path + '.tmp', path)
+    return out
+
+
 LIVE_JS = """<script>
 /* Mode direct : la page se recharge toute seule (onglet, chasse et armes sont gardés). */
 (function(){
@@ -1882,8 +2041,16 @@ def build(path, live=False):
     except Exception as e:                # le reste du carnet doit s'afficher quand même
         print("Animaux vivants illisibles :", e)
         alive = {'map': '', 'list': []}
-    html = TEMPLATE.replace('/*__DATA__*/', json.dumps(dict(data, alive=alive), ensure_ascii=False))
     out_dir = os.path.dirname(os.path.abspath(__file__))
+    oracle = Oracle(recs)
+    try:
+        checks = check_predictions(os.path.join(out_dir, 'predictions.json'), recs, alive, oracle)
+    except Exception as e:
+        print("Prédictions non vérifiées :", e)
+        checks = {'links': [], 'missed': 0}
+    page = dict(data, alive=alive, checks={'links': checks['links'], 'missed': checks['missed']},
+                rules={'score': SCORE, 'ranks': RANKS, 'prior': oracle.prior})
+    html = TEMPLATE.replace('/*__DATA__*/', json.dumps(page, ensure_ascii=False))
     out = os.path.join(out_dir, 'carnet_du_chasseur.html')
     tmp = out + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as fh:
