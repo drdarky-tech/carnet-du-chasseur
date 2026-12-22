@@ -70,7 +70,7 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .card:hover{border-color:var(--gold);transform:translateY(-1px)}
 .card{border-left:4px solid var(--tier,var(--line))} .card .icon,.dlg .icon{border-color:var(--tier,var(--gold));box-shadow:0 0 0 1px var(--tier,transparent),0 0 14px -4px var(--tier,transparent)}
 .tier{display:inline-block;padding:1px 8px;border:1px solid var(--tier);color:var(--tier);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;font-family:var(--display)}
-.tgrid{display:grid;grid-template-columns:minmax(110px,1.4fr) repeat(8,minmax(44px,1fr));gap:4px;align-items:center}
+.tgrid{display:grid;grid-template-columns:minmax(110px,1.4fr) repeat(7,minmax(44px,1fr));gap:4px;align-items:center}
 .tgrid .h{font-size:.75rem;color:var(--muted);text-align:center;letter-spacing:.06em}
 .tgrid .c{text-align:center;padding:6px 0;border:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--muted);background:rgba(0,0,0,.18)}
 .tgrid .c.on{color:var(--gold-ink);font-weight:600;background:var(--tier);border-color:var(--tier)}
@@ -358,7 +358,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
     </div>
     <div class="panel">
       <h2>Suivi des trophées</h2>
-      <div class="note">Pour chaque espèce, le nombre de mâles par classement de trophée, de 0★ (aucune étoile) à 5★. Les femelles ont leur propre colonne ♀, car le jeu ne leur donne jamais de trophée. Un point = trophée encore à décrocher.</div>
+      <div class="note">Pour chaque espèce, le nombre de prises par classement de trophée. La colonne 0★ regroupe les femelles, à qui le jeu ne donne jamais de trophée, et les éventuels mâles sans étoile. Un point = trophée encore à décrocher.</div>
       <div class="legend-tiers" id="tierLegend"></div>
       <div class="tablebox" style="padding:4px"><div id="trophyMatrix" style="min-width:560px"></div></div>
     </div>
@@ -465,13 +465,13 @@ const TIERS = [["Aucun","#4d544b"],["Pierre","#9b9384"],["Bronze","#c0814f"],["A
 const tierVar = n => `--tier:${TIERS[n||0][1]}`;
 const tierTag = n => n?`<span class="tier" style="${tierVar(n)}">${"★".repeat(n)} ${TIERS[n][0]}</span>`:`<span class="note">Aucun trophée</span>`;
 function trophyGrid(keys, withIcon){
-  /* 0★ à 5★ = mâles, ♀ = femelles (jamais de trophée) : la ligne fait toujours le total des prises. */
-  const head = `<div></div><div class="h">0★</div>${[1,2,3,4,5].map(n=>`<div class="h" style="color:${TIERS[n][1]}">${n}★</div>`).join("")}<div class="h">♀</div><div class="h" style="color:var(--gold)">Total</div>`;
-  const rows = keys.map(k=>{ const rs=bySp[k]||[], c=[0,0,0,0,0,0]; let f=0; rs.forEach(r=>{ if(r.sex==="M") c[Math.min(5,r.t||0)]++; else f++; });
+  /* 0★ = femelles (jamais de trophée) et mâles sans étoile : la ligne fait toujours le total des prises. */
+  const head = `<div></div><div class="h">0★</div>${[1,2,3,4,5].map(n=>`<div class="h" style="color:${TIERS[n][1]}">${n}★</div>`).join("")}<div class="h" style="color:var(--gold)">Total</div>`;
+  const rows = keys.map(k=>{ const rs=bySp[k]||[], c=[0,0,0,0,0,0]; rs.forEach(r=>c[Math.min(5,r.t||0)]++); const f=rs.filter(r=>r.sex!=="M"&&!r.t).length;
     return `<div class="lab">${withIcon?iconHTML(k)+`<span>${esc(spName(k))}</span>`:"<span>Prises</span>"}</div>`+
-      `<div class="c ${c[0]?"zero":""}" title="${c[0]} mâle(s) sans étoile">${c[0]||"·"}</div>`+
+      `<div class="c ${c[0]?"zero":""}" title="${f} femelle(s), ${c[0]-f} mâle(s) sans étoile">${c[0]||"·"}</div>`+
       [1,2,3,4,5].map(n=>`<div class="c ${c[n]?"on":""}" style="${tierVar(n)}" title="${c[n]} trophée(s) ${n}★">${c[n]||"·"}</div>`).join("")+
-      `<div class="c ${f?"zero":""}" title="${f} femelle(s)">${f||"·"}</div><div class="c tot" title="${rs.length} prise(s) au total">${rs.length}</div>`;
+      `<div class="c tot" title="${rs.length} prise(s) au total">${rs.length}</div>`;
   }).join("");
   return `<div class="tgrid">${head}${rows}</div>`;
 }
@@ -596,7 +596,7 @@ function openSpecies(k){
       <div class="fact"><span>Chasse moyenne</span><b>${fmt(st.avgS,1)} ★</b></div>
       <div class="fact"><span>Proies perdues</span><b>${lost}</b></div>
     </div>
-    <div><h3>Trophées obtenus</h3><div class="note" style="margin:4px 0 8px">Mâles de 0★ à 5★, puis femelles (♀, jamais de trophée) et total. Meilleur : ${tierTag(st.bestT)}</div><div style="overflow-x:auto"><div style="min-width:500px">${trophyGrid([k],false)}</div></div></div>
+    <div><h3>Trophées obtenus</h3><div class="note" style="margin:4px 0 8px">0★ = femelles (jamais de trophée) et éventuels mâles sans étoile. Meilleur : ${tierTag(st.bestT)}</div><div style="overflow-x:auto"><div style="min-width:500px">${trophyGrid([k],false)}</div></div></div>
     <div><h3>Tirs mortels</h3><div class="bars" style="margin-top:8px">${orgBars}</div></div>`
     :`<div class="empty">Tu n'as pas encore chassé cet animal.</div>`}
     <div><h3>Équipement enregistré</h3>
@@ -1307,7 +1307,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","tr
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.22.2'
+VERSION = '2026.12.22.3'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
