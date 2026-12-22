@@ -8,6 +8,7 @@ L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_
 - Charte des scores de trophée : score exact selon la qualité et l'âge, et rang de chaque trophée
 - Prédit ou réel : le carnet note le trophée prédit de chaque mâle vivant (`predictions.json`), le compare quand tu le prélèves et affine ses estimations
 - Trophées : taxidermies (avec l'animal exposé), progression par carte, grille des trophées, albinos et animaux rares
+- Panthéon de la honte : trophées abandonnés, mâles tués trop jeunes, carnages et morts sans tir
 - Statistiques, prises d'un jour précis (résumé ou détail) et journal de chasse complet
 - Cartes à collectionner : chaque prise donne un booster de famille, ou celui du DLC où tu chasses (photos chargées depuis Wikipédia)
 - Mode direct pendant que tu joues (`--watch`)
