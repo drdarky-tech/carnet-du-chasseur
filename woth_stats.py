@@ -1065,7 +1065,9 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
 (function(){
   const day = r => r.d ? new Date(r.d).toLocaleDateString("fr-FR") : "", pts = r => r.sc?`score ${fmt(r.sc,0)}`:"";
   const st = n => `<span class="stars">${"★".repeat(n)}</span>`;
-  const worst = (a,b) => (b.sc||0)-(a.sc||0) || b.w-a.w;
+  /* Le score de départ change selon l'espèce (cougar 344, élan 101) : on compare les étoiles, puis le chemin parcouru entre ce départ et 500. */
+  const part = r => { const rule = r.t&&r.sc ? scoreRule(r.sp) : null; return rule ? (r.sc-rule[0])/(SCORE_MAX-rule[0]) : 0; };
+  const worst = (a,b) => (b.t||0)-(a.t||0) || part(b)-part(a) || b.w-a.w;
   /* mâle prometteur tué trop jeune : ce qu'il aurait valu à l'âge maximum, avec la même qualité */
   const young = R.filter(r=>r.sex==="M"&&r.t&&r.sc).map(r=>{ const rule=scoreRule(r.sp); if(!rule||r.a>=rule[1]) return null;
     const top=Math.round(scoreAt(rule,r.q,rule[1])), o=rankOdds(r.sp,top); return {...r,top,o,lost:top-r.sc}; }).filter(x=>x&&x.o.n>=4&&x.o.n>x.t).sort((a,b)=>b.o.n-a.o.n||b.lost-a.lost);
@@ -1724,7 +1726,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","vi
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.22.10'
+VERSION = '2026.12.22.11'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
