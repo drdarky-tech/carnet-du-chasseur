@@ -198,7 +198,7 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .rec .l>span{font-size:.78rem;color:var(--muted)} .rec .l b{font-size:1.25rem;font-weight:600}
 .shame{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}
 .shame>div{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:12px}
-.shame h3{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px} .shame ol{list-style:none;margin:10px 0 0;padding:0}
+.shame h3{display:flex;justify-content:space-between;gap:10px;margin:0 0 4px} .shame ol{list-style:none;margin:10px 0 0;padding:0 8px 0 0;max-height:440px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
 .shame li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)} .shame li .icon{width:36px;height:36px;flex:none}
 .shame li>div:last-child{min-width:0} .shame li b{font-weight:500}
 .empty{border:1px dashed var(--line);padding:14px;color:var(--muted);font-size:.9rem}
@@ -415,7 +415,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
     </div>
     <div class="panel">
       <h2>Panthéon de la honte</h2>
-      <div class="note">Les trophées que tu aurais préféré ne pas voir ici. Pour chaque catégorie, les pires en premier.</div>
+      <div class="note">Les trophées que tu aurais préféré ne pas voir ici. Ils y sont tous, les pires en premier : fais défiler chaque liste.</div>
       <div class="shame" id="shame"></div>
     </div>
   </section>
@@ -1070,12 +1070,12 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
   const young = R.filter(r=>r.sex==="M"&&r.t&&r.sc).map(r=>{ const rule=scoreRule(r.sp); if(!rule||r.a>=rule[1]) return null;
     const top=Math.round(scoreAt(rule,r.q,rule[1])), o=rankOdds(r.sp,top); return {...r,top,o,lost:top-r.sc}; }).filter(x=>x&&x.o.n>=4&&x.o.n>x.t).sort((a,b)=>b.o.n-a.o.n||b.lost-a.lost);
   const C = [
-    ["Abandonnés sur place","Tirés mais jamais récupérés : le trophée a pourri dans la nature.", LOST.filter(r=>r.t).sort(worst), r=>`${st(r.t)} ${pts(r)}`],
-    ["Tués trop jeunes","Une belle qualité, mais abattus avant d'avoir fini de grandir.", young, r=>`${day(r)} · ${r.a} an${r.a>1?"s":""} · ${st(r.t)} ${pts(r)}<br>Âgé, il aurait fait ${r.top} : ${r.o.p>=.995?"":"sans doute "}${st(r.o.n)}`],
+    ["Abandonnés sur place","Tirés mais jamais récupérés : ils ont pourri dans la nature.", LOST.slice().sort(worst), r=>r.t?`${st(r.t)} ${pts(r)}`:"Pas de trophée"],
+    ["Tués trop jeunes","Ils promettaient ★★★★ ou ★★★★★, mais tu ne les as pas laissés grandir.", young, r=>`${day(r)} · ${r.a} an${r.a>1?"s":""} · ${st(r.t)} ${pts(r)}<br>Âgé, il aurait fait ${r.top} : ${r.o.p>=.995?"":"sans doute "}${st(r.o.n)}`],
     ["Carnage","0★ au classement de chasse : tu n'as presque rien pu en tirer.", R.filter(r=>r.s===0).sort(worst), r=>`${day(r)} · ${r.t?st(r.t)+" "+pts(r)+" · ":""}vendu ${fmt(r.p,r.p?2:0)}`],
-    ["Morts sans tir","Le jeu n'a noté aucun tir mortel : sans doute percutés en voiture.", R.filter(r=>r.o===0).sort(worst), r=>`${day(r)} · ${r.t?st(r.t)+" "+pts(r)+" · ":""}vendu ${fmt(r.p,r.p?2:0)}`]
+    ["Percutés en voiture","Morts sans un seul tir : le trophée est pour le pare-chocs.", R.filter(r=>r.o===0).sort(worst), r=>`${day(r)} · ${r.t?st(r.t)+" "+pts(r)+" · ":""}vendu ${fmt(r.p,r.p?2:0)}`]
   ];
-  document.getElementById("shame").innerHTML = C.map(([t,note,l,txt])=>`<div><h3><span>${t}</span><span>${l.length}</span></h3><div class="note">${note}</div>${l.length?`<ol>${l.slice(0,5).map(r=>`<li>${iconHTML(r.sp)}<div><b>${esc(spName(r.sp))} ${r.sex==="M"?"♂":"♀"}</b>${r.v?` <span class="chip rare">${esc(RARE[r.v]||r.v)}</span>`:""}<div class="note">${txt(r)}</div></div></li>`).join("")}</ol>`:`<div class="note" style="margin-top:10px">Rien à te reprocher ici.</div>`}</div>`).join("");
+  document.getElementById("shame").innerHTML = C.map(([t,note,l,txt])=>`<div><h3><span>${t}</span><span>${l.length}</span></h3><div class="note">${note}</div>${l.length?`<ol tabindex="0" aria-label="${t}">${l.map(r=>`<li>${iconHTML(r.sp)}<div><b>${esc(spName(r.sp))} ${r.sex==="M"?"♂":"♀"}</b>${r.v?` <span class="chip rare">${esc(RARE[r.v]||r.v)}</span>`:""}<div class="note">${txt(r)}</div></div></li>`).join("")}</ol>`:`<div class="note" style="margin-top:10px">Rien à te reprocher ici.</div>`}</div>`).join("");
 })();
 /* ===== Prédictions notées avant le tir, comparées aux prises ===== */
 const oddsHTML = o => !o ? "–" : o.p>=.995 ? `<span class="stars">${"★".repeat(o.n)}</span>` : `<span class="odds">≈ <i>${"★".repeat(o.n)}</i> ${oddsTxt(o.p)}</span>`;
