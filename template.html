@@ -133,6 +133,7 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .mapc summary{cursor:pointer;color:var(--muted);font-size:.85rem;margin-top:4px}
 .mlist{display:flex;flex-direction:column;margin-top:8px}
 .mlist button{font:inherit;font-size:.88rem;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:6px 2px;cursor:pointer}
+.mdots{display:flex;gap:3px;flex:none} .mdots i{font-style:normal;font-size:.72rem;width:28px;text-align:center;padding:1px 0;border:1px solid var(--line);color:var(--muted);opacity:.55} .mdots i.on{background:var(--tier);border-color:var(--tier);color:var(--gold-ink);font-weight:600;opacity:1}
 .mlist button:hover{color:var(--gold)}
 .grp{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .grp:first-child{margin-top:0} .grp h3{color:var(--gold)}
@@ -361,7 +362,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
     </div>
     <div class="panel">
       <h2>Progression par carte</h2>
-      <div class="note">Pour chaque carte, combien de ses espèces ont atteint chaque trophée. Un trophée compte aussi pour les paliers en dessous, et seules les prises faites sur cette carte comptent.</div>
+      <div class="note">Pour chaque carte, le nombre d'espèces dont tu as décroché chaque trophée. Chaque trophée compte uniquement pour son palier : un Or ne valide pas l'Argent. Seules les prises faites sur cette carte comptent.</div>
       <div class="mapgrid" id="mapProg"></div>
     </div>
     <div class="panel">
@@ -874,17 +875,17 @@ document.getElementById("trophyMatrix").innerHTML = trophyGrid(Object.keys(bySp)
     const st = rs.length ? `${rs.length} prise${rs.length>1?"s":""} (♂ ${m} · ♀ ${rs.length-m}) · record ${kg(best.w)}` : (lost ? `${lost} perdu${lost>1?"s":""}, jamais récupéré` : "Pas encore abattu");
     return `<div class="rcard ${rs.length?"got":""}">${iconHTML(k)}<div><b>${esc(spName(k))}</b><span class="chip rare">${esc(RARE[v]||v)}</span><div class="st">${st}</div></div></div>`; }).join("");
 })();
-/* Progression des trophées par carte du jeu : meilleur trophée de chaque espèce sur cette carte */
+/* Progression des trophées par carte du jeu : trophées exacts obtenus par espèce sur cette carte (un Or ne compte pas pour l'Argent) */
 (function(){
-  const best = {};   /* carte → espèce → meilleur trophée (0 = chassée sans trophée) */
-  R.forEach(r=>{ const g=regionOf(r.map); if(g){ const b=(best[g] ||= {}); b[r.sp]=Math.max(b[r.sp]||0, Math.min(5,r.t||0)); } });
+  const got = {};   /* carte → espèce → nombre de prises par trophée (indice 0 = sans trophée) */
+  R.forEach(r=>{ const g=regionOf(r.map); if(g){ const b=(got[g] ||= {}); (b[r.sp] ||= [0,0,0,0,0,0])[Math.min(5,r.t||0)]++; } });
   const box = document.getElementById("mapProg");
   box.innerHTML = Object.entries(REGIONS).map(([g,[name,dlc]])=>{
-    const b = best[g]||{}, l = [...new Set([...GAME_SPECIES.filter(k=>regionsOf(k).includes(g)), ...Object.keys(b)])];
-    const rows = [1,2,3,4,5].map(n=>{ const c=l.filter(k=>(b[k]||0)>=n).length;
+    const b = got[g]||{}, tiers = k => b[k] ? [1,2,3,4,5].filter(n=>b[k][n]) : [], l = [...new Set([...GAME_SPECIES.filter(k=>regionsOf(k).includes(g)), ...Object.keys(b)])];
+    const rows = [1,2,3,4,5].map(n=>{ const c=l.filter(k=>b[k]&&b[k][n]).length;
       return `<div class="mrow ${c===l.length?"full":""}" style="${tierVar(n)}"><span class="lab">${n}★ ${TIERS[n][0]}</span><div class="track"><div class="fill" style="width:${c/l.length*100}%"></div></div><b>${c}/${l.length}</b></div>`; }).join("");
-    const list = l.slice().sort((x,y)=>(b[y]??-1)-(b[x]??-1) || spName(x).localeCompare(spName(y),"fr")).map(k=>
-      `<button data-open="${k}"><span>${esc(spName(k))}</span>${b[k]?tierTag(b[k]):`<span class="note">${k in b?"Chassé, sans trophée":"Pas encore chassé ici"}</span>`}</button>`).join("");
+    const list = l.slice().sort((x,y)=>tiers(y).length-tiers(x).length || !!b[y]-!!b[x] || spName(x).localeCompare(spName(y),"fr")).map(k=>
+      `<button data-open="${k}"><span>${esc(spName(k))}</span>${b[k]?`<span class="mdots">${[1,2,3,4,5].map(n=>`<i class="${b[k][n]?"on":""}" style="${tierVar(n)}" title="${TIERS[n][0]} : ${b[k][n]||"à décrocher"}">${n}★</i>`).join("")}</span>`:`<span class="note">Pas encore chassé ici</span>`}</button>`).join("");
     return `<div class="mapc ${Object.keys(b).length?"":"none"}"><h3>${esc(name)}${dlc?` <span class="dlc">DLC</span>`:""}</h3>
       <div class="note">${Object.keys(b).length} / ${l.length} espèces chassées</div>${rows}
       <details data-map="${g}" ${(prefs.mapOpen||[]).includes(g)?"open":""}><summary>Voir les ${l.length} espèces</summary><div class="mlist">${list}</div></details></div>`; }).join("");
