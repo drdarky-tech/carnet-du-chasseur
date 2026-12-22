@@ -231,7 +231,9 @@ tr:last-child td{border-bottom:0}
 .shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
 .pile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px 10px;border:1px solid var(--line);background:rgba(0,0,0,.22);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .15s,transform .15s}
 .pile:hover:not(:disabled){border-color:var(--pc);transform:translateY(-2px)}
-.pile:disabled{cursor:default;opacity:.4}
+.pile:disabled{cursor:default} .pile:disabled>:not(.pg){opacity:.4}
+.pile .pg{width:100%;margin-top:auto;padding-top:5px;font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--muted)} .pile .pg b{color:var(--ink);font-weight:600}
+.pile .pg .track{height:5px;margin-bottom:4px} .pile .pg .fill{background:var(--pc)}
 .pile .nb{position:absolute;top:6px;right:8px;font-family:var(--display);font-size:1.3rem;line-height:1;color:var(--pc)}
 .pile .lb{font-family:var(--display);letter-spacing:.1em;text-transform:uppercase;font-size:.95rem}
 .pile .st{font-size:.75rem;color:var(--muted)}
@@ -1370,14 +1372,17 @@ function cardHTML(id, v, missing=false){
   </div><div class="tc-foot"><span>${VERS[v][0]} · ${"★".repeat(v)}</span><span class="rar" style="--rr:${RARITY[rarOf(c)][2]}" title="${RARITY[rarOf(c)][0]}">${RARITY[rarOf(c)][1]} ${pad(c.num)}</span></div></div>`;
 }
 
+/* Progression : cartes possédées, chaque brillance comptée à part */
+const progOf = l => ({got:l.reduce((s,c)=>s+ownedV(c.id).length,0), tot:l.length*5});
+const progHTML = (l,lab) => { const p=progOf(l); return `<span class="pg"><div class="track"><div class="fill" style="width:${p.got/p.tot*100}%"></div></div><b>${p.got}</b> / ${p.tot} ${lab}</span>`; };
 function renderShelf(){
   const un = unopened(); const by = {}; un.forEach(p=>{ const k=pileOf(p); by[k]=(by[k]||0)+1; });
   document.getElementById("shelf").innerHTML = FAMILIES.map(f=>`<button class="pile" data-fam="${f.id}" style="--pc:${f.color}" ${by[f.id]?"":"disabled"}>
-    <div class="mini-pack">${f.emoji}</div><span class="nb">${by[f.id]||0}</span><span class="lb">${esc(f.name)}</span></button>`).join("")
-    + `<button class="pile mega" data-fam="mega" ${by.mega?"":"disabled"}><div class="mini-pack">✦</div><span class="nb">${by.mega||0}</span><span class="lb">Méga pack</span><span class="st">${MEGA_CARDS} cartes, toutes familles</span></button>`
+    <div class="mini-pack">${f.emoji}</div><span class="nb">${by[f.id]||0}</span><span class="lb">${esc(f.name)}</span>${progHTML(f.cards.filter(c=>!isDlcCard(c)),"cartes")}</button>`).join("")
+    + `<button class="pile mega" data-fam="mega" ${by.mega?"":"disabled"}><div class="mini-pack">✦</div><span class="nb">${by.mega||0}</span><span class="lb">Méga pack</span><span class="st">${MEGA_CARDS} cartes, toutes familles</span>${progHTML(CARDS.filter(c=>!isDlcCard(c)),"cartes")}</button>`
     + `<button class="pile mega" id="buyMega" ${tcg.frags<MEGA_COST?"disabled":""}><div class="mini-pack">＋</div><span class="lb">Acheter</span><span class="st">Méga pack · ${MEGA_COST} ◆</span></button>`;
   document.getElementById("shelfDlc").innerHTML = DLCS.map(g=>`<button class="pile" data-fam="${g}" style="--pc:${DLC_PACKS[g][1]}" ${by[g]?"":"disabled"}>
-    <div class="mini-pack">${DLC_PACKS[g][0]}</div><span class="nb">${by[g]||0}</span><span class="lb">${esc(REGIONS[g][0])}</span></button>`).join("");
+    <div class="mini-pack">${DLC_PACKS[g][0]}</div><span class="nb">${by[g]||0}</span><span class="lb">${esc(REGIONS[g][0])}</span>${progHTML(CARDS.filter(c=>inDlc(c,g)),"exclus")}</button>`).join("");
   document.getElementById("openAll").hidden = !un.length;
   document.getElementById("t-cartes").textContent = un.length ? `Cartes (${un.length})` : "Cartes";
 }
@@ -1398,8 +1403,8 @@ function renderAlbum(){
     const slots = f.cards.filter(c=>(ow!=="game"||c.game) && inSet(c,cfDlc.value)).flatMap(c=>[1,2,3,4,5].filter(v=>!fv||v===fv).map(v=>({c,v,has:!!tcg.coll[c.id+"#"+v]})))
       .filter(s=>!ow || ow==="game" || (ow==="own"&&s.has) || (ow==="miss"&&!s.has));
     if(!slots.length) return "";
-    const got = f.cards.reduce((s,c)=>s+ownedV(c.id).length,0);
-    return `<div class="fam-head" style="--fc:${f.color}"><h3>${f.emoji} ${esc(f.name)}</h3><span class="note">${got} / ${f.cards.length*5} cartes</span></div>
+    const base = progOf(f.cards.filter(c=>!isDlcCard(c))), dl = progOf(f.cards.filter(isDlcCard));
+    return `<div class="fam-head" style="--fc:${f.color}"><h3>${f.emoji} ${esc(f.name)}</h3><span class="note">${base.got} / ${base.tot} cartes${dl.tot?` · DLC ${dl.got} / ${dl.tot}`:""}</span></div>
     <div class="album">${slots.map(({c,v,has})=>
       `<button class="slot-c" data-id="${esc(c.id)}" data-v="${v}" aria-label="${esc((has?cardName(c):"Carte manquante n° "+c.num)+" "+VERS[v][0])}">${cardHTML(c.id,v,!has)}</button>`).join("")}</div>`;
   }).join("");
@@ -1506,7 +1511,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","tr
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.22.6'
+VERSION = '2026.12.22.7'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
