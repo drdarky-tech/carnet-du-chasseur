@@ -445,6 +445,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="tcg-bar">
         <div class="prog"><h2 id="collTitle">Collection</h2><div class="track"><div class="fill" id="collFill"></div></div><div class="note" id="collSub"></div></div>
         <div class="frags" id="frags"></div>
+        <button class="link" id="resetTcg">Repartir de zéro</button>
       </div>
       <div class="toolbar">
         <select id="cfFam" aria-label="Famille"><option value="">Toutes les familles</option></select>
@@ -1276,7 +1277,8 @@ const oldR = R.filter(r=>r.d<=tcg.start);
 /* DLC où l'animal a été chassé ("" pour le jeu de base) */
 const packDlc = r => { const g=regionOf(r.map); return g ? (REGIONS[g][1] ? g : "") : isDlc(r.sp) ? regionsOf(r.sp)[0] : ""; };
 function buildPacks(){
-  const list = [...oldR.slice(-WELCOME), ...R.filter(r=>r.d>tcg.start)].map(r=>{ const c=speciesCard(r.sp);
+  /* Après une remise à zéro (tcg.all), tout le journal donne des boosters ; sinon les 20 dernières prises d'avant l'installation */
+  const list = (tcg.all ? R : [...oldR.slice(-WELCOME), ...R.filter(r=>r.d>tcg.start)]).map(r=>{ const c=speciesCard(r.sp);
     const dlc=packDlc(r);
     return {key:packKey(r), r, fam:!dlc&&c?c.fam:null, tier:Math.max(1,r.s||0), dlc}; });
   for(let i=0;i<tcg.megaBought;i++) list.push({key:"mega|"+i, fam:null, tier:MEGA_TIER, mega:true});
@@ -1490,6 +1492,26 @@ function showCard(id, v){
 document.getElementById("album").addEventListener("click",e=>{ const b=e.target.closest(".slot-c"); if(b) showCard(b.dataset.id,+b.dataset.v); });
 document.getElementById("openAll").addEventListener("click",openAllPacks);
 
+/* Remise à zéro : collection vidée, un booster par prise du journal. L'ancienne collection reste récupérable */
+const TCG_BACKUP = TCG_STORE + "_avant";
+function loadTcg(t){ tcg = t; openedSet = new Set(tcg.opened); PACKLIST = buildPacks(); tcg.known = PACKLIST.filter(p=>!p.mega).length; saveTcg(); renderTcg(); }
+function askReset(){
+  let old = null; try { old = JSON.parse(localStorage.getItem(TCG_BACKUP)); } catch(e) {}
+  const dl = R.filter(packDlc).length, had = Object.keys(tcg.coll).length;
+  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">Collection</div><h2 id="dlgTitle">Repartir de zéro ?</h2></div>
+    <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
+    <div class="note">Tes ${had} cartes, tes ${tcg.frags} fragments et tes Méga packs sont effacés. En échange, chaque prise de ton journal te redonne un booster : <b>${R.length} boosters</b>, dont ${dl} DLC. Ton journal, tes trophées et ton bestiaire ne changent pas.</div>
+    <div class="toolbar"><button class="btn" id="resetGo">Vider et recevoir ${R.length} boosters</button>${old?`<button class="btn" id="resetUndo">Remettre mon ancienne collection (${Object.keys(old.coll).length} cartes)</button>`:""}</div>`;
+  document.getElementById("dlgClose").onclick = ()=>dlg.close();
+  document.getElementById("resetGo").onclick = ()=>{
+    try { localStorage.setItem(TCG_BACKUP, JSON.stringify(tcg)); } catch(e) {}
+    loadTcg({opened:[], coll:{}, frags:0, known:-1, start:tcg.start, megaBought:0, megaOpened:0, all:true});
+    dlg.close(); document.getElementById("p-cartes").scrollIntoView(); };
+  if(old) document.getElementById("resetUndo").onclick = ()=>{ localStorage.removeItem(TCG_BACKUP); loadTcg(old); dlg.close(); };
+  dlg.showModal();
+}
+document.getElementById("resetTcg").addEventListener("click",askReset);
+
 /* Nouveau booster gagné depuis la dernière visite */
 (function(){
   const nat = PACKLIST.filter(p=>!p.mega), tot = nat.length;
@@ -1511,7 +1533,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","tr
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.22.7'
+VERSION = '2026.12.22.8'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
