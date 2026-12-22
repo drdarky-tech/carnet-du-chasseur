@@ -189,6 +189,8 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .sgrid{width:100%;min-width:0;border-collapse:separate;border-spacing:3px;table-layout:fixed}
 .sgrid th,.sgrid td{padding:6px 4px;text-align:center;border:0;font-variant-numeric:tabular-nums}
 .sgrid td{background:rgba(0,0,0,.22);border-bottom:2px solid var(--tier,var(--line));color:var(--tier,var(--muted))}
+.sgrid td.maybe{border-bottom-style:dashed}
+.odds{color:var(--muted);font-size:.8rem} .odds i{font-style:normal;letter-spacing:1px}
 .recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
 .rec{border:1px solid var(--line);background:rgba(0,0,0,.18);padding:12px;display:flex;flex-direction:column;gap:10px}
 .rec h4{margin:0;font-weight:500;color:var(--gold)}
@@ -422,7 +424,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
         <span class="note" id="liveCount" aria-live="polite"></span>
       </div>
       <div class="tablebox"><table style="min-width:560px">
-        <thead><tr><th>Espèce</th><th>Sexe</th><th>Âge</th><th>Qualité</th><th>Score</th><th>Carte</th></tr></thead>
+        <thead><tr><th>Espèce</th><th>Sexe</th><th>Âge</th><th>Qualité</th><th>Score</th><th>Trophée</th><th>Carte</th></tr></thead>
         <tbody id="liveRows"></tbody>
       </table></div>
       <button class="link" id="liveMore" style="margin-top:10px" hidden>Afficher plus</button>
@@ -696,20 +698,39 @@ function ranks(k){
     [Math.max(rule?rule[0]+1:0,...l.filter(r=>r.t<n).map(r=>r.sc+1)), Math.min(SCORE_MAX,...l.filter(r=>r.t>=n).map(r=>r.sc))];
   return rankCache[k] = out;
 }
-/* Rang sûr pour un score, sinon 0 */
-const rankOf = (k,s) => { const g=ranks(k); s=Math.round(s); for(let n=5;n>=1;n--) if(g[n]&&s>=g[n][1]&&(n===5||s<g[n+1][0])) return n; return 0; };
+/* Où commencent d'habitude 2★, 3★, 4★, 5★, en part du chemin entre le score min et 500 : [moyenne, écart]. Tiré des 14 espèces au barème connu. */
+const RANK_PRIOR = {2:[.375,.025], 3:[.58,.03], 4:[.735,.03], 5:[.895,.03]};
+/* Poids de chaque début de rang possible dans la fourchette laissée par les prises */
+const guessCache = {};
+function rankGuess(k,n){
+  const id = k+n; if(guessCache[id]) return guessCache[id];
+  const [lo,hi] = ranks(k)[n], [min] = scoreRule(k), span = SCORE_MAX-min, m = min+RANK_PRIOR[n][0]*span, sd = RANK_PRIOR[n][1]*span, e = [];
+  for(let t=lo;t<=hi;t++) e.push(((t-m)/sd)**2/2);
+  const low = Math.min(...e), w = e.map(x=>Math.exp(low-x)), sum = w.reduce((a,b)=>a+b,0); let c = 0;
+  const cum = w.map(x=>(c+=x)/sum);
+  return guessCache[id] = {lo,hi,cum,mid:lo+cum.findIndex(x=>x>=.5)};
+}
+/* Rang le plus probable pour un score : {n, p}. p = 1 si le rang est sûr. */
+function rankOdds(k,s){
+  s = Math.round(s); const at = [1,1];
+  for(let n=2;n<=5;n++){ const g=rankGuess(k,n); at[n] = Math.min(at[n-1], s<g.lo ? 0 : s>=g.hi ? 1 : g.cum[s-g.lo]); }
+  at[6] = 0; let best = {n:1,p:0};
+  for(let n=1;n<=5;n++) if(at[n]-at[n+1]>best.p) best = {n,p:at[n]-at[n+1]};
+  return best;
+}
+const oddsTxt = p => Math.min(99,Math.round(p*100))+" %";
 function scoreChart(k){
   const rule = scoreRule(k), g = ranks(k), exact = !!RANKS[k];
   if(!rule) return `<div class="note">Pas encore de charte pour cet animal : le jeu ne donne pas son barème dans la sauvegarde. Le carnet le calculera tout seul quand tu auras récupéré assez de mâles d'âges et de qualités différents (au moins 3).</div>`;
   const [min,top] = rule, pct = s => Math.min(100,Math.ceil((s-min)/(SCORE_MAX-min)*100));
-  const rows = [1,2,3,4,5].map(n=>{ const [a,b]=g[n], end = n===5 ? SCORE_MAX : g[n+1][0]===g[n+1][1] ? g[n+1][0]-1 : null, known = a===b;
-    return `<tr><td>${tierTag(n)}</td><td class="num">${known&&end!==null ? `${a} à ${end}` : known ? `dès ${a}` : `entre ${a} et ${b}`}</td><td class="num">${n===1?"toutes":known ? `dès ${pct(a)} %` : pct(a)===pct(b) ? `dès ${pct(a)} %` : `entre ${pct(a)} et ${pct(b)} %`}</td></tr>`; }).join("");
+  const rows = [1,2,3,4,5].map(n=>{ const [a,b]=g[n], known = a===b, mid = n>1 ? rankGuess(k,n).mid : a;
+    return `<tr><td>${tierTag(n)}</td><td class="num">${known ? `dès ${a}` : `<b>≈ ${mid}</b> <span class="note">(${a} à ${b})</span>`}</td><td class="num">${n===1 ? "toutes" : `${known?"dès":"≈"} ${pct(mid)} %`}</td></tr>`; }).join("");
   const ages = [...new Set([.25,.5,.75,1].map(x=>Math.max(1,Math.round(top*x))))], an = a => a+" an"+(a>1?"s":"");
-  const grid = [100,90,80,70,60,50,40].map(q=>`<tr><th scope="row">${q} %</th>${ages.map(a=>{ const s=Math.round(scoreAt(rule,q/100,a)), t=rankOf(k,s); return `<td ${t?`style="${tierVar(t)}" title="${TIERS[t][0]}"`:""}>${s}${t?` <small>${t}★</small>`:""}</td>`; }).join("")}</tr>`).join("");
+  const grid = [100,90,80,70,60,50,40].map(q=>`<tr><th scope="row">${q} %</th>${ages.map(a=>{ const s=Math.round(scoreAt(rule,q/100,a)), o=rankOdds(k,s), sure=o.p>=.995; return `<td class="${sure?"":"maybe"}" style="${tierVar(o.n)}" title="${TIERS[o.n][0]}${sure?"":" : "+oddsTxt(o.p)+" de chances"}">${s} <small>${o.n}★${sure?"":" "+oddsTxt(o.p)}</small></td>`; }).join("")}</tr>`).join("");
   return `<div class="note">Le score va de ${min} à ${SCORE_MAX}. Il dépend de la qualité <b>et</b> de l'âge : cet animal ne donne tout son score qu'à ${an(top)}. Un jeune à 100 % vaut donc moins qu'un vieux moyen.</div>
     <div class="tablebox" style="margin-top:8px"><table style="min-width:0"><thead><tr><th>Trophée</th><th>Score de départ</th><th>Qualité qu'il faut à ${an(top)}</th></tr></thead><tbody>${rows}</tbody></table></div>
-    ${exact?"":`<div class="note" style="margin-top:6px">« entre … et … » : le rang commence quelque part entre ces deux scores. Tes prochaines prises le préciseront.</div>`}
-    <div class="note" style="margin:12px 0 4px">Score exact selon la qualité et l'âge${exact?"":" (sans étoile : rang pas encore sûr)"}</div>
+    ${exact?"":`<div class="note" style="margin-top:6px">≈ = estimation : le rang commence quelque part dans la fourchette entre parenthèses, et le chiffre en gras est le plus probable. Chaque nouvelle prise peut resserrer la fourchette.</div>`}
+    <div class="note" style="margin:12px 0 4px">Score exact selon la qualité et l'âge${exact?"":" (en pointillés : trophée le plus probable, avec ses chances)"}</div>
     <div style="overflow-x:auto"><table class="sgrid"><thead><tr><th>Qualité</th>${ages.map(a=>`<th>${an(a)}</th>`).join("")}</tr></thead><tbody>${grid}</tbody></table></div>`;
 }
 const scoreTxt = r => r.t&&r.sc ? Math.round(r.sc) : "–";
@@ -1029,23 +1050,24 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
 /* ===== Animaux vivants ===== */
 (function(){
   const $ = id => document.getElementById(id), live = DATA.alive || {map:"",list:[]}, map = mapName(live.map);
-  const L = live.list.map(([sp,sex,v,age,q])=>{ const k=canonSpecies(sp,live.map), rule=sex==="M"?scoreRule(k):null, s=rule?Math.round(scoreAt(rule,q,age)):0; return {sp:k,sex,v,age,q,s,t:s?rankOf(k,s):0}; });
+  const L = live.list.map(([sp,sex,v,age,q])=>{ const k=canonSpecies(sp,live.map), rule=sex==="M"?scoreRule(k):null, s=rule?Math.round(scoreAt(rule,q,age)):0; return {sp:k,sex,v,age,q,s,o:s?rankOdds(k,s):null}; });
   if(!L.length){ $("liveNote").textContent = "Aucun animal vivant lu dans cette sauvegarde."; $("liveMain").hidden = true; return; }
   const name = k => spName(k), byName = (a,b)=>name(a).localeCompare(name(b),"fr"), nb = n => n.toLocaleString("fr-FR");
   $("liveTitle").textContent = "Animaux vivants · " + map;
-  $("liveNote").textContent = `${nb(L.length)} animaux sur la carte à la dernière sauvegarde du jeu. Le jeu ne donne pas de qualité aux femelles. Le score est calculé avec l'âge et la qualité ; les étoiles n'apparaissent que si le rang est sûr.`;
+  $("liveNote").textContent = `${nb(L.length)} animaux sur la carte à la dernière sauvegarde du jeu. Seuls les mâles ont une qualité et un trophée. Le score est calculé avec l'âge et la qualité ; « ≈ ★★★ 70 % » veut dire 70 % de chances d'avoir ce trophée.`;
   const rares = L.filter(a=>a.v);
   $("liveRare").innerHTML = rares.map(a=>`<div class="rcard got">${iconHTML(a.sp)}<div><b>${esc(name(a.sp))} ${a.sex==="M"?"♂":"♀"}</b><span class="chip rare">${esc(RARE[a.v]||a.v)}</span><div class="st">${esc(map)} · ${a.age} an${a.age>1?"s":""}${a.sex==="M"?` · ${fmt(a.q*100,1)} %${a.s?` · score ${a.s}`:""}`:""}</div></div></div>`).join("") || `<div class="note">Aucun animal rare en ce moment.</div>`;
   const count = f => L.reduce((o,a)=>{ o[f(a)]=(o[f(a)]||0)+1; return o; },{}), cs = count(a=>a.sp);
   $("liveSp").innerHTML = `<option value="">Toutes les espèces</option>`+Object.keys(cs).sort(byName).map(k=>`<option value="${k}">${esc(name(k))} (${cs[k]})</option>`).join("");
   const saved = prefs.live||{}, F = {sp:$("liveSp"),sex:$("liveSex"),sort:$("liveSort")};
   for(const k in F) if([...F[k].options].some(o=>o.value===saved[k])) F[k].value = saved[k];
+  const odds = a => !a.o ? "–" : a.o.p>=.995 ? `<span class="stars">${"★".repeat(a.o.n)}</span>` : `<span class="odds">≈ <i>${"★".repeat(a.o.n)}</i> ${oddsTxt(a.o.p)}</span>`;
   let max = 40;
   function render(){
     const l = L.filter(a=>(!F.sp.value||a.sp===F.sp.value)&&(!F.sex.value||a.sex===F.sex.value));
     l.sort((a,b)=>F.sort.value==="s" ? b.s-a.s||b.q-a.q : F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
     $("liveCount").textContent = `${nb(l.length)} ${l.length>1?"animaux":"animal"}`;
-    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}${a.t?` <span class="stars">${"★".repeat(a.t)}</span>`:""}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="5" class="note">Aucun animal avec ces filtres.</td></tr>`;
+    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}</td><td>${odds(a)}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="7" class="note">Aucun animal avec ces filtres.</td></tr>`;
     $("liveMore").hidden = l.length<=max;
   }
   for(const k in F) F[k].addEventListener("change",()=>{ max=40; prefs.live=Object.fromEntries(Object.entries(F).map(([n,e])=>[n,e.value])); savePrefs(); render(); });
