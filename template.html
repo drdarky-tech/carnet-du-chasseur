@@ -444,6 +444,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
           <input type="date" id="dayPick" aria-label="Choisir un jour">
           <button class="btn" id="dayNext" aria-label="Jour de chasse suivant" title="Jour de chasse suivant">›</button>
           <div class="seg2" role="group" aria-label="Affichage du jour"><button class="btn" data-dayview="resume">Résumé</button><button class="btn" data-dayview="detail">Détaillé</button></div>
+          <button class="btn" id="dayPng" title="Enregistre une image qui résume ce jour de chasse">Exporter en PNG</button>
         </div>
       </div>
       <div id="dayBody"></div>
@@ -980,6 +981,9 @@ document.getElementById("planHero").addEventListener("click",e=>{
   $("dayNext").onclick = ()=>go(keys.find(k=>k>day));
   pick.addEventListener("change",()=>go(pick.value));
   document.querySelectorAll("[data-dayview]").forEach(b=>b.onclick=()=>{ prefs.dayView=b.dataset.dayview; savePrefs(); render(); });
+  $("dayPng").onclick = async e => { const b = e.currentTarget; b.disabled = true; b.textContent = "Création…";
+    try { await huntCard(day); b.textContent = "Image enregistrée"; } catch(err) { console.error(err); b.textContent = "Export impossible"; }
+    setTimeout(()=>{ b.disabled = false; b.textContent = "Exporter en PNG"; },2500); };
   $("days").addEventListener("click",e=>{ const g=e.target.closest(".dbar"); if(g) go(g.dataset.day); });
   $("days").addEventListener("keydown",e=>{ const g=e.target.closest(".dbar"); if(g&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); go(g.dataset.day); } });
   render();
@@ -1052,23 +1056,88 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
   document.getElementById("recs").innerHTML = M.filter(m=>m[6].length).map(([t,a,b,val,show,dir,l])=>`<div class="rec"><h4>${t}</h4>${line(a,l,val,show,dir)}${line(b,l,val,show,-dir)}</div>`).join("") || `<div class="note">Aucune prise pour l'instant.</div>`;
 })();
 /* ===== La plus belle tuerie ===== */
-(function(){
-  /* L'horloge du jeu avance 4 fois plus vite que la vraie. Elle repart de zéro à chaque nouvelle partie : on ne mélange pas les parties. */
-  const SPEED = 4, K = []; let game = 0, last = 0;
+/* L'horloge du jeu avance 4 fois plus vite que la vraie. Elle repart de zéro à chaque nouvelle partie : on ne mélange pas les parties. */
+const COMBO = (function(){
+  const SPEED = 4, LATER = 1800*SPEED, K = [], cache = {}; let game = 0, last = 0;
   R.forEach(r=>{ const pick = (r.gk||0)+r.tr; if(pick<last-1) game++; last = pick; if(r.gk) K.push({r,game,t:r.gk/SPEED}); });
   K.sort((a,b)=>a.game-b.game||a.t-b.t);
-  const best = sec => { let top = null; for(let i=0,j=0;j<K.length;j++){ while(K[i].game!==K[j].game||K[j].t-K[i].t>sec) i++;
-      const n = j-i+1, span = K[j].t-K[i].t; if(!top||n>top.n||n===top.n&&span<top.span) top = {n,span,l:K.slice(i,j+1)}; } return top; };
-  const dur = s => { s = Math.round(s); return s<60 ? `${s} s` : `${Math.floor(s/60)} min${s%60?` ${String(s%60).padStart(2,"0")} s`:""}`; };
-  const LATER = 1800*SPEED;
-  document.getElementById("combos").innerHTML = [1,5,10].map(m=>{ const b = best(m*60);
-    if(!b||b.n<2) return `<div><h3><span>${m} minute${m>1?"s":""}</span></h3><div class="note">Pas encore de combo.</div></div>`;
+  const better = (a,b) => !b || a.n>b.n || a.n===b.n&&a.span<b.span;
+  /* toutes les séries d'au moins 2 prises qui tiennent dans m minutes, chacune la plus longue possible à partir de son dernier tir */
+  const all = m => cache[m] ||= K.map((x,j)=>{ let i=j; while(i&&K[i-1].game===x.game&&x.t-K[i-1].t<=m*60) i--;
+    const l = K.slice(i,j+1);
     /* date des tirs : celle du ramassage le plus rapide, moins le temps écoulé depuis le tir */
-    const q = b.l.reduce((x,y)=>y.r.tr<x.r.tr?y:x).r, when = new Date(q.date-q.tr/SPEED*1000), sp = {}; b.l.forEach(x=>sp[x.r.sp]=(sp[x.r.sp]||0)+1);
-    return `<div><h3><span>${m} minute${m>1?"s":""}</span></h3><div class="big">${b.n} prises en ${dur(Math.max(1,b.span))}</div>
+    const q = l.reduce((a,b)=>b.r.tr<a.r.tr?b:a).r, when = new Date(q.date-q.tr/SPEED*1000);
+    return {n:l.length, span:x.t-l[0].t, l, q, when, sure:q.tr<=LATER, day:`${when.getFullYear()}-${String(when.getMonth()+1).padStart(2,"0")}-${String(when.getDate()).padStart(2,"0")}`}; }).filter(c=>c.n>1);
+  const top = l => l.reduce((b,c)=>better(c,b)?c:b,null);
+  return {LATER, best:m=>top(all(m)),
+    /* meilleur combo du jour, seulement s'il a battu en nombre de prises tous les jours d'avant */
+    record(m,day){ const c = top(all(m).filter(x=>x.sure&&x.day===day)), old = top(all(m).filter(x=>x.day<day)); return c&&(!old||c.n>old.n) ? {...c,old} : null; },
+    dur(s){ s = Math.max(1,Math.round(s)); return s<60 ? `${s} s` : `${Math.floor(s/60)} min${s%60?` ${String(s%60).padStart(2,"0")} s`:""}`; }};
+})();
+(function(){
+  const {LATER,best,dur} = COMBO;
+  document.getElementById("combos").innerHTML = [1,5,10].map(m=>{ const b = best(m);
+    if(!b) return `<div><h3><span>${m} minute${m>1?"s":""}</span></h3><div class="note">Pas encore de combo.</div></div>`;
+    const {q,when} = b, sp = {}; b.l.forEach(x=>sp[x.r.sp]=(sp[x.r.sp]||0)+1);
+    return `<div><h3><span>${m} minute${m>1?"s":""}</span></h3><div class="big">${b.n} prises en ${dur(b.span)}</div>
       <div class="note">${q.tr<=LATER?"Le ":"Avant le "}${when.toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"})} · ${esc(mapName(q.map))}<br>${Object.entries(sp).sort((x,y)=>y[1]-x[1]).map(([k,n])=>`${n} × ${esc(spName(k))}`).join(", ")}</div>
       <ol tabindex="0" aria-label="Détail du combo en ${m} minute${m>1?"s":""}">${b.l.map(x=>`<li>${iconHTML(x.r.sp)}<div><b>${esc(spName(x.r.sp))} ${x.r.sex==="M"?"♂":"♀"}</b>${x.r.v?` <span class="chip rare">${esc(RARE[x.r.v]||x.r.v)}</span>`:""}<div class="note">${x===b.l[0]?"Premier tir":x.t-b.l[0].t<.5?"Au même moment":"+ "+dur(x.t-b.l[0].t)} · ${esc(organName(x.r.o))} · ${kg(x.r.w)}${x.r.t?` · <span class="stars">${"★".repeat(x.r.t)}</span>`:""}${x.r.tr>LATER?"<br>Récupéré bien plus tard":""}</div></div></li>`).join("")}</ol></div>`; }).join("");
 })();
+/* ===== Carte de chasse : résumé d'un jour en PNG ===== */
+async function huntCard(day){
+  const rs = R.filter(r=>r.d.slice(0,10)===day); if(!rs.length) throw new Error("aucune prise ce jour-là");
+  const W = 1080, P = 56, IN = W-2*P, DISP = '"Barlow Condensed","Arial Narrow",sans-serif', BODY = '"Barlow","Segoe UI",sans-serif';
+  const INK = "#ece6d8", MUTED = "#a3a99b", GOLD = "#d9b15f", RARE_C = "#c79bf0";
+  if(document.fonts) await Promise.all([`500 40px ${DISP}`,`600 40px ${DISP}`,`400 20px ${BODY}`,`500 20px ${BODY}`].map(f=>document.fonts.load(f,"Aé★").catch(()=>{})));
+  const by = {}; rs.forEach(r=>(by[r.sp] ||= []).push(r));
+  const kinds = Object.entries(by).sort((a,b)=>b[1].length-a[1].length||spName(a[0]).localeCompare(spName(b[0]),"fr"));
+  /* sans width/height, certains navigateurs ne dessinent pas un SVG dans un canvas */
+  const pics = {}; await Promise.all(kinds.map(([k])=>ICONS[k]&&new Promise(ok=>{ const im = new Image(); im.onload = ()=>{ pics[k]=im; ok(); }; im.onerror = ok;
+    im.src = ICONS[k].replace("%3Csvg%20","%3Csvg%20width%3D%22512%22%20height%3D%22512%22%20"); })));
+  const star = r => [r.v?1:0, r.t||0, scorePart(r.sp,r.sc), r.w], hero = rs.reduce((a,b)=>{ const x=star(a), y=star(b), i=x.findIndex((v,n)=>v!==y[n]); return i>=0&&y[i]>x[i]?b:a; });
+  const recs = [1,5,10].map(m=>[m,COMBO.record(m,day)]).filter(x=>x[1]);
+  const maps = [...new Set(rs.map(r=>mapName(r.map)).filter(Boolean))].join(", "), hour = r => r.date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+  const rowH = 92, rows = Math.ceil(kinds.length/2), H = 262+118+58+176+(recs.length?242:0)+66+rows*(rowH+12)+78;
+  const cv = document.createElement("canvas"), S = 2; cv.width = W*S; cv.height = H*S; const c = cv.getContext("2d"); c.scale(S,S);
+  const text = (s,x,y,{font=`400 20px ${BODY}`,color=INK,align="left",space=0,max=0}={}) => { c.font=font; c.fillStyle=color; c.textAlign=align; if("letterSpacing" in c) c.letterSpacing=space+"px";
+    if(max&&c.measureText(s).width>max){ while(s.length>1&&c.measureText(s+"…").width>max) s=s.slice(0,-1).trimEnd(); s+="…"; } c.fillText(s,x,y); return c.measureText(s).width; };
+  const box = (x,y,w,h,edge="rgba(214,190,140,.2)",fill="rgba(0,0,0,.22)") => { c.fillStyle=fill; c.fillRect(x,y,w,h); c.strokeStyle=edge; c.lineWidth=1; c.strokeRect(x+.5,y+.5,w-1,h-1); };
+  const icon = (k,x,y,d,edge=GOLD) => { c.beginPath(); c.arc(x+d/2,y+d/2,d/2-1,0,7); c.fillStyle="rgba(217,177,95,.12)"; c.fill(); c.strokeStyle=edge; c.lineWidth=2; c.stroke();
+    const im = pics[k]; if(im){ const s=d*.7, r=Math.min(s/im.width,s/im.height), w=im.width*r, h=im.height*r; c.drawImage(im,x+(d-w)/2,y+(d-h)/2,w,h); } else text(initials(k),x+d/2,y+d*.62,{font:`600 ${d*.36}px ${DISP}`,color:GOLD,align:"center"}); };
+  const title = (s,y) => text(s.toUpperCase(),P,y,{font:`500 26px ${DISP}`,color:GOLD,space:3});
+  const tier = r => r.t ? {s:"★".repeat(r.t)+" "+TIERS[r.t][0],color:TIERS[r.t][1]} : null;
+
+  const bg = c.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#1d2b24"); bg.addColorStop(.45,"#121a16"); bg.addColorStop(1,"#0f1512"); c.fillStyle=bg; c.fillRect(0,0,W,H);
+  c.strokeStyle=GOLD; c.lineWidth=2; c.strokeRect(20,20,W-40,H-40); c.strokeStyle="rgba(217,177,95,.3)"; c.lineWidth=1; c.strokeRect(28.5,28.5,W-57,H-57);
+  let y = 92; text("CARNET DU CHASSEUR",P,y,{font:`500 24px ${DISP}`,color:GOLD,space:5});
+  const date = new Date(day+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  y += 76; text(date[0].toUpperCase()+date.slice(1),P,y,{font:`600 68px ${DISP}`,max:IN});
+  y += 42; text(maps+(rs.length>1?`  ·  de ${hour(rs[0])} à ${hour(rs[rs.length-1])}`:`  ·  ${hour(rs[0])}`),P,y,{font:`400 24px ${BODY}`,color:MUTED,max:IN});
+  y = 262;
+  const males = rs.filter(r=>r.sex==="M").length, tops = rs.filter(r=>r.t>=3).length;
+  [["Prises",rs.length,`♂ ${males}  ·  ♀ ${rs.length-males}`],["Espèces",kinds.length,""],["Poids total",kg(rs.reduce((s,r)=>s+r.w,0)),""],["Trophées ★★★ et +",tops,""]].forEach(([l,v,sub],i)=>{ const w=(IN-36)/4, x=P+i*(w+12);
+    box(x,y,w,118); text(l.toUpperCase(),x+18,y+32,{font:`500 17px ${DISP}`,color:MUTED,space:1.5}); text(String(v),x+18,y+80,{font:`600 46px ${DISP}`,max:w-30}); if(sub) text(sub,x+18,y+104,{font:`400 17px ${BODY}`,color:MUTED}); });
+  y += 118+58; title("Prise du jour",y-2); y += 16;
+  const ht = tier(hero); box(P,y,IN,128,ht?ht.color:GOLD); icon(hero.sp,P+20,y+16,96,ht?ht.color:GOLD);
+  text(`${spName(hero.sp)} ${hero.sex==="M"?"♂":"♀"}`,P+140,y+54,{font:`600 40px ${DISP}`,max:IN-420});
+  text([kg(hero.w),hero.sex==="M"?`qualité ${fmt(hero.q*100,1)} %`:"",hero.a?`${hero.a} an${hero.a>1?"s":""}`:"",hero.v?RARE[hero.v]||hero.v:""].filter(Boolean).join("  ·  "),P+140,y+92,{font:`400 22px ${BODY}`,color:hero.v?RARE_C:MUTED,max:IN-420});
+  if(ht){ text(ht.s,W-P-24,y+54,{font:`600 30px ${DISP}`,color:ht.color,align:"right"}); if(hero.sc) text(`score ${fmt(hero.sc,0)}`,W-P-24,y+92,{font:`400 22px ${BODY}`,color:MUTED,align:"right"}); }
+  y += 160;
+  if(recs.length){ y += 40; title(recs.length>1?"Nouveaux records de tuerie":"Nouveau record de tuerie",y-2); y += 16; const w=(IN-12*(recs.length-1))/recs.length;
+    recs.forEach(([m,b],i)=>{ const x=P+i*(w+12), sp={}; b.l.forEach(k=>sp[k.r.sp]=(sp[k.r.sp]||0)+1); box(x,y,w,170,GOLD,"rgba(217,177,95,.1)");
+      text(`EN ${m} MINUTE${m>1?"S":""}`,x+18,y+34,{font:`500 19px ${DISP}`,color:GOLD,space:2}); text(`${b.n} prises`,x+18,y+84,{font:`600 48px ${DISP}`});
+      text(`en ${COMBO.dur(b.span)}`,x+18,y+112,{font:`400 20px ${BODY}`,color:MUTED,max:w-36}); text(Object.entries(sp).sort((p,q)=>q[1]-p[1]).map(([k,n])=>`${n} × ${spName(k)}`).join(", "),x+18,y+136,{font:`400 18px ${BODY}`,max:w-36});
+      text(b.old?`Ancien record : ${b.old.n}`:"Premier record",x+18,y+158,{font:`400 17px ${BODY}`,color:MUTED}); });
+    y += 170+16; }
+  y += 40; title("Tableau de chasse",y-2); y += 26;
+  kinds.forEach(([k,l],i)=>{ const w=(IN-12)/2, x=P+(i%2)*(w+12), yy=y+Math.floor(i/2)*(rowH+12), b=l.reduce((a,r)=>(r.t||0)>(a.t||0)?r:a), bt=tier(b), m=l.filter(r=>r.sex==="M").length, big=Math.max(...l.map(r=>r.w)), rares=[...new Set(l.filter(r=>r.v).map(r=>RARE[r.v]||r.v))];
+    box(x,yy,w,rowH,rares.length?RARE_C:undefined); icon(k,x+14,yy+14,64,rares.length?RARE_C:bt?bt.color:GOLD);
+    text(`${l.length} × ${spName(k)}`,x+94,yy+40,{font:`600 27px ${DISP}`,max:w-114-(bt?bt.s.split(" ")[0].length*24:0)}); if(bt) text("★".repeat(b.t),x+w-16,yy+39,{font:`500 22px ${BODY}`,color:bt.color,align:"right"});
+    text([`♂ ${m}`,`♀ ${l.length-m}`,`max ${kg(big)}`,...rares].join("  ·  "),x+94,yy+68,{font:`400 18px ${BODY}`,color:rares.length?RARE_C:MUTED,max:w-110}); });
+  text("Way of the Hunter",W/2,H-46,{font:`500 18px ${DISP}`,color:MUTED,align:"center",space:3});
+  const blob = await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error("image vide")),"image/png"));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `chasse-${day}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
 /* ===== Panthéon de la honte ===== */
 (function(){
   const day = r => r.d ? new Date(r.d).toLocaleDateString("fr-FR") : "", pts = r => r.sc?`score ${fmt(r.sc,0)}`:"";
