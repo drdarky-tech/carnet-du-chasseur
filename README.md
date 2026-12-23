@@ -9,7 +9,7 @@ L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_
 - Prédit ou réel : le carnet note le trophée prédit de chaque mâle vivant (`predictions.json`), le compare quand tu le prélèves et affine ses estimations
 - Trophées : taxidermies (avec l'animal exposé), progression par carte, grille des trophées, albinos et animaux rares
 - Panthéon de la honte : trophées abandonnés, mâles tués trop jeunes, carnages et animaux percutés en voiture
-- Carte de chasse : le résumé d'un jour exporté en PNG, avec les tueries qui ont battu un record ce jour-là
+- Carte de chasse : le résumé d'un jour exporté en PNG, avec la plus belle tuerie du jour et une médaille si elle bat un record
 - La plus belle tuerie : plus gros combo de prises en 1, 5 et 10 minutes, avec le détail
 - Statistiques, prises d'un jour précis (résumé ou détail) et journal de chasse complet
 - Cartes à collectionner : chaque prise donne un booster de famille, ou celui du DLC où tu chasses (photos chargées depuis Wikipédia)

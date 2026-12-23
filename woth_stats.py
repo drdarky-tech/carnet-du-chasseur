@@ -1089,8 +1089,8 @@ const COMBO = (function(){
     return {n:l.length, span:x.t-l[0].t, l, q, when, sure:q.tr<=LATER, day:`${when.getFullYear()}-${String(when.getMonth()+1).padStart(2,"0")}-${String(when.getDate()).padStart(2,"0")}`}; }).filter(c=>c.n>1);
   const top = l => l.reduce((b,c)=>better(c,b)?c:b,null);
   return {LATER, best:m=>top(all(m)),
-    /* meilleur combo du jour, seulement s'il a battu en nombre de prises tous les jours d'avant */
-    record(m,day){ const c = top(all(m).filter(x=>x.sure&&x.day===day)), old = top(all(m).filter(x=>x.day<day)); return c&&(!old||c.n>old.n) ? {...c,old} : null; },
+    /* meilleur combo du jour, et le record à battre ce jour-là (celui de tous les jours d'avant) */
+    ofDay(m,day){ const c = top(all(m).filter(x=>x.sure&&x.day===day)), old = top(all(m).filter(x=>x.day<day)); return {c, old, record:!!c&&(!old||c.n>old.n)}; },
     dur(s){ s = Math.max(1,Math.round(s)); return s<60 ? `${s} s` : `${Math.floor(s/60)} min${s%60?` ${String(s%60).padStart(2,"0")} s`:""}`; }};
 })();
 (function(){
@@ -1114,15 +1114,25 @@ async function huntCard(day){
   const pics = {}; await Promise.all(kinds.map(([k])=>ICONS[k]&&new Promise(ok=>{ const im = new Image(); im.onload = ()=>{ pics[k]=im; ok(); }; im.onerror = ok;
     im.src = ICONS[k].replace("%3Csvg%20","%3Csvg%20width%3D%22512%22%20height%3D%22512%22%20"); })));
   const star = r => [r.v?1:0, r.t||0, scorePart(r.sp,r.sc), r.w], hero = rs.reduce((a,b)=>{ const x=star(a), y=star(b), i=x.findIndex((v,n)=>v!==y[n]); return i>=0&&y[i]>x[i]?b:a; });
-  const recs = [1,5,10].map(m=>[m,COMBO.record(m,day)]).filter(x=>x[1]);
+  const recs = [1,5,10].map(m=>({m,...COMBO.ofDay(m,day)})), combos = recs.some(x=>x.c), won = recs.filter(x=>x.record).length;
   const maps = [...new Set(rs.map(r=>mapName(r.map)).filter(Boolean))].join(", "), hour = r => r.date.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-  const rowH = 92, rows = Math.ceil(kinds.length/2), H = 262+118+58+176+(recs.length?242:0)+66+rows*(rowH+12)+78;
+  const rowH = 92, rows = Math.ceil(kinds.length/2), H = 262+118+58+176+(combos?308:0)+66+rows*(rowH+12)+78;
   const cv = document.createElement("canvas"), S = 2; cv.width = W*S; cv.height = H*S; const c = cv.getContext("2d"); c.scale(S,S);
   const text = (s,x,y,{font=`400 20px ${BODY}`,color=INK,align="left",space=0,max=0}={}) => { c.font=font; c.fillStyle=color; c.textAlign=align; if("letterSpacing" in c) c.letterSpacing=space+"px";
     if(max&&c.measureText(s).width>max){ while(s.length>1&&c.measureText(s+"…").width>max) s=s.slice(0,-1).trimEnd(); s+="…"; } c.fillText(s,x,y); return c.measureText(s).width; };
   const box = (x,y,w,h,edge="rgba(214,190,140,.2)",fill="rgba(0,0,0,.22)") => { c.fillStyle=fill; c.fillRect(x,y,w,h); c.strokeStyle=edge; c.lineWidth=1; c.strokeRect(x+.5,y+.5,w-1,h-1); };
   const icon = (k,x,y,d,edge=GOLD) => { c.beginPath(); c.arc(x+d/2,y+d/2,d/2-1,0,7); c.fillStyle="rgba(217,177,95,.12)"; c.fill(); c.strokeStyle=edge; c.lineWidth=2; c.stroke();
     const im = pics[k]; if(im){ const s=d*.7, r=Math.min(s/im.width,s/im.height), w=im.width*r, h=im.height*r; c.drawImage(im,x+(d-w)/2,y+(d-h)/2,w,h); } else text(initials(k),x+d/2,y+d*.62,{font:`600 ${d*.36}px ${DISP}`,color:GOLD,align:"center"}); };
+  /* médaille de record : rubans rouges, couronne dorée dentelée, cœur rouge et étoile */
+  const medal = (x,y,r) => { c.save(); c.translate(x,y); const shine = (a,b,...cols) => { const g=c.createLinearGradient(-r*.7,a,r*.7,b); cols.forEach((k,i)=>g.addColorStop(i/(cols.length-1),k)); return g; };
+    const poly = (n,out,inn,rot=-Math.PI/2) => { c.beginPath(); for(let i=0;i<n*2;i++){ const a=rot+i*Math.PI/n, d=i%2?inn:out; c.lineTo(Math.cos(a)*d,Math.sin(a)*d); } c.closePath(); };
+    [-1,1].forEach(s=>{ c.save(); c.rotate(-s*.3); c.beginPath(); c.moveTo(-r*.3,r*.5); c.lineTo(r*.3,r*.5); c.lineTo(r*.3,r*1.62); c.lineTo(0,r*1.38); c.lineTo(-r*.3,r*1.62); c.closePath(); c.fillStyle=s<0?"#8f1c1c":"#b32424"; c.fill();
+      c.fillStyle="#e6bd52"; c.fillRect(-r*.23,r*.5,r*.06,r*.98); c.fillRect(r*.17,r*.5,r*.06,r*.98); c.restore(); });
+    c.shadowColor="rgba(0,0,0,.55)"; c.shadowBlur=14; c.shadowOffsetY=4; poly(20,r,r*.88); c.fillStyle=shine(-r,r,"#fff0b8","#e6bd52","#a9761f","#f0cf73"); c.fill(); c.shadowColor="transparent";
+    c.beginPath(); c.arc(0,0,r*.74,0,7); c.fillStyle="#7a5314"; c.fill();
+    const g=c.createRadialGradient(-r*.25,-r*.3,r*.05,0,0,r*.7); g.addColorStop(0,"#ef5a4a"); g.addColorStop(.55,"#c0241f"); g.addColorStop(1,"#7c1010"); c.beginPath(); c.arc(0,0,r*.69,0,7); c.fillStyle=g; c.fill();
+    c.beginPath(); c.arc(0,0,r*.6,0,7); c.strokeStyle="rgba(255,226,140,.65)"; c.lineWidth=r*.03; c.stroke();
+    poly(5,r*.46,r*.19); c.fillStyle=shine(-r*.4,r*.4,"#fff4c8","#e6bd52","#c08a2c"); c.fill(); c.restore(); };
   const title = (s,y) => text(s.toUpperCase(),P,y,{font:`500 26px ${DISP}`,color:GOLD,space:3});
   const tier = r => r.t ? {s:"★".repeat(r.t)+" "+TIERS[r.t][0],color:TIERS[r.t][1]} : null;
 
@@ -1142,12 +1152,18 @@ async function huntCard(day){
   text([kg(hero.w),hero.sex==="M"?`qualité ${fmt(hero.q*100,1)} %`:"",hero.a?`${hero.a} an${hero.a>1?"s":""}`:"",hero.v?RARE[hero.v]||hero.v:""].filter(Boolean).join("  ·  "),P+140,y+92,{font:`400 22px ${BODY}`,color:hero.v?RARE_C:MUTED,max:IN-420});
   if(ht){ text(ht.s,W-P-24,y+54,{font:`600 30px ${DISP}`,color:ht.color,align:"right"}); if(hero.sc) text(`score ${fmt(hero.sc,0)}`,W-P-24,y+92,{font:`400 22px ${BODY}`,color:MUTED,align:"right"}); }
   y += 160;
-  if(recs.length){ y += 40; title(recs.length>1?"Nouveaux records de tuerie":"Nouveau record de tuerie",y-2); y += 16; const w=(IN-12*(recs.length-1))/recs.length;
-    recs.forEach(([m,b],i)=>{ const x=P+i*(w+12), sp={}; b.l.forEach(k=>sp[k.r.sp]=(sp[k.r.sp]||0)+1); box(x,y,w,170,GOLD,"rgba(217,177,95,.1)");
-      text(`EN ${m} MINUTE${m>1?"S":""}`,x+18,y+34,{font:`500 19px ${DISP}`,color:GOLD,space:2}); text(`${b.n} prises`,x+18,y+84,{font:`600 48px ${DISP}`});
-      text(`en ${COMBO.dur(b.span)}`,x+18,y+112,{font:`400 20px ${BODY}`,color:MUTED,max:w-36}); text(Object.entries(sp).sort((p,q)=>q[1]-p[1]).map(([k,n])=>`${n} × ${spName(k)}`).join(", "),x+18,y+136,{font:`400 18px ${BODY}`,max:w-36});
-      text(b.old?`Ancien record : ${b.old.n}`:"Premier record",x+18,y+158,{font:`400 17px ${BODY}`,color:MUTED}); });
-    y += 170+16; }
+  if(combos){ y += 40; title(won?`Plus belle tuerie du jour : ${won>1?won+" nouveaux records":"nouveau record"} !`:"Plus belle tuerie du jour",y-2); y += 16; const w=(IN-24)/3;
+    recs.forEach(({m,c:b,old,record},i)=>{ const x=P+i*(w+12); box(x,y,w,236,record?GOLD:undefined,record?"rgba(217,177,95,.1)":undefined);
+      text(`EN ${m} MINUTE${m>1?"S":""}`,x+18,y+34,{font:`500 19px ${DISP}`,color:record?GOLD:MUTED,space:2});
+      if(b){ const sp={}; b.l.forEach(k=>sp[k.r.sp]=(sp[k.r.sp]||0)+1); text(`${b.n} prises`,x+18,y+86,{font:`600 50px ${DISP}`,max:w-(record?150:36)});
+        text(`en ${COMBO.dur(b.span)}`,x+18,y+116,{font:`400 20px ${BODY}`,color:MUTED,max:w-(record?150:36)});
+        text(Object.entries(sp).sort((p,q)=>q[1]-p[1]).map(([k,n])=>`${n} × ${spName(k)}`).join(", "),x+18,y+166,{font:`400 18px ${BODY}`,max:w-36}); }
+      else text("Pas de combo",x+18,y+82,{font:`500 34px ${DISP}`,color:MUTED,max:w-36});
+      /* pour battre le record, il faut une prise de plus que lui */
+      const miss = old&&!record ? old.n+1-(b?b.n:1) : 0, note = record ? ["Nouveau record !",old?`L'ancien était de ${old.n} prises`:"C'est le tout premier"] : miss ? [`Il manquait ${miss} prise${miss>1?"s":""}`,`pour battre le record de ${old.n}`] : [];
+      note.forEach((s,n)=>text(s,x+18,y+196+n*24,{font:`${n?400:500} ${n?17:19}px ${BODY}`,color:n?MUTED:record?GOLD:"#e08a72",max:w-36}));
+      if(record) medal(x+w-74,y+64,52); });
+    y += 236+16; }
   y += 40; title("Tableau de chasse",y-2); y += 26;
   kinds.forEach(([k,l],i)=>{ const w=(IN-12)/2, x=P+(i%2)*(w+12), yy=y+Math.floor(i/2)*(rowH+12), b=l.reduce((a,r)=>(r.t||0)>(a.t||0)?r:a), bt=tier(b), m=l.filter(r=>r.sex==="M").length, big=Math.max(...l.map(r=>r.w)), rares=[...new Set(l.filter(r=>r.v).map(r=>RARE[r.v]||r.v))];
     box(x,yy,w,rowH,rares.length?RARE_C:undefined); icon(k,x+14,yy+14,64,rares.length?RARE_C:bt?bt.color:GOLD);
@@ -1820,7 +1836,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","vi
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.23.2'
+VERSION = '2026.12.23.3'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
