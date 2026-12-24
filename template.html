@@ -454,7 +454,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="note">Ton plus gros combo en 1, 5 et 10 minutes, à l'heure des tirs et non du ramassage. Le temps passé en pause ne compte pas. Les proies jamais récupérées et percutées en voiture n'y sont pas, car le jeu ne note pas leur heure.</div>
       <div class="shame" id="combos"></div>
     </div>
-    <div class="panel"><h2>Tes meilleurs et tes pires</h2><div class="recs" id="recs"></div></div>
+    <div class="panel"><h2>Tes meilleurs et tes pires</h2><div class="recs" id="recs"></div><div class="note" id="shotNote" style="margin-top:.8rem"></div></div>
     <div class="grid2">
       <div class="panel"><h3>Tirs mortels</h3><div class="bars" id="organs"></div></div>
       <div class="panel"><h3>Classement de chasse</h3><div class="bars" id="starsDist"></div></div>
@@ -1043,17 +1043,20 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
 (function(){
   const dur = s => { const m=Math.round(s/60); return s<60 ? Math.round(s)+" s" : m<60 ? m+" min" : m<1440 ? Math.floor(m/60)+" h "+String(m%60).padStart(2,"0") : Math.floor(m/1440)+" j "+Math.floor(m%1440/60)+" h"; };
   const dist = m => m>=1000 ? fmt(m/1000,2)+" km" : Math.round(m)+" m";
-  const an = a => a+" an"+(a>1?"s":""), all = R.filter(r=>r.a!=null);
+  const an = a => a+" an"+(a>1?"s":""), all = R.filter(r=>r.a!=null), shot = R.filter(r=>r.ds&&r.o);
   const M = [
     ["Score de trophée","Meilleur","Pire",r=>r.sc,r=>String(Math.round(r)),1,all.filter(r=>r.t&&r.sc)],
     ["Âge de l'animal","Plus vieux","Plus jeune",r=>r.a,an,1,all],
     ["Prix de vente","Plus cher","Moins cher",r=>r.p,x=>String(Math.round(x)),1,all],
     ["Temps pour le retrouver (jeu)","Plus rapide","Plus long",r=>r.tr,dur,-1,all.filter(r=>r.tr>=0)],
-    ["Distance parcourue après le tir","Plus courte","Plus longue",r=>r.fl,dist,-1,all.filter(r=>r.fl>=0)]
+    ["Distance parcourue après le tir","Plus courte","Plus longue",r=>r.fl,dist,-1,all.filter(r=>r.fl>=0)],
+    ["Distance du tir mortel","Le plus loin","Le plus près",r=>r.ds,dist,1,shot],
+    ["Touché mais jamais retrouvé","Le plus loin","Le plus près",r=>r.ds,dist,1,LOST.filter(r=>r.ds)]
   ];
   const line = (lab,l,val,show,dir) => { const b=l.reduce((x,y)=>dir*val(y)>dir*val(x)?y:x), same=l.filter(r=>show(val(r))===show(val(b))).length-1;
-    return `<div class="l"><span>${lab}</span><b>${show(val(b))}</b><div class="note">${esc(spName(b.sp))} ${b.sex==="M"?"♂":"♀"} · ${b.date.toLocaleDateString("fr-FR")}${same?` · et ${same} autre${same>1?"s":""}`:""}</div></div>`; };
+    return `<div class="l"><span>${lab}</span><b>${show(val(b))}</b><div class="note">${esc(spName(b.sp))} ${b.sex==="M"?"♂":"♀"}${b.d?` · ${b.date.toLocaleDateString("fr-FR")}`:""}${same?` · et ${same} autre${same>1?"s":""}`:""}${val(b)===b.ds&&b.d1-b.ds>1?`<br>Premier tir au but à ${dist(b.d1)}`:""}</div></div>`; };
   document.getElementById("recs").innerHTML = M.filter(m=>m[6].length).map(([t,a,b,val,show,dir,l])=>`<div class="rec"><h4>${t}</h4>${line(a,l,val,show,dir)}${line(b,l,val,show,-dir)}</div>`).join("") || `<div class="note">Aucune prise pour l'instant.</div>`;
+  if(R.length) document.getElementById("shotNote").textContent = `Distance du tir mortel connue pour ${shot.length} prise${shot.length>1?"s":""} sur ${R.length} : le jeu l'efface quand tu récupères l'animal, sauf si tu l'empailles. Le carnet garde celles qu'il a pu lire.`;
 })();
 /* ===== La plus belle tuerie ===== */
 /* L'horloge du jeu avance 4 fois plus vite que la vraie. Elle repart de zéro à chaque nouvelle partie : on ne mélange pas les parties. */

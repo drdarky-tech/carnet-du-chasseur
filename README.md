@@ -11,6 +11,7 @@ L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_
 - Panthéon de la honte : trophées abandonnés, mâles tués trop jeunes, carnages et animaux percutés en voiture
 - Carte de chasse : le résumé d'un jour exporté en PNG, avec la plus belle tuerie du jour et une médaille si elle bat un record
 - La plus belle tuerie : plus gros combo de prises en 1, 5 et 10 minutes, avec le détail
+- Distance du tir mortel : le plus loin et le plus près, pour les prises dont le jeu garde la trace (mémorisées dans `distances.json`)
 - Statistiques, prises d'un jour précis (résumé ou détail) et journal de chasse complet
 - Cartes à collectionner : chaque prise donne un booster de famille, ou celui du DLC où tu chasses (photos chargées depuis Wikipédia)
 - Mode direct pendant que tu joues (`--watch`)

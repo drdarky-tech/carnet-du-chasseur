@@ -473,7 +473,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="note">Ton plus gros combo en 1, 5 et 10 minutes, à l'heure des tirs et non du ramassage. Le temps passé en pause ne compte pas. Les proies jamais récupérées et percutées en voiture n'y sont pas, car le jeu ne note pas leur heure.</div>
       <div class="shame" id="combos"></div>
     </div>
-    <div class="panel"><h2>Tes meilleurs et tes pires</h2><div class="recs" id="recs"></div></div>
+    <div class="panel"><h2>Tes meilleurs et tes pires</h2><div class="recs" id="recs"></div><div class="note" id="shotNote" style="margin-top:.8rem"></div></div>
     <div class="grid2">
       <div class="panel"><h3>Tirs mortels</h3><div class="bars" id="organs"></div></div>
       <div class="panel"><h3>Classement de chasse</h3><div class="bars" id="starsDist"></div></div>
@@ -1062,17 +1062,20 @@ else document.getElementById("lost").innerHTML = '<div class="note">Aucune proie
 (function(){
   const dur = s => { const m=Math.round(s/60); return s<60 ? Math.round(s)+" s" : m<60 ? m+" min" : m<1440 ? Math.floor(m/60)+" h "+String(m%60).padStart(2,"0") : Math.floor(m/1440)+" j "+Math.floor(m%1440/60)+" h"; };
   const dist = m => m>=1000 ? fmt(m/1000,2)+" km" : Math.round(m)+" m";
-  const an = a => a+" an"+(a>1?"s":""), all = R.filter(r=>r.a!=null);
+  const an = a => a+" an"+(a>1?"s":""), all = R.filter(r=>r.a!=null), shot = R.filter(r=>r.ds&&r.o);
   const M = [
     ["Score de trophée","Meilleur","Pire",r=>r.sc,r=>String(Math.round(r)),1,all.filter(r=>r.t&&r.sc)],
     ["Âge de l'animal","Plus vieux","Plus jeune",r=>r.a,an,1,all],
     ["Prix de vente","Plus cher","Moins cher",r=>r.p,x=>String(Math.round(x)),1,all],
     ["Temps pour le retrouver (jeu)","Plus rapide","Plus long",r=>r.tr,dur,-1,all.filter(r=>r.tr>=0)],
-    ["Distance parcourue après le tir","Plus courte","Plus longue",r=>r.fl,dist,-1,all.filter(r=>r.fl>=0)]
+    ["Distance parcourue après le tir","Plus courte","Plus longue",r=>r.fl,dist,-1,all.filter(r=>r.fl>=0)],
+    ["Distance du tir mortel","Le plus loin","Le plus près",r=>r.ds,dist,1,shot],
+    ["Touché mais jamais retrouvé","Le plus loin","Le plus près",r=>r.ds,dist,1,LOST.filter(r=>r.ds)]
   ];
   const line = (lab,l,val,show,dir) => { const b=l.reduce((x,y)=>dir*val(y)>dir*val(x)?y:x), same=l.filter(r=>show(val(r))===show(val(b))).length-1;
-    return `<div class="l"><span>${lab}</span><b>${show(val(b))}</b><div class="note">${esc(spName(b.sp))} ${b.sex==="M"?"♂":"♀"} · ${b.date.toLocaleDateString("fr-FR")}${same?` · et ${same} autre${same>1?"s":""}`:""}</div></div>`; };
+    return `<div class="l"><span>${lab}</span><b>${show(val(b))}</b><div class="note">${esc(spName(b.sp))} ${b.sex==="M"?"♂":"♀"}${b.d?` · ${b.date.toLocaleDateString("fr-FR")}`:""}${same?` · et ${same} autre${same>1?"s":""}`:""}${val(b)===b.ds&&b.d1-b.ds>1?`<br>Premier tir au but à ${dist(b.d1)}`:""}</div></div>`; };
   document.getElementById("recs").innerHTML = M.filter(m=>m[6].length).map(([t,a,b,val,show,dir,l])=>`<div class="rec"><h4>${t}</h4>${line(a,l,val,show,dir)}${line(b,l,val,show,-dir)}</div>`).join("") || `<div class="note">Aucune prise pour l'instant.</div>`;
+  if(R.length) document.getElementById("shotNote").textContent = `Distance du tir mortel connue pour ${shot.length} prise${shot.length>1?"s":""} sur ${R.length} : le jeu l'efface quand tu récupères l'animal, sauf si tu l'empailles. Le carnet garde celles qu'il a pu lire.`;
 })();
 /* ===== La plus belle tuerie ===== */
 /* L'horloge du jeu avance 4 fois plus vite que la vraie. Elle repart de zéro à chaque nouvelle partie : on ne mélange pas les parties. */
@@ -1836,7 +1839,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","vi
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.23.3'
+VERSION = '2026.12.24.1'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
@@ -1967,6 +1970,72 @@ def mounted_ids(d, ids, end):
                 break
             i = d.find(pat, i + 1, end)
     return kept
+
+
+# un tir au but : [arme 8][munition 4][u8][u8][distance en cm f32][0 ou 1 u32][4 octets][00 03 30 00 00 00] ... point touché (3 f32) à +48
+SHOT = re.compile(rb'.{12}..(.{4})[\0\1]\0\0\0.{4}\0\x03\x30\0\0\0', re.S)
+
+
+def bodies(d, names, end):
+    """Animaux tués dont le jeu garde encore le corps (empaillés ou pas ramassés) : {(id, espèce, sexes possibles): [[mètres, x, y, z], ...]}.
+
+    Une liste par carte : [01 01 00 01][nombre u32] puis, pour chaque corps, [id u32][taille u32][1 octet][données].
+    Les numéros se répètent d'une carte à l'autre : le nom du squelette (SK_Espece_Sexe) dit de quel animal il s'agit."""
+    skins = {h: n.split('_')[1:3] for h, n in names.items() if re.match(r'SK_[A-Za-z]+_[MF](_|$)', n)}
+    both = {sp for sp, sex in skins.values() if [sp, 'F'] in skins.values()}   # sinon mâle et femelle ont le même squelette
+    out = {}
+    for m in re.finditer(rb'(?=\x01\x01\0\x01(.{4}))', d[:end], re.S):
+        n, p, found = struct.unpack('<I', m[1])[0], m.start() + 8, []
+        if not 0 < n < 5000:
+            continue
+        for _ in range(n):
+            v, size = struct.unpack_from('<II', d, p) if p + 8 <= end else (0, 0)
+            if not (0 < v < 10 ** 7 and 800 < size < 10 ** 6 and p + 9 + size <= end):
+                break
+            found.append((v, p, p + 9 + size))
+            p += 9 + size
+        else:
+            for v, a, b in found:
+                shots = []
+                for s in SHOT.finditer(d, a, b):
+                    cm = struct.unpack('<f', s[1])[0]
+                    if 50 < cm < 200000 and s.start() + 60 <= b:
+                        shots.append([round(x / 100, 1) for x in (cm, *struct.unpack_from('<3f', d, s.start() + 48))])
+                kind = next((skins[d[i:i + 8]] for i in range(a, b - 7) if d[i:i + 8] in skins), None) if shots else None
+                if kind:
+                    out[v, kind[0], kind[1] if kind[0] in both else 'MF'] = shots
+    return out
+
+
+def shot_distances(path, recs, found):
+    """Ajoute à chaque prise ds (tir mortel) et d1 (premier tir au but), en mètres, quand on les connaît.
+
+    Le corps disparaît de la sauvegarde quand l'animal est ramassé : on note donc dans un fichier ce qu'on a pu lire."""
+    try:
+        with open(path, encoding='utf-8') as fh:
+            known = json.load(fh)
+    except FileNotFoundError:
+        known = {}
+    except ValueError:                    # fichier abîmé : on le garde de côté et on repart
+        os.replace(path, path + '.abime')
+        known = {}
+    before = json.dumps(known)
+    for r in recs:
+        k = '%d|%s|%s|%d|%.4f|%.3f' % (r['id'], r['sp'], r['sex'], r['a'], r['q'], r['w'])
+        shots = next((s for (v, sp, sexes), s in found.items() if v == r['id'] and r['sp'].startswith(sp) and r['sex'] in sexes), None)
+        if shots:
+            known[k] = shots
+        shots = known.get(k)
+        if not shots:
+            continue
+        # tirs dans l'ordre : le tir mortel est le premier après lequel l'animal n'a pas couru plus que la distance notée par le jeu
+        last = shots[-1]
+        kill = next(s for s in shots if s is last or r['d'] and math.dist(s[1:], last[1:]) <= r['fl'] + 1)
+        r['ds'], r['d1'] = kill[0], shots[0][0]
+    if json.dumps(known) != before:
+        with open(path + '.tmp', 'w', encoding='utf-8') as fh:
+            json.dump(known, fh)
+        os.replace(path + '.tmp', path)
 
 
 def displayed_ids(d, names, end):
@@ -2173,6 +2242,12 @@ def build(path, live=False):
     for x in recs:
         x['tx'] = 1 if x['tx'] and x['id'] in kept else 0   # empaillé et encore dans la collection
         x['ex'] = 1 if x['tx'] and x['id'] in shown else 0  # posé sur un socle du chalet
+    out_dir = os.path.dirname(os.path.abspath(__file__))
+    try:
+        shot_distances(os.path.join(out_dir, 'distances.json'), recs, bodies(d, names, end))
+    except Exception as e:                # le reste du carnet doit s'afficher quand même
+        print("Distances de tir illisibles :", e)
+    for x in recs:
         del x['id']
     data = {'generated': datetime.datetime.now().isoformat(), 'records': recs}
     try:
@@ -2180,7 +2255,6 @@ def build(path, live=False):
     except Exception as e:                # le reste du carnet doit s'afficher quand même
         print("Animaux vivants illisibles :", e)
         alive = {'map': '', 'list': []}
-    out_dir = os.path.dirname(os.path.abspath(__file__))
     oracle = Oracle(recs)
     try:
         checks = check_predictions(os.path.join(out_dir, 'predictions.json'), recs, alive, oracle)
