@@ -428,6 +428,11 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="note" id="liveNote"></div>
       <div class="rgrid" id="liveRare" style="margin-top:0"></div>
     </div>
+    <div class="panel" id="topPanel" hidden>
+      <h3>Où chercher tes <span class="stars">★★★★★</span></h3>
+      <div class="note" id="topNote"></div>
+      <div class="recs" id="topZones"></div>
+    </div>
     <div class="panel">
       <h3>Prédit ou réel ?</h3>
       <div class="note" id="checkNote"></div>
@@ -441,12 +446,13 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
     <div id="liveMain">
       <div class="toolbar" style="margin-bottom:10px">
         <select id="liveSp" aria-label="Espèce"></select>
+        <select id="liveZone" aria-label="Zone"></select>
         <select id="liveSex" aria-label="Sexe"><option value="M">Mâles</option><option value="F">Femelles</option><option value="">Mâles et femelles</option></select>
         <select id="liveSort" aria-label="Trier par"><option value="s">Meilleur trophée</option><option value="q">Meilleure qualité</option><option value="a">Plus âgés</option></select>
         <span class="note" id="liveCount" aria-live="polite"></span>
       </div>
       <div class="tablebox"><table style="min-width:560px">
-        <thead><tr><th>Espèce</th><th>Sexe</th><th>Âge</th><th>Qualité</th><th>Score</th><th>Trophée</th><th>Carte</th></tr></thead>
+        <thead><tr><th>Espèce</th><th>Sexe</th><th>Âge</th><th>Qualité</th><th>Score</th><th>Trophée</th><th id="liveWhere">Carte</th></tr></thead>
         <tbody id="liveRows"></tbody>
       </table></div>
       <button class="link" id="liveMore" style="margin-top:10px" hidden>Afficher plus</button>
@@ -740,6 +746,7 @@ function rankOdds(k,s){
   for(let n=2;n<=5;n++){ const g=rankGuess(k,n); at[n] = Math.min(at[n-1], s<g.lo ? 0 : s>=g.hi ? 1 : g.cum[s-g.lo]); }
   at[6] = 0; let best = {n:1,p:0};
   for(let n=1;n<=5;n++) if(at[n]-at[n+1]>best.p) best = {n,p:at[n]-at[n+1]};
+  best.top = at[5];   /* chances d'avoir 5 étoiles */
   return best;
 }
 const oddsTxt = p => Math.min(99,Math.round(p*100))+" %";
@@ -1209,25 +1216,41 @@ const oddsHTML = o => !o ? "–" : o.p>=.995 ? `<span class="stars">${"★".repe
   show(10);
 })();
 /* ===== Animaux vivants ===== */
+/* Contours des zones nommées, par carte du jeu, en mètres dans le monde du jeu (relevés sur la carte en jeu, à environ 50 m près). */
+const ZONES = {np:{"Diablesse":[[-4949,-3083],[-5064,-3342],[-5043,-3754],[-4899,-4185],[-4473,-4763],[-4170,-5143],[-3658,-5391],[-3229,-5230],[-2705,-5567],[-1877,-5527],[-1883,-4609],[-1199,-4120],[-1206,-3173],[-1335,-2313],[-1655,-1933],[-2077,-1972],[-2267,-1583],[-2941,-1887],[-3540,-1991],[-3554,-2509],[-3938,-2993],[-4414,-3067]],"Verger des Pins blancs":[[-1877,-5527],[-873,-5472],[-27,-5486],[554,-5502],[1204,-5159],[1228,-4463],[1140,-3479],[758,-2704],[1001,-2154],[643,-1445],[-53,-1648],[-512,-1540],[-1216,-1654],[-1655,-1933],[-1335,-2313],[-1206,-3173],[-1199,-4120],[-1883,-4609]],"Côtes de Kaniksu":[[1204,-5159],[1434,-5352],[1841,-5509],[2229,-5604],[3391,-5480],[3317,-4890],[3088,-4439],[3083,-3671],[2877,-3453],[2854,-3103],[2489,-2411],[1975,-1848],[1426,-1464],[1051,-787],[470,-877],[643,-1445],[1001,-2154],[758,-2704],[1140,-3479],[1228,-4463]],"Bassin des chutes":[[3391,-5480],[4219,-5451],[4747,-5277],[5189,-5509],[5662,-5196],[5547,-4836],[5540,-3818],[5637,-3005],[5155,-3076],[4396,-2899],[3788,-2682],[3268,-2941],[2854,-3103],[2877,-3453],[3083,-3671],[3088,-4439],[3317,-4890]],"Brise-lames":[[2854,-3103],[3268,-2941],[3788,-2682],[4396,-2899],[5155,-3076],[5637,-3005],[5443,-2423],[5341,-1885],[5195,-1275],[4880,-1485],[4597,-1355],[3874,-1333],[3343,-988],[2568,-947],[2320,-746],[1598,-817],[1387,-956],[1051,-787],[1426,-1464],[1975,-1848],[2489,-2411]],"Bois de coton":[[470,-877],[1051,-787],[1387,-956],[1598,-817],[2320,-746],[2446,-195],[2191,53],[1908,136],[1429,697],[1443,1180],[1499,1750],[1256,1833],[948,1473],[580,1129],[239,978],[727,298],[763,83],[264,-524]],"Pattes courtes":[[2320,-746],[2568,-947],[3343,-988],[3874,-1333],[4597,-1355],[4880,-1485],[5195,-1275],[5369,-885],[5815,-171],[5273,217],[5471,775],[5221,1172],[4828,953],[3947,996],[3522,1317],[2851,1400],[2550,1644],[1879,1894],[1499,1750],[1443,1180],[1429,697],[1908,136],[2191,53],[2446,-195]],"Source des Épines":[[-2267,-1583],[-2077,-1972],[-1655,-1933],[-1216,-1654],[-512,-1540],[-53,-1648],[643,-1445],[470,-877],[264,-524],[763,83],[727,298],[239,978],[-477,1128],[-975,1855],[-1770,2107],[-2723,2337],[-3003,2002],[-3178,1915],[-2433,1153],[-1845,214],[-1615,-22],[-1613,-254],[-1635,-1218]],"Arête des Sheepeaters":[[-4949,-3083],[-4414,-3067],[-3938,-2993],[-3554,-2509],[-3540,-1991],[-2941,-1887],[-2267,-1583],[-2840,-1234],[-2843,-806],[-3110,-444],[-3657,-310],[-4393,149],[-5261,-195],[-5505,-673],[-5504,-834],[-5301,-1141],[-5286,-1695],[-5601,-2083],[-5695,-2242]],"Diable":[[-5261,-195],[-4393,149],[-3657,-310],[-3110,-444],[-2843,-806],[-2840,-1234],[-2267,-1583],[-1635,-1218],[-1613,-254],[-1615,-22],[-1845,214],[-2433,1153],[-3178,1915],[-3621,2173],[-3904,2302],[-3987,2697],[-3932,2910],[-4885,3069],[-5123,2876],[-5464,2739],[-5507,2293],[-5575,1865],[-5766,1446],[-5428,1005],[-5214,680],[-5494,334],[-5369,164]],"Haliwitch":[[-5464,2739],[-5123,2876],[-4885,3069],[-3932,2910],[-3987,2697],[-3904,2302],[-3621,2173],[-3178,1915],[-3003,2002],[-2723,2337],[-2550,2834],[-2411,3046],[-2698,3819],[-3001,4342],[-2747,4839],[-2737,5446],[-3205,5893],[-4525,5689],[-4756,5961],[-4950,5964],[-5503,5812],[-5613,5010],[-5715,4404]],"Bois des cascades":[[-2723,2337],[-1770,2107],[-975,1855],[-477,1128],[239,978],[-62,2329],[-702,3126],[-1074,3346],[-1418,3709],[-1421,4227],[-1135,4598],[-1564,5480],[-2251,5427],[-2737,5446],[-2747,4839],[-3001,4342],[-2698,3819],[-2411,3046],[-2550,2834]],"Estuaire":[[239,978],[580,1129],[948,1473],[1256,1833],[1073,2240],[1091,2793],[925,3314],[361,3834],[-353,3674],[-760,3813],[-936,3816],[-1418,3709],[-1074,3346],[-702,3126],[-62,2329]],"Plaine du Renard sombre":[[1256,1833],[1499,1750],[1879,1894],[2550,1644],[2851,1400],[3522,1317],[3947,996],[4828,953],[5221,1172],[5800,2038],[5441,3051],[5536,3168],[5111,3432],[4458,3507],[4052,3603],[3647,3645],[2887,3972],[2396,3540],[2059,2867],[1091,2793],[1073,2240]],"Greenacres":[[1091,2793],[2059,2867],[2396,3540],[2887,3972],[2260,4446],[2898,4961],[2191,5330],[1801,5551],[1130,5866],[867,5638],[249,5773],[-101,5485],[-925,5834],[-1088,5544],[-1564,5480],[-1135,4598],[-1421,4227],[-1418,3709],[-936,3816],[-760,3813],[-353,3674],[361,3834],[925,3314]],"Creux de Diamant":[[2887,3972],[3647,3645],[4052,3603],[4458,3507],[5111,3432],[5536,3168],[5661,3827],[5660,4041],[5225,4763],[5373,5339],[4833,5395],[4595,5784],[3739,5627],[3089,5316],[2898,4961],[2260,4446]]}};
+const inPoly = (x,y,p) => { let c=false; for(let i=0,j=p.length-1;i<p.length;j=i++){ const [xi,yi]=p[i],[xj,yj]=p[j]; if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) c=!c; } return c; };
+const polyDist = (x,y,p) => Math.min(...p.map(([ax,ay],i)=>{ const [bx,by]=p[(i+1)%p.length], dx=bx-ax, dy=by-ay, t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1))); return Math.hypot(ax+t*dx-x,ay+t*dy-y); }));
+/* zone où se trouve l'animal ; hors des contours, la plus proche */
+const zoneOf = (g,x,y) => { const z=ZONES[g]; if(!z||x==null) return ""; return Object.keys(z).find(n=>inPoly(x,y,z[n])) || Object.keys(z).map(n=>[polyDist(x,y,z[n]),n]).sort((a,b)=>a[0]-b[0])[0][1]; };
 (function(){
-  const $ = id => document.getElementById(id), live = DATA.alive || {map:"",list:[]}, map = mapName(live.map);
-  const L = live.list.map(([sp,sex,v,age,q])=>{ const k=canonSpecies(sp,live.map), rule=sex==="M"?scoreRule(k):null, s=rule?Math.round(scoreAt(rule,q,age)):0; return {sp:k,sex,v,age,q,s,o:s?rankOdds(k,s):null}; });
+  const $ = id => document.getElementById(id), live = DATA.alive || {map:"",list:[]}, map = mapName(live.map), g = regionOf(live.map), zoned = !!ZONES[g];
+  const L = live.list.map(([sp,sex,v,age,q,x,y])=>{ const k=canonSpecies(sp,live.map), rule=sex==="M"?scoreRule(k):null, s=rule?Math.round(scoreAt(rule,q,age)):0; return {sp:k,sex,v,age,q,s,o:s?rankOdds(k,s):null,zone:zoneOf(g,x,y)||map}; });
   if(!L.length){ $("liveNote").textContent = "Aucun animal vivant lu dans cette sauvegarde."; $("liveMain").hidden = true; return; }
   const name = k => spName(k), byName = (a,b)=>name(a).localeCompare(name(b),"fr"), nb = n => n.toLocaleString("fr-FR");
   $("liveTitle").textContent = "Animaux vivants · " + map;
   $("liveNote").textContent = `${nb(L.length)} animaux sur la carte à la dernière sauvegarde du jeu. Seuls les mâles ont une qualité et un trophée. Le score est calculé avec l'âge et la qualité ; « ≈ ★★★ 70 % » veut dire 70 % de chances d'avoir ce trophée.`;
   const rares = L.filter(a=>a.v);
-  $("liveRare").innerHTML = rares.map(a=>`<div class="rcard got">${iconHTML(a.sp)}<div><b>${esc(name(a.sp))} ${a.sex==="M"?"♂":"♀"}</b><span class="chip rare">${esc(RARE[a.v]||a.v)}</span><div class="st">${esc(map)} · ${a.age} an${a.age>1?"s":""}${a.sex==="M"?` · ${fmt(a.q*100,1)} %${a.s?` · score ${a.s}`:""}`:""}</div></div></div>`).join("") || `<div class="note">Aucun animal rare en ce moment.</div>`;
+  $("liveRare").innerHTML = rares.map(a=>`<div class="rcard got">${iconHTML(a.sp)}<div><b>${esc(name(a.sp))} ${a.sex==="M"?"♂":"♀"}</b><span class="chip rare">${esc(RARE[a.v]||a.v)}</span><div class="st">${esc(a.zone)} · ${a.age} an${a.age>1?"s":""}${a.sex==="M"?` · ${fmt(a.q*100,1)} %${a.s?` · score ${a.s}`:""}`:""}</div></div></div>`).join("") || `<div class="note">Aucun animal rare en ce moment.</div>`;
   const count = f => L.reduce((o,a)=>{ o[f(a)]=(o[f(a)]||0)+1; return o; },{}), cs = count(a=>a.sp);
   $("liveSp").innerHTML = `<option value="">Toutes les espèces</option>`+Object.keys(cs).sort(byName).map(k=>`<option value="${k}">${esc(name(k))} (${cs[k]})</option>`).join("");
-  const saved = prefs.live||{}, F = {sp:$("liveSp"),sex:$("liveSex"),sort:$("liveSort")};
+  const cz = count(a=>a.zone);
+  $("liveZone").innerHTML = `<option value="">Toutes les zones</option>`+Object.keys(cz).sort((a,b)=>a.localeCompare(b,"fr")).map(z=>`<option value="${esc(z)}">${esc(z)} (${cz[z]})</option>`).join("");
+  $("liveZone").hidden = !zoned; if(zoned) $("liveWhere").textContent = "Zone";
+  if(zoned){
+    const top = {}; L.filter(a=>a.o&&a.o.top>=.1).forEach(a=>(top[a.zone] ||= []).push(a));
+    const zs = Object.entries(top).map(([z,l])=>[z,l,l.reduce((s,a)=>s+a.o.top,0)]).sort((a,b)=>b[2]-a[2]), n = zs.reduce((s,z)=>s+z[1].length,0);
+    $("topPanel").hidden = false;
+    $("topNote").textContent = n ? `${n} mâle${n>1?"s":""} avec au moins 10 % de chances d'être ★★★★★, rangé${n>1?"s":""} par zone, la plus prometteuse d'abord. C'est leur place à la dernière sauvegarde du jeu : ils ont pu bouger.` : "Aucun mâle avec de vraies chances d'être ★★★★★ en ce moment.";
+    $("topZones").innerHTML = zs.map(([z,l])=>`<div class="rec"><h4>${esc(z)} · ${l.length}</h4>${l.sort((a,b)=>b.o.top-a.o.top||scorePart(b.sp,b.s)-scorePart(a.sp,a.s)).map(a=>`<div class="l"><b style="font-size:1rem">${esc(name(a.sp))} ♂</b><div class="note">score ${a.s} · ${a.age} ans · ${oddsTxt(a.o.top)} de chances</div></div>`).join("")}</div>`).join("");
+  }
+  const saved = prefs.live||{}, F = {sp:$("liveSp"),zone:$("liveZone"),sex:$("liveSex"),sort:$("liveSort")};
   for(const k in F) if([...F[k].options].some(o=>o.value===saved[k])) F[k].value = saved[k];
   let max = 40;
   function render(){
-    const l = L.filter(a=>(!F.sp.value||a.sp===F.sp.value)&&(!F.sex.value||a.sex===F.sex.value));
+    const l = L.filter(a=>(!F.sp.value||a.sp===F.sp.value)&&(!F.zone.value||a.zone===F.zone.value)&&(!F.sex.value||a.sex===F.sex.value));
     l.sort((a,b)=>F.sort.value==="s" ? (b.o?b.o.n:0)-(a.o?a.o.n:0)||scorePart(b.sp,b.s)-scorePart(a.sp,a.s)||b.q-a.q : F.sort.value==="a" ? b.age-a.age||b.q-a.q : b.q-a.q||b.age-a.age);
     $("liveCount").textContent = `${nb(l.length)} ${l.length>1?"animaux":"animal"}`;
-    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}</td><td>${oddsHTML(a.o)}</td><td>${esc(map)}</td></tr>`).join("") || `<tr><td colspan="7" class="note">Aucun animal avec ces filtres.</td></tr>`;
+    $("liveRows").innerHTML = l.slice(0,max).map(a=>`<tr><td>${esc(name(a.sp))}${a.v?` <span class="chip rare">${esc(RARE[a.v]||a.v)}</span>`:""}</td><td>${a.sex==="M"?"Mâle":"Femelle"}</td><td class="num">${a.age} an${a.age>1?"s":""}</td><td class="num">${a.sex==="M"?fmt(a.q*100,1)+" %":"–"}</td><td class="num">${a.s||"–"}</td><td>${oddsHTML(a.o)}</td><td>${esc(a.zone)}</td></tr>`).join("") || `<tr><td colspan="7" class="note">Aucun animal avec ces filtres.</td></tr>`;
     $("liveMore").hidden = l.length<=max;
   }
   for(const k in F) F[k].addEventListener("change",()=>{ max=40; prefs.live=Object.fromEntries(Object.entries(F).map(([n,e])=>[n,e.value])); savePrefs(); render(); });
@@ -1836,7 +1859,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","vi
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.23.3'
+VERSION = '2026.12.26.1'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
@@ -1990,7 +2013,7 @@ def displayed_ids(d, names, end):
 
 
 def living(d, names, end):
-    """Animaux vivants du monde en cours : [espèce, sexe, variante, âge, qualité]."""
+    """Animaux vivants du monde en cours : [espèce, sexe, variante, âge, qualité, x, y] (x, y en mètres)."""
     world = next((m.group(1) for m in (re.search(r'/Maps/([^/]+)/', n) for n in names.values()
                                        if n.startswith('SpawnAreaData ')) if m), '')
     out = []
@@ -2003,7 +2026,8 @@ def living(d, names, end):
             if i + 45 <= end:
                 age, q, sex, _id, x, y, _z = struct.unpack_from('<IfBI3f', d, i + 20)
                 if 0 < age < 100 and 0 <= q <= 1 and sex in (1, 2) and abs(x) < 2e6 and abs(y) < 2e6:
-                    out.append([m.group(1), m.group(2), m.group(3) or '', age, round(q, 4)])
+                    out.append([m.group(1), m.group(2), m.group(3) or '', age, round(q, 4),
+                                round(x / 100), round(y / 100)])
             i = d.find(h, i + 8, end)
     return {'map': world, 'list': out}
 
@@ -2135,7 +2159,7 @@ def check_predictions(path, recs, alive, oracle):
                                      's': guess[0], 'n': guess[1], 'p': guess[2], 'sc': r['sc'], 't': r['t']})
             else:
                 out['missed'] += 1
-    for sp, sex, v, age, q in alive['list']:
+    for sp, sex, v, age, q, _x, _y in alive['list']:
         guess = oracle.predict(sp, age, q) if sex == 'M' else None
         if guess:
             out['seen'][key(sp, v, age, q)] = guess
