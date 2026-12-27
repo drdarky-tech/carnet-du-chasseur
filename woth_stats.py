@@ -1878,18 +1878,19 @@ suides:[
 ["Le troufion","Hogs of War",2000,"Cochon de guerre","Des cochons en guerre pour des truffes. Tout est dit.","pig f0a8a0 f8c8c0 5a6a3a helm:5a6a3a armor:5a6a3a gun:555 cigar"],
 ["Le cochon maléfique","Tomba!",1997,"Sorcier porcin","Tomba doit capturer les sept cochons maléfiques pour lever leur sort.","pig b86ac8 e8b0e0 f0c03a wizard:5a2a8a robe:5a2a8a staff:ffd84a swirl angry"]]
 };
-/* Image Wikipédia de chaque carte secrète, dans l'ordre des listes : « page du personnage > page du jeu » (jaquette). Vide = pixel art */
+/* Image de chaque carte secrète, dans l'ordre des listes : page Wikipédia « personnage > jeu » (jaquette), ou adresse directe (voir directImage).
+   Seules les adresses sont ici, jamais les images. Vide = pixel art */
 const SEC_WIKI = {
-cervides:["Xerneas", "Sawsbuck", "Deerling", "Stantler", "Wyrdeer", "Lillia (League of Legends)", "", "Cenarius", "", "Regal Ancestor Spirit", "Hircine (The Elder Scrolls)", "Kelbi", "Deerclops", "", "", "Noelle Holiday", "Gyftrot", "", "", ">Deeeer Simulator"],
-bovides:["Tauros", "Miltank", "Gogoat", "Wooloo", "Alistar (League of Legends)", "Ornn (League of Legends)", "Cairne Bloodhoof", "Pilgor>Goat Simulator", "Lamb (Cult of the Lamb)>Cult of the Lamb", "Toriel", "Asgore Dreemurr", "Ralsei", "Asterius (Hades)", "Capra Demon", "", "Cow King", "Mooshroom", "", "Bouffalant", "Cow (Mario)"],
-anatides:["Psyduck", "Golduck", "Farfetch'd", "Sirfetch'd", "Swanna", "Quaxly", "Quaquaval", "Goose (Untitled Goose Game)>Untitled Goose Game", ">Duck Hunt", ">Duck Game", "Donald Duck", "Scrooge McDuck", "Darkwing Duck (character)>Darkwing Duck (video game)", ">Mutant Year Zero: Road to Eden", "Eugene McQuacklin>Duck Detective: The Secret Salami", ">Placid Plastic Duck Simulator", ">Duck Life", ">Escape from Duckov", ">Goose Goose Duck", "Maui Mallard>Donald in Maui Mallard"],
-leporides:["Lopunny", "Cinderace", "Diggersby", "Azumarill", "Peppy Hare", "Cream the Rabbit", "Rabbids>Rayman Raving Rabbids", ">Jazz Jackrabbit (1994 video game)|Jazz Jackrabbit (video game)|Jazz Jackrabbit", "Reisen Udongein Inaba", ">Sam & Max Hit the Road", "Vibri>Vib-Ribbon", "Fran (Final Fantasy)", "Robbie the Rabbit", ">Overgrowth (video game)", "", "Vorpal bunny", "Bonnie (Five Nights at Freddy's)", ">F.I.S.T.: Forged In Shadow Torch", "Hopus Pocus", "Marquis de Hoto>The Night of the Rabbit"],
-canides:["Amaterasu (Ōkami)>Ōkami", "Tails (Sonic the Hedgehog)", "Fox McCloud", "Wolf O'Donnell", "Wolf Link", "Lucario", "Ninetales", "Zacian", "PaRappa>PaRappa the Rapper", "Tom Nook", "Isabelle (Animal Crossing)", "Great Grey Wolf Sif", "", ">Sam & Max Hit the Road", "D-Dog", "Dogmeat (Fallout)", "Ahri (League of Legends)", "Blaidd the Half-Wolf", "Duck Hunt dog>Duck Hunt", ">Tunic (video game)"],
-ursides:["Banjo (Banjo-Kazooie)", "Kuma (Tekken)", "Panda (Tekken)", "Ursaring", "Beartic", "Pangoro", "Bewear", "Ursaluna", "Urshifu", "Volibear (League of Legends)", "", "Chen Stormstout", "Freddy Fazbear", "", "Naughty Bear>Naughty Bear", "Monokuma", "Arzuros", "", ">Bear and Breakfast", "Bark the Polar Bear"],
-mustelides:["Buizel", "Floatzel", "Oshawott", "Samurott", "Mienshao", "Sentret", "Furret", "Zangoose", "Linoone", "Obstagoon", "Weavile", "Skuntank", "Daxter (character)>Daxter (video game)", "Fang the Hunter", ">Shelter (video game)", "", "Wolverine (character)", "", "", "Pascal (Animal Crossing)"],
-phasianides:["Torchic", "Blaziken", "Unfezant", "Ho-Oh", "Cucco", "Chocobo", "Dragoturkey", "", ">Billy Hatcher and the Giant Egg", ">Crossy Road", ">Ultimate Chicken Horse", "Moorhuhn>Moorhuhn", "Chicken jockey", "", "", "", "Sonny Featherland>Chicken Police", "", "", "Kulu-Ya-Ku"],
-felides:["Meowth", "Incineroar", "Solgaleo", "Luxray", ">Blinx: The Time Sweeper", "Big the Cat", "Blaze the Cat", "M'aiq the Liar", "King (Tekken)", "Felyne", "Morgana (Persona 5)", "Rengar (League of Legends)", "Yuumi (League of Legends)", "Nargacuga", "Mae Borowski", "The Cat (Stray)>Stray (video game)", "Taokaka", "Felicia (Darkstalkers)", "Red XIII", ">Bubsy in Claws Encounters of the Furred Kind"],
-suides:["Ganon", "Timon and Pumbaa", "Tepig", "Emboar", "Grumpig", "Lechonk", "Mamoswine", "", "Bebop and Rocksteady", ">Mutant Year Zero: Road to Eden", "Pig (Minecraft)", "Piglin", "King Pig", "Roadhog (Overwatch)", "Pey'j", "", "", "Bullfango", ">Hogs of War", ">Tomba!"]};
+cervides:["#716", "#586", "#585", "#234", "#899", "lol:Lillia", "dota:enchantress", "~wowpedia|Cenarius|wowpedia/images/7/71/Cenarius_TCG.jpg", "~monsterhunter|Kirin|monsterhunter/images/f/f5/MHW-Kirin_Render_001.png", "~eldenring|Regal Ancestor Spirit|eldenring/images/e/e3/ER_Regal_Ancestor_Spirit.png", "~elderscrolls|Hircine|elderscrolls/images/7/76/Hircine_ESO.png", "~monsterhunter|Kelbi|monsterhunter/images/f/f1/MHW-Kelbi_Render_001.png", "~dontstarve|Deerclops|dont-starve-game/images/8/85/Deerclops.png", "~spiritfarer|Gwen|spiritfarer/images/5/5e/Gwen_Full.png", ">Them's Fightin' Herds", "~deltarune|Noelle Holiday|deltarune/images/8/8c/Noelle_Holiday_artwork_LINE_sticker.png", "~undertale|Gyftrot|undertale/images/a/af/Gyftrot_battle_idle.gif", "~reddead|Legendary Buck \"Obie\"|reddeadredemption/images/3/3e/Legendarybuck.jpg", "~smite|Cernunnos|smite_gamepedia/images/8/85/T_Cernunnos_Default_Card.png", ">Deeeer Simulator"],
+bovides:["#128", "#241", "#673", "#831", "lol:Alistar", "lol:splash/Ornn", "~wowpedia|Cairne Bloodhoof|wowpedia/images/d/db/Cairne_Wei.jpg", "Pilgor>Goat Simulator", "Lamb (Cult of the Lamb)>Cult of the Lamb", "Toriel", "Asgore Dreemurr", "~deltarune|Ralsei|deltarune/images/1/1f/Ralsei_artwork_Famitsu.png", "~hades|Asterius|hades_gamepedia_en/images/5/50/Asterius.png", "~darksouls|Capra Demon|darksouls/images/7/71/Capra_Demon_Render.png", ">Them's Fightin' Herds", "!Cow level", "~minecraft|Mooshroom|minecraft_gamepedia/images/1/1c/Red_Mooshroom_JE4.png", "~worms|Sheep|worms/images/f/fc/W4_Sheep.png", "#626", "!Cow (Mario)"],
+anatides:["#54", "#55", "#83", "#865", "#581", "#912", "#914", "Goose (Untitled Goose Game)>Untitled Goose Game", ">Duck Hunt", ">Duck Game", "Donald Duck", "Scrooge McDuck", "Darkwing Duck (character)>Darkwing Duck (video game)", ">Mutant Year Zero: Road to Eden", "Eugene McQuacklin>Duck Detective: The Secret Salami", "steam:1999360", "~ducklife|The Duck|ducklife/images/5/54/Baby_Duck_(DL_Flash).png", ">Escape from Duckov", "~goose-goose-duck|Goose|goose-goose-duck/images/d/dd/Goose.png", "!Maui Mallard in Cold Shadow"],
+leporides:["#428", "#815", "#660", "#184", "~starfox|Peppy Hare|starfox/images/9/93/Peppy_Hare_2026.png", "~sonic|Cream the Rabbit|sonic/images/2/28/SRCWCream.png", "Rabbids>Rayman Raving Rabbids", ">Jazz Jackrabbit (1994 video game)|Jazz Jackrabbit (video game)|Jazz Jackrabbit", "~touhou|Reisen Udongein Inaba|touhou/images/0/02/Th155Reisen.png", ">Sam & Max Hit the Road", "Vibri>Vib-Ribbon", "Fran (Final Fantasy)", "~silenthill|Robbie the Rabbit|silent/images/1/13/Robbie.png", ">Overgrowth (video game)", "~minecraft|Rabbit|minecraft_gamepedia/images/d/df/Killer_Bunny_JE3.png", ">Wizardry: Proving Grounds of the Mad Overlord", "~freddy-fazbears-pizza|Bonnie the Rabbit|freddy-fazbears-pizza/images/2/2a/ClassicBonnie_Infobox.png", ">F.I.S.T.: Forged In Shadow Torch", "~cuphead|Hopus Pocus|cuphead/images/1/15/HopusPocus.png", "Marquis de Hoto>The Night of the Rabbit"],
+canides:["Amaterasu (Ōkami)>Ōkami", "Tails (Sonic the Hedgehog)", "Fox McCloud", "~starfox|Wolf O'Donnell|starfox/images/6/6d/Wolf_O'Donnell_2026.png", "~zelda|Wolf Link|zelda_gamepedia_en/images/a/a4/TPHD_Wolf_Link_and_Midna_Artwork.png", "#448", "#38", "#888", "PaRappa>PaRappa the Rapper", "Tom Nook", "Isabelle (Animal Crossing)", "~darksouls|Great Grey Wolf Sif|darksouls/images/3/38/Sif.png", "~nightinthewoods|Gregg Lee|nightinthewoods/images/5/55/Gregg_Harfest_Die_00000.png", ">Sam & Max Hit the Road", "~metalgear|DD|metalgear/images/0/0e/1411184745704.jpg", "Dogmeat (Fallout)", "lol:Ahri", "~eldenring|Blaidd the Half-Wolf|eldenring/images/7/7f/ER_NPC_Closeup_Blaidd.png", "Duck Hunt dog>Duck Hunt", ">Tunic (video game)"],
+ursides:["Banjo (Banjo-Kazooie)", "~tekken|Kuma II|tekken/images/8/80/Kuma_TK8_render.jpg|en", "~tekken|Panda|tekken/images/e/eb/Panda_TK8_render_(High_Resolution).jpg|en", "#217", "#614", "#675", "#760", "#901", "#892", "lol:Volibear", "lol:splash/Annie", "~wowpedia|Chen Stormstout|wowpedia/images/6/6b/Chen_Stormstout_by_Wei_Wang.jpg", "~freddy-fazbears-pizza|Freddy Fazbear|freddy-fazbears-pizza/images/b/b5/Freddy_Fazbear_Render.png", "~nightinthewoods|Angus Delaney|nightinthewoods/images/7/7a/Angus_bod_00000.png", "Naughty Bear>Naughty Bear", "!Monokuma", "~monsterhunter|Arzuros|monsterhunter/images/e/ed/MHRise-Arzuros_Render_001.png", "~megamitensei|Teddie|megamitensei/images/9/90/P4_Teddie_Full.png", ">Bear and Breakfast", "~sonic|Bark the Polar Bear|sonic/images/5/55/SonicBlitzBarkRender.png"],
+mustelides:["#418", "#419", "#501", "#503", "#620", "#161", "#162", "#335", "#264", "#862", "#461", "#435", "Daxter (character)>Daxter (video game)", "~sonic|Fang the Hunter|sonic/images/c/c3/Fang.png", ">Shelter (video game)", "~inscryption|Stoat|inscryption/images/6/62/Stoat_talking.png", "Wolverine (character)", "~farcry|Honey Badger|farcry/images/a/ae/FC4_Animal_(16).png", "~nioh|Kamaitachi|nioh/images/4/4c/Kamaitachi.png", "~animalcrossing|Pascal|animalcrossing/images/0/03/Pascal_NH.png"],
+phasianides:["#255", "#257", "#521", "#250", "~zelda|Cucco|zelda_gamepedia_en/images/6/6f/SSBU_Cucco_Model.png", "Chocobo", ">Dofus", ">Dofus", ">Billy Hatcher and the Giant Egg", ">Crossy Road", ">Ultimate Chicken Horse", "steam:2093590", "~minecraft|Chicken Jockey|minecraft_gamepedia/images/d/d3/Chicken_Jockey.png", "~counterstrike|Chicken|cswikia/images/e/e2/Chicken_Brown_2021_CSGO.png", "~fable|Chicken|fable/images/4/41/Chicken.jpg", "~hotlinemiami|Richard|hotline-miami/images/7/7c/RichardLight.png", "Sonny Featherland>Chicken Police", "~castlevania|Meat|castlevania/images/c/cc/RoB_Pot_Roast.png", "~elderscrolls|Chicken (Skyrim)|elderscrolls/images/2/29/Chicken_Skyrim.png", "~monsterhunter|Kulu-Ya-Ku|monsterhunter/images/0/0e/MHRise-Kulu-Ya-Ku_Render_001.png"],
+felides:["#52", "#727", "#791", "#405", ">Blinx: The Time Sweeper", "Big the Cat", "~sonic|Blaze the Cat|sonic/images/6/6c/SRCWBlaze.png", "~elderscrolls|M'aiq the Liar (Skyrim)|elderscrolls/images/b/b0/M'aiqTheLiarCC.png", "King (Tekken)", "Felyne", "Morgana (Persona 5)", "lol:Rengar", "lol:Yuumi", "~monsterhunter|Nargacuga|monsterhunter/images/2/23/MHRise-Nargacuga_Render_001.png", "~nightinthewoods|Mae Borowski|nightinthewoods/images/2/2e/Mae_Borowski_Sprite_Idle.png", "The Cat (Stray)>Stray (video game)", "~blazblue|Taokaka|blazblue/images/c/c9/Taokaka_(Centralfiction,_Character_Select_Artwork).png", "Felicia (Darkstalkers)", "~finalfantasy|Red XIII|finalfantasy/images/5/55/Red_XIII_from_FFVII_Revelation_promo_render.png", ">Bubsy in Claws Encounters of the Furred Kind"],
+suides:["~zelda|Ganon|zelda_gamepedia_en/images/4/4f/OoT_Ganon_Artwork.png", "Timon and Pumbaa", "#498", "#500", "#326", "#915", "#473", "!Zhu Bajie", "Bebop and Rocksteady", ">Mutant Year Zero: Road to Eden", "~minecraft|Pig|minecraft_gamepedia/images/1/1a/Pig_JE3_BE2.png", "~minecraft|Piglin|minecraft_gamepedia/images/6/6c/Piglin.png", "~angrybirds|King Pig|angrybirds/images/e/e1/KPSprite.png", "Roadhog (Overwatch)", "~beyondgoodandevil|Pey'j|theirisnetwork/images/4/4b/Peyj.jpg", "dota:bristleback", "~clashofclans|Hog Rider|clashofclans/images/4/45/Hog_rider_old.png", "~monsterhunter|Bullfango|monsterhunter/images/f/f3/MHRise-Bullfango_Render_001.png", ">Hogs of War", ">Tomba!"]};
 /* Portraits en pixel art, dessinés par le Carnet à partir d'une petite description :
    « forme couleur1 couleur2 couleur3 accessoire:couleur … ». Grille de 56 × 56, contour et ombres ajoutés tout seuls. */
 const PX = 56, pixCache = {};
@@ -2211,7 +2212,7 @@ function fillPhotos(root){
   });
 }
 
-/* Image Wikipédia du personnage (ou jaquette de son jeu), chargée par le navigateur et jamais copiée dans le Carnet.
+/* Image du personnage sur Wikipédia (ou jaquette de son jeu), chargée par le navigateur et jamais copiée dans le Carnet.
    Une redirection vers une liste ou une page sans rapport est refusée : la carte garde alors son pixel art. */
 const secWait = {}; let secQueue = Promise.resolve();   /* une demande à la fois, pour ménager Wikipédia */
 async function wikiImage(titles, ok){
@@ -2225,21 +2226,32 @@ async function wikiImage(titles, ok){
   }
   return null;
 }
+/* Adresse directe d'une image officielle : « #n° » Pokémon, « lol: », « dota: », « steam: » ou « ~wiki|page|fichier|langue » pour un wiki Fandom */
+function directImage(w){
+  if(w[0]==="#") return {src:`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${w.slice(1)}.png`, page:"https://pokeapi.co/", site:"PokéAPI"};
+  if(w[0]==="~"){ const [wiki,page,file,lang] = w.slice(1).split("|");
+    return {src:`https://static.wikia.nocookie.net/${file.split("/").map(encodeURIComponent).join("/")}/revision/latest/scale-to-width-down/500${lang?"?path-prefix="+lang:""}`, page:`https://${wiki}.fandom.com/wiki/${encodeURIComponent(page.replace(/ /g,"_"))}`, site:"le wiki Fandom du jeu"}; }
+  const m = /^(lol|dota|steam):(.+)$/.exec(w); if(!m) return null;
+  if(m[1]==="lol") return {src:`https://ddragon.leagueoflegends.com/cdn/img/champion/${m[2].includes("/")?m[2]:"loading/"+m[2]}_0.jpg`, page:"https://www.leagueoflegends.com/", site:"Riot Games"};
+  if(m[1]==="dota") return {src:`https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/${m[2]}.png`, page:"https://www.dota2.com/hero/"+m[2], site:"Dota 2"};
+  return {src:`https://cdn.cloudflare.steamstatic.com/steam/apps/${m[2]}/library_600x900.jpg`, page:"https://store.steampowered.com/app/"+m[2], site:"Steam"};
+}
 function getSecret(c){
   if(!c.wiki) return Promise.resolve(null);
+  const direct = directImage(c.wiki); if(direct) return Promise.resolve(direct);
   const key = c.id, old = photos[key];
-  if(old && (old.src || Date.now()-old.t < 30*864e5)) return Promise.resolve(old.src ? old : null);   /* « pas d'image » : revérifié chaque mois */
+  if(old && (old.src || old.w===c.wiki && Date.now()-old.t < 30*864e5)) return Promise.resolve(old.src ? old : null);   /* « pas d'image » : revérifié chaque mois */
   return secWait[key] ||= secQueue = secQueue.then(async()=>{
-    const [who,game] = c.wiki.split(">");
+    const sure = c.wiki[0]==="!", [who,game] = c.wiki.slice(sure?1:0).split(">");   /* « ! » : page vérifiée à la main */
     try{
-      const p = (who && await wikiImage([who], /charact|pok[eé]mon|fiction|mascot|superhero/i)) || (game && await wikiImage(game.split("|"), /video game|video-game|media franchise/i));
-      photos[key] = p || {src:"", t:Date.now()}; savePhotos(); return p || null;
+      const p = (who && await wikiImage([who], sure ? /./ : /charact|pok[eé]mon|fiction|mascot|superhero/i)) || (game && await wikiImage(game.split("|"), /video game|video-game|media franchise/i));
+      photos[key] = p || {src:"", t:Date.now(), w:c.wiki}; savePhotos(); return p || null;
     }catch(e){ delete secWait[key]; return null; }      /* hors ligne ou trop de demandes : nouvel essai au prochain affichage */
   });
 }
 function fillSecrets(root){
   root.querySelectorAll(".sec-pic[data-sec]:not([data-done])").forEach(el=>{ el.dataset.done=1; const c=SEC[el.dataset.sec];
-    getSecret(c).then(p=>{ if(!p) return; const im=new Image(); im.alt=""; im.className="sec-wiki";
+    getSecret(c).then(p=>{ if(!p) return; const im=new Image(); im.alt=""; im.className="sec-wiki"; im.referrerPolicy="no-referrer";
       im.onload=()=>{ el.querySelector(".sec-art").src=pixelArt("decor 000 000 000",c.hue,c.scene); el.append(im); };
       im.onerror=()=>{ delete photos[c.id]; delete secWait[c.id]; savePhotos(); }; im.src=p.src; }); });
 }
@@ -2379,7 +2391,7 @@ function showSecret(c){
     </div></div>`;
   document.getElementById("dlgClose").onclick = ()=>dlg.close();
   if(has){ fillPhotos(dlgBody); getSecret(c).then(p=>{ const el=document.getElementById("secCredit"); if(p && el && dlgBody.querySelector(`[data-sec="${c.id}"]`))
-    el.innerHTML = `Image : <a href="${esc(p.page)}" target="_blank" rel="noopener">Wikipédia</a>, © ses ayants droit. Elle est affichée depuis Wikipédia, sans copie dans le Carnet.`; }); }
+    el.innerHTML = `Image : <a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.site||"Wikipédia")}</a>, © ses ayants droit. Elle est affichée depuis ce site, sans copie dans le Carnet.`; }); }
   if(!dlg.open) dlg.showModal();
 }
 function showCard(id, v){
@@ -2449,7 +2461,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","vi
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.27.1'
+VERSION = '2026.12.27.2'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
