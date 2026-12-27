@@ -301,7 +301,8 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
 .sec-in{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#0b0616;border-radius:6px 6px 0 0;overflow:hidden}
 .sec-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;flex:none;image-rendering:pixelated}
 .sec-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
-.sec-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:3px 5px;background:linear-gradient(180deg,rgba(6,2,18,.85),transparent);font-size:max(8px,5.4cqw)}
+.sec-pic{position:relative;flex:none;aspect-ratio:1} .sec-wiki{position:absolute;left:4%;top:9%;width:92%;height:76%;object-fit:contain;filter:drop-shadow(0 2px 5px #000)}
+.sec-top{z-index:1;position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:3px 5px;background:linear-gradient(180deg,rgba(6,2,18,.85),transparent);font-size:max(8px,5.4cqw)}
 .sec-top b{font-family:ui-monospace,Consolas,"Courier New",monospace;letter-spacing:.08em;color:#fff;text-shadow:0 0 5px #ff4fd8,1px 1px 0 #ff2fb9} .sec-top i{font-style:normal}
 .sec-box{flex:1;min-height:0;overflow:hidden;margin-top:-13%;position:relative;z-index:1;padding:5px 6px 2px;background:linear-gradient(180deg,rgba(11,6,22,.9),#0b0616 30%);border-top:2px solid #21d4fd}
 .sec-name{font-family:ui-monospace,Consolas,"Courier New",monospace;font-weight:700;text-transform:uppercase;font-size:max(10px,7.2cqw);line-height:1.05;color:#fff;text-shadow:1px 1px 0 #ff2fb9;overflow-wrap:anywhere}
@@ -1858,6 +1859,18 @@ suides:[
 ["Le troufion","Hogs of War",2000,"Cochon de guerre","Des cochons en guerre pour des truffes. Tout est dit.","pig f0a8a0 f8c8c0 5a6a3a helm:5a6a3a armor:5a6a3a gun:555 cigar"],
 ["Le cochon maléfique","Tomba!",1997,"Sorcier porcin","Tomba doit capturer les sept cochons maléfiques pour lever leur sort.","pig b86ac8 e8b0e0 f0c03a wizard:5a2a8a robe:5a2a8a staff:ffd84a swirl angry"]]
 };
+/* Image Wikipédia de chaque carte secrète, dans l'ordre des listes : « page du personnage > page du jeu » (jaquette). Vide = pixel art */
+const SEC_WIKI = {
+cervides:["Xerneas", "Sawsbuck", "Deerling", "Stantler", "Wyrdeer", "Lillia (League of Legends)", "", "Cenarius", "", "Regal Ancestor Spirit", "Hircine (The Elder Scrolls)", "Kelbi", "Deerclops", "", "", "Noelle Holiday", "Gyftrot", "", "", ">Deeeer Simulator"],
+bovides:["Tauros", "Miltank", "Gogoat", "Wooloo", "Alistar (League of Legends)", "Ornn (League of Legends)", "Cairne Bloodhoof", "Pilgor>Goat Simulator", "Lamb (Cult of the Lamb)>Cult of the Lamb", "Toriel", "Asgore Dreemurr", "Ralsei", "Asterius (Hades)", "Capra Demon", "", "Cow King", "Mooshroom", "", "Bouffalant", "Cow (Mario)"],
+anatides:["Psyduck", "Golduck", "Farfetch'd", "Sirfetch'd", "Swanna", "Quaxly", "Quaquaval", "Goose (Untitled Goose Game)>Untitled Goose Game", ">Duck Hunt", ">Duck Game", "Donald Duck", "Scrooge McDuck", "Darkwing Duck (character)>Darkwing Duck (video game)", ">Mutant Year Zero: Road to Eden", "Eugene McQuacklin>Duck Detective: The Secret Salami", ">Placid Plastic Duck Simulator", ">Duck Life", ">Escape from Duckov", ">Goose Goose Duck", "Maui Mallard>Donald in Maui Mallard"],
+leporides:["Lopunny", "Cinderace", "Diggersby", "Azumarill", "Peppy Hare", "Cream the Rabbit", "Rabbids>Rayman Raving Rabbids", ">Jazz Jackrabbit (1994 video game)|Jazz Jackrabbit (video game)|Jazz Jackrabbit", "Reisen Udongein Inaba", ">Sam & Max Hit the Road", "Vibri>Vib-Ribbon", "Fran (Final Fantasy)", "Robbie the Rabbit", ">Overgrowth (video game)", "", "Vorpal bunny", "Bonnie (Five Nights at Freddy's)", ">F.I.S.T.: Forged In Shadow Torch", "Hopus Pocus", "Marquis de Hoto>The Night of the Rabbit"],
+canides:["Amaterasu (Ōkami)>Ōkami", "Tails (Sonic the Hedgehog)", "Fox McCloud", "Wolf O'Donnell", "Wolf Link", "Lucario", "Ninetales", "Zacian", "PaRappa>PaRappa the Rapper", "Tom Nook", "Isabelle (Animal Crossing)", "Great Grey Wolf Sif", "", ">Sam & Max Hit the Road", "D-Dog", "Dogmeat (Fallout)", "Ahri (League of Legends)", "Blaidd the Half-Wolf", "Duck Hunt dog>Duck Hunt", ">Tunic (video game)"],
+ursides:["Banjo (Banjo-Kazooie)", "Kuma (Tekken)", "Panda (Tekken)", "Ursaring", "Beartic", "Pangoro", "Bewear", "Ursaluna", "Urshifu", "Volibear (League of Legends)", "", "Chen Stormstout", "Freddy Fazbear", "", "Naughty Bear>Naughty Bear", "Monokuma", "Arzuros", "", ">Bear and Breakfast", "Bark the Polar Bear"],
+mustelides:["Buizel", "Floatzel", "Oshawott", "Samurott", "Mienshao", "Sentret", "Furret", "Zangoose", "Linoone", "Obstagoon", "Weavile", "Skuntank", "Daxter (character)>Daxter (video game)", "Fang the Hunter", ">Shelter (video game)", "", "Wolverine (character)", "", "", "Pascal (Animal Crossing)"],
+phasianides:["Torchic", "Blaziken", "Unfezant", "Ho-Oh", "Cucco", "Chocobo", "Dragoturkey", "", ">Billy Hatcher and the Giant Egg", ">Crossy Road", ">Ultimate Chicken Horse", "Moorhuhn>Moorhuhn", "Chicken jockey", "", "", "", "Sonny Featherland>Chicken Police", "", "", "Kulu-Ya-Ku"],
+felides:["Meowth", "Incineroar", "Solgaleo", "Luxray", ">Blinx: The Time Sweeper", "Big the Cat", "Blaze the Cat", "M'aiq the Liar", "King (Tekken)", "Felyne", "Morgana (Persona 5)", "Rengar (League of Legends)", "Yuumi (League of Legends)", "Nargacuga", "Mae Borowski", "The Cat (Stray)>Stray (video game)", "Taokaka", "Felicia (Darkstalkers)", "Red XIII", ">Bubsy in Claws Encounters of the Furred Kind"],
+suides:["Ganon", "Timon and Pumbaa", "Tepig", "Emboar", "Grumpig", "Lechonk", "Mamoswine", "", "Bebop and Rocksteady", ">Mutant Year Zero: Road to Eden", "Pig (Minecraft)", "Piglin", "King Pig", "Roadhog (Overwatch)", "Pey'j", "", "", "Bullfango", ">Hogs of War", ">Tomba!"]};
 /* Portraits en pixel art, dessinés par le Carnet à partir d'une petite description :
    « forme couleur1 couleur2 couleur3 accessoire:couleur … ». Grille de 56 × 56, contour et ombres ajoutés tout seuls. */
 const PX = 56, pixCache = {};
@@ -1878,6 +1891,8 @@ function pixelArt(spec, hue, scene){
   if(scene===1){ for(let x=0;x<PX;x++){ const a=36+Math.round(4*Math.sin(x/5+hue)), b=44+Math.round(3*Math.sin(x/3.5)); for(let y=a;y<PX;y++) put(x,y,hsl(hue+20,.5,y<b?.24:.16)); } for(let y=5;y<15;y++) for(let x=38;x<50;x++) if((x-44)**2+(y-10)**2<22) put(x,y,hsl(H2,.8,.85)); }
   if(scene===2) for(let y=0;y<PX;y++) for(let x=0;x<PX;x++){ const a=Math.atan2(y-26,x-C)*8/Math.PI; if(Math.floor(a+16)%2) put(x,y,hsl(H2,.75,.45),.5); }
   if(scene===3) for(let i=0;i<7;i++){ const w=8,h=10+Math.floor(rnd()*20); for(let y=42-h;y<42;y++) for(let x=i*8;x<i*8+w-1;x++) put(x,y,x%3===1&&y%4===1&&rnd()<.6?hsl(H2,.9,.65):hsl(hue,.5,.16)); }
+  const done = ()=>{ const cv=document.createElement("canvas"); cv.width=cv.height=PX; cv.getContext("2d").putImageData(new ImageData(img,PX,PX),0,0); return pixCache[key]=cv.toDataURL(); };
+  if(kind==="decor") return done();
   /* Calques */
   let L; const P=(x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(x>=0&&y>=0&&x<PX&&y<PX) L[y*PX+x]=c; };
   const box=(x0,y0,x1,y1,c,f)=>{ const q=hx(c); for(let y=Math.max(0,Math.floor(y0));y<=Math.min(PX-1,Math.ceil(y1));y++) for(let x=Math.max(0,Math.floor(x0));x<=Math.min(PX-1,Math.ceil(x1));x++) if(f(x,y)) L[y*PX+x]=q; };
@@ -2104,14 +2119,13 @@ function pixelArt(spec, hue, scene){
   when("snow",()=>{ for(let i=0;i<22;i++) P(rnd()*PX,rnd()*PX,hx("fff")); },true); when("bubbles",()=>[[6,12],[48,18],[10,34],[50,36],[44,6]].forEach(([x,y],i)=>{ e(x,y,2+i%2,2+i%2,"9fe0ff"); P(x-1,y-1,hx("fff")); }));
   when(["feathersfly","dust","swirl"],()=>{ for(let i=0;i<9;i++) e(4+rnd()*48,4+rnd()*22,1.8,.8,X.swirl?"e8a0ff":"fff"); },true);
   when("grass",()=>{ for(let x=0;x<PX;x+=3) p([x-1,56,x+1,46+(x*7)%5,x+4,56],"3a9a3a"); });
-  const cv=document.createElement("canvas"); cv.width=cv.height=PX; cv.getContext("2d").putImageData(new ImageData(img,PX,PX),0,0);
-  return pixCache[key]=cv.toDataURL();
+  return done();
 }
 /* Une carte secrète n'a pas de brillance : version unique, notée 6 */
 const SEC = {}, SEC_ODDS = [0,10,12,15,20,25], SEC_MEGA = 50;   /* % de chances par booster selon la note de chasse, et par Méga pack */
 VERS[6] = ["Ultra secret","#ff4fd8"];
 FAMILIES.forEach((f,fi)=>f.secrets = SECRETS[f.id].map(([fr,jeu,an,type,fact,art],i)=>{
-  const id=`secret|${f.id}|${i+1}`; return SEC[id] = {id, fam:f.id, num:i+1, fr, jeu, an, type, fact, art, hue:(fi*61+i*47)%360, scene:(fi+i)%4}; }));
+  const id=`secret|${f.id}|${i+1}`; return SEC[id] = {id, fam:f.id, num:i+1, fr, jeu, an, type, fact, art, wiki:SEC_WIKI[f.id][i], hue:(fi*61+i*47)%360, scene:(fi+i)%4}; }));
 const SEC_TOTAL = Object.keys(SEC).length;
 const hasSec = id => !!(tcg.sec && tcg.sec[id]);
 const secGot = f => f.secrets.filter(c=>hasSec(c.id)).length;
@@ -2169,6 +2183,7 @@ function getPhoto(c){
   })();
 }
 function fillPhotos(root){
+  fillSecrets(root);
   root.querySelectorAll(".tc-photo[data-lat]:not([data-done])").forEach(el=>{
     el.dataset.done=1; const c = CARD[el.dataset.id];
     getPhoto(c).then(p=>{ if(!p) return; const img=new Image(); img.alt=""; img.src=p.src; if(c.fur) img.className="f-"+c.fur;
@@ -2177,10 +2192,42 @@ function fillPhotos(root){
   });
 }
 
+/* Image Wikipédia du personnage (ou jaquette de son jeu), chargée par le navigateur et jamais copiée dans le Carnet.
+   Une redirection vers une liste ou une page sans rapport est refusée : la carte garde alors son pixel art. */
+const secWait = {}; let secQueue = Promise.resolve();   /* une demande à la fois, pour ménager Wikipédia */
+async function wikiImage(titles, ok){
+  for(const t of titles){
+    const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages%7Cdescription&piprop=thumbnail&pithumbsize=500&pilicense=any&titles="+encodeURIComponent(t));
+    if(!r.ok) throw new Error("Wikipédia a répondu "+r.status);
+    const j = await r.json(), q = j.query; if(!q) throw new Error("réponse illisible");
+    const p = Object.values(q.pages||{})[0], rd = (q.redirects||[]).slice(-1)[0], w = norm(t.split(" ")[0]);
+    if(!p || p.missing!==undefined || !p.thumbnail || rd && (rd.tofragment || /^List of|^Characters /.test(p.title) || !norm(p.title).includes(w)) || !ok.test(p.description||"")) continue;
+    return {src:p.thumbnail.source, page:"https://en.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))};
+  }
+  return null;
+}
+function getSecret(c){
+  if(!c.wiki) return Promise.resolve(null);
+  const key = c.id, old = photos[key];
+  if(old && (old.src || Date.now()-old.t < 30*864e5)) return Promise.resolve(old.src ? old : null);   /* « pas d'image » : revérifié chaque mois */
+  return secWait[key] ||= secQueue = secQueue.then(async()=>{
+    const [who,game] = c.wiki.split(">");
+    try{
+      const p = (who && await wikiImage([who], /charact|pok[eé]mon|fiction|mascot|superhero/i)) || (game && await wikiImage(game.split("|"), /video game|video-game|media franchise/i));
+      photos[key] = p || {src:"", t:Date.now()}; savePhotos(); return p || null;
+    }catch(e){ delete secWait[key]; return null; }      /* hors ligne ou trop de demandes : nouvel essai au prochain affichage */
+  });
+}
+function fillSecrets(root){
+  root.querySelectorAll(".sec-pic[data-sec]:not([data-done])").forEach(el=>{ el.dataset.done=1; const c=SEC[el.dataset.sec];
+    getSecret(c).then(p=>{ if(!p) return; const im=new Image(); im.alt=""; im.className="sec-wiki";
+      im.onload=()=>{ el.querySelector(".sec-art").src=pixelArt("decor 000 000 000",c.hue,c.scene); el.append(im); };
+      im.onerror=()=>{ delete photos[c.id]; delete secWait[c.id]; savePhotos(); }; im.src=p.src; }); });
+}
 function secretHTML(c, missing){
   const f = FAM[c.fam], n = String(c.num).padStart(2,"0");
   if(missing) return `<div class="tc sec missing" data-lab="???\nS-${n}"></div>`;
-  return `<div class="tc sec"><div class="sec-in"><img class="sec-art" src="${pixelArt(c.art,c.hue,c.scene)}" alt=""><span class="sec-top"><b>ULTRA SECRET</b><i>${f.emoji}</i></span>
+  return `<div class="tc sec"><div class="sec-in"><div class="sec-pic" data-sec="${c.id}"><img class="sec-art" src="${pixelArt(c.art,c.hue,c.scene)}" alt=""></div><span class="sec-top"><b>ULTRA SECRET</b><i>${f.emoji}</i></span>
     <div class="sec-box"><div class="sec-name">${esc(c.fr)}</div><div class="sec-game">${esc(c.jeu)} · ${c.an}</div><div class="sec-type">${esc(c.type)}</div><div class="sec-txt">${esc(c.fact)}</div></div></div>
     <div class="sec-foot"><span>✦ ${esc(f.name)}</span><span>S-${n}/${f.secrets.length}</span></div></div>`;
 }
@@ -2309,9 +2356,11 @@ function showSecret(c){
     <div class="zoom"><div class="tcbox">${secretHTML(c,!has)}</div><div class="side">
       ${has?`<div><b>${esc(c.type)}</b></div><div>${esc(c.fact)}</div>`:`<div>Cette carte se cache dans les boosters ${f.emoji} ${esc(f.name)} et dans les Méga packs.</div>`}
       <div class="note">Chances par booster selon ta note de chasse : ${SEC_ODDS.slice(1).map((o,i)=>`${i+1}★ ${o} %`).join(" · ")}. Méga pack : ${SEC_MEGA} %. Jamais de doublon.</div>
-      ${has?`<div class="credit">Portrait original dessiné pour le Carnet. Le personnage appartient à ses créateurs.</div>`:""}
+      ${has?`<div class="credit" id="secCredit">Portrait en pixel art dessiné pour le Carnet. Le personnage appartient à ses créateurs.</div>`:""}
     </div></div>`;
   document.getElementById("dlgClose").onclick = ()=>dlg.close();
+  if(has){ fillPhotos(dlgBody); getSecret(c).then(p=>{ const el=document.getElementById("secCredit"); if(p && el && dlgBody.querySelector(`[data-sec="${c.id}"]`))
+    el.innerHTML = `Image : <a href="${esc(p.page)}" target="_blank" rel="noopener">Wikipédia</a>, © ses ayants droit. Elle est affichée depuis Wikipédia, sans copie dans le Carnet.`; }); }
   if(!dlg.open) dlg.showModal();
 }
 function showCard(id, v){
