@@ -13,6 +13,7 @@ L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_
 - La plus belle tuerie : plus gros combo de prises en 1, 5 et 10 minutes, avec le détail
 - Statistiques, prises d'un jour précis (résumé ou détail) et journal de chasse complet
 - Cartes à collectionner : chaque prise donne un booster de famille, ou celui du DLC où tu chasses (photos chargées depuis Wikipédia)
+- Extension ultra secrète : 20 personnages de jeux vidéo par famille, en pixel art, à tirer une fois toutes les cartes classiques de la famille trouvées
 - Mode direct pendant que tu joues (`--watch`)
 
 ## Utilisation

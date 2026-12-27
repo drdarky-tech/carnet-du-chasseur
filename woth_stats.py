@@ -315,6 +315,29 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
 .tc.missing::before{content:attr(data-lab);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;font-family:var(--display);font-size:1rem;color:rgba(214,190,140,.35);letter-spacing:.06em;text-transform:uppercase;white-space:pre-line}
 .tc.missing{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 35%,transparent)}
 .tc.missing::after{display:none}
+/* Cartes ultra secrètes : cartouche néon, portrait en pixel art */
+.tc.sec{--vc:#ff4fd8;background:conic-gradient(from 210deg,#ff2fb9,#7a3cff,#21d4fd,#7a3cff,#ff2fb9);padding:4px;box-shadow:0 0 0 1px #000,0 0 16px -3px #ff4fd8,0 0 26px -8px #21d4fd}
+.sec-in{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#0b0616;border-radius:6px 6px 0 0;overflow:hidden}
+.sec-art{display:block;width:100%;aspect-ratio:1;object-fit:cover;flex:none;image-rendering:pixelated}
+.sec-in::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px)}
+.sec-top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:3px 5px;background:linear-gradient(180deg,rgba(6,2,18,.85),transparent);font-size:max(8px,5.4cqw)}
+.sec-top b{font-family:ui-monospace,Consolas,"Courier New",monospace;letter-spacing:.08em;color:#fff;text-shadow:0 0 5px #ff4fd8,1px 1px 0 #ff2fb9} .sec-top i{font-style:normal}
+.sec-box{flex:1;min-height:0;overflow:hidden;margin-top:-13%;position:relative;z-index:1;padding:5px 6px 2px;background:linear-gradient(180deg,rgba(11,6,22,.9),#0b0616 30%);border-top:2px solid #21d4fd}
+.sec-name{font-family:ui-monospace,Consolas,"Courier New",monospace;font-weight:700;text-transform:uppercase;font-size:max(10px,7.2cqw);line-height:1.05;color:#fff;text-shadow:1px 1px 0 #ff2fb9;overflow-wrap:anywhere}
+.sec-game{color:#7be9ff;font-size:max(8px,5.4cqw);line-height:1.15;margin-top:2px} .sec-type{color:#ff9be9;font-size:max(8px,5.2cqw);line-height:1.15}
+.sec-txt{font-size:max(8px,5.6cqw);line-height:1.2;color:#d9d2ee;margin-top:3px}
+@container (max-width:200px){.sec-txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px}}
+@container (max-width:150px){.sec-txt{display:none}}
+.sec-foot{display:flex;justify-content:space-between;gap:4px;padding:3px 3px 0;color:#fff;font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:max(8px,5.2cqw);font-weight:700;white-space:nowrap;text-shadow:0 1px 2px #000}
+.tc.sec.missing{background:repeating-linear-gradient(0deg,#0d0719 0 3px,#130a24 3px 6px);box-shadow:inset 0 0 0 1px #5a2a7a}
+.tc.sec.missing::before{color:#8a4ab8;font-family:ui-monospace,Consolas,"Courier New",monospace}
+.sec-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 12px;padding:6px 12px;color:#fff;background:linear-gradient(90deg,#4a1470,#142a66);border-left:3px solid #ff4fd8;font-family:var(--display);letter-spacing:.08em;text-transform:uppercase}
+.sec-lock{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:14px 0 4px;padding:10px 12px;border:1px dashed #6a3a8a;background:rgba(60,20,90,.18);color:var(--ink)} .sec-lock span{color:var(--muted);font-size:.88rem}
+.pile.ultra{border-color:#b04ad0;box-shadow:0 0 14px -5px #ff4fd8} .pile.ultra .mini-pack{background:linear-gradient(160deg,#ff4fd8,#5a2ac0 55%,#1a9ad0)}
+.pile .pg.sl{margin-top:0} .pile .pg.sl.on{color:#ff9be9} .pile .pg.sl.on .fill{background:linear-gradient(90deg,#ff4fd8,#21d4fd)}
+.flip.secret .back{border-color:#ff4fd8;color:#fff;font-size:1.6rem;background:repeating-linear-gradient(0deg,#160a2c 0 4px,#24104a 4px 8px);text-shadow:0 0 8px #ff4fd8;box-shadow:0 0 28px 5px #ff4fd8}
+.tag.s{background:linear-gradient(90deg,#ff2fb9,#7a3cff);color:#fff}
+.sec-unlock{visibility:hidden;max-width:560px;padding:12px 16px;border:1px solid #ff4fd8;background:linear-gradient(120deg,#35104f,#10204f);color:#fff;text-align:center} .sec-unlock.on{visibility:visible;animation:deal .4s} .sec-unlock b{display:block;font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;font-size:1.15rem;color:#ff9be9}
 /* Ouverture */
 .opening{display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
 .bigpack{--pc:#c0814f;width:170px;height:240px;border-radius:10px;border:0;cursor:pointer;position:relative;color:#fff;font:inherit;
@@ -502,7 +525,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
   <section role="tabpanel" id="p-cartes" aria-labelledby="t-cartes" hidden>
     <div class="panel">
       <div class="phead"><h2>Boosters à ouvrir</h2><button class="link" id="openAll">Tout ouvrir</button></div>
-      <div class="note">Chaque animal prélevé donne un booster de sa famille : 3 cartes tirées parmi les animaux du jeu de cette famille, leurs fourrures rares et une vingtaine d'autres espèces du monde entier. Les animaux du jeu sont <b style="color:#b9c1b5">● communs</b>, les espèces du monde <b style="color:#5fa8e8">◆ rares</b>, les fourrures rares <b style="color:#ff9a5c">✦ ultra rares</b> (3 %). Les doublons sont détruits en fragments, qui servent à acheter des Méga packs. Ta note de chasse décide de la brillance des cartes, de Pierre à Diamant.</div>
+      <div class="note">Chaque animal prélevé donne un booster de sa famille : 3 cartes tirées parmi les animaux du jeu de cette famille, leurs fourrures rares et une vingtaine d'autres espèces du monde entier. Les animaux du jeu sont <b style="color:#b9c1b5">● communs</b>, les espèces du monde <b style="color:#5fa8e8">◆ rares</b>, les fourrures rares <b style="color:#ff9a5c">✦ ultra rares</b> (3 %). Les doublons sont détruits en fragments, qui servent à acheter des Méga packs. Ta note de chasse décide de la brillance des cartes, de Pierre à Diamant.<br><b style="color:#ff7be3">✦ Ultra secrets</b> : trouve toutes les cartes d'une famille (hors DLC, une brillance suffit) et ses boosters peuvent cacher 20 cartes d'un autre monde.</div>
       <div class="shelf" id="shelf"></div>
       <h3 style="margin-top:6px">Boosters DLC</h3>
       <div class="note">Une prise sur la carte d'un DLC donne le booster de ce DLC à la place du booster de famille : 3 cartes parmi les animaux de cette carte, dont au moins une <b style="color:#4fd1b5">⬢ exclu DLC</b>. C'est le seul moyen de les obtenir.</div>
@@ -517,7 +540,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
       <div class="toolbar">
         <select id="cfFam" aria-label="Famille"><option value="">Toutes les familles</option></select>
         <select id="cfDlc" aria-label="DLC"><option value="">Jeu de base et DLC</option></select>
-        <select id="cfOwn" aria-label="Possession"><option value="">Toutes les cartes</option><option value="own">Mes cartes</option><option value="miss">Cartes manquantes</option><option value="game">Animaux du jeu</option></select>
+        <select id="cfOwn" aria-label="Possession"><option value="">Toutes les cartes</option><option value="own">Mes cartes</option><option value="miss">Cartes manquantes</option><option value="game">Animaux du jeu</option><option value="sec">✦ Ultra secrets</option></select>
         <select id="cfVer" aria-label="Brillance"><option value="">Toutes les brillances</option></select>
       </div>
       <div><h3>Exclus DLC</h3><div class="note" style="margin:2px 0 8px">À gagner uniquement en chassant sur la carte du DLC. Clique sur un DLC pour voir ses cartes.</div><div class="dlcbar" id="dlcBar"></div></div>
@@ -1638,13 +1661,499 @@ function drawPack(p){
   });
   return out.sort((a,b)=>a.v-b.v);
 }
+/* ===== Ultra secrets : 20 créatures de jeux vidéo par famille =====
+   Elles ne sortent d'un booster qu'une fois toutes ses cartes classiques trouvées (une brillance suffit).
+   nom, jeu, année, type, texte, dessin (voir pixelArt). L'identifiant dépend du rang : n'ajouter qu'à la fin d'une liste.
+   Dessins originaux en pixel art : aucun visuel officiel. */
+const SECRETS = {
+cervides:[
+["Xerneas","Pokémon X / Y",2013,"Cerf légendaire","Quand sa vie s'achève, il s'endort mille ans sous la forme d'un arbre.","deer 2b4a9b 1d2333 5fd0ff antler:ffd84a eyes:7ff glow"],
+["Haydaim","Pokémon Noir / Blanc",2010,"Cerf des saisons","Ses bois fleurissent, verdissent, roussissent ou gèlent selon la saison.","deer a9794f f1dfb8 5dbb4a antler:6a4a2c leaves:5dbb4a"],
+["Vivaldaim","Pokémon Noir / Blanc",2010,"Faon des saisons","Son pelage change de couleur à chaque saison.","deer f08fb0 ffe9a8 ffd84a flower:ffd84a spots:fff"],
+["Cerfrousse","Pokémon Or / Argent",1999,"Cerf hypnotique","Fixer les boules de ses bois donne le tournis.","deer b98a5a f0dcb4 333 antler:8a6238 orbs:e8e0c8"],
+["Cerbyllin","Légendes Pokémon : Arceus",2022,"Cerf de Hisui","L'évolution de Cerfrousse, découverte 23 ans après lui.","deer 7d6a5c efe6d6 b9a27a antler:3d3230 orbs:d9b45a beard:efe6d6"],
+["Lillia","League of Legends",2020,"Faon des rêves","Timide à l'extrême, elle endort ses ennemis avec les rêves des autres.","human ffd9c0 e58ab5 7ad0c0 ears:leaf hair:e58ab5 mini:8a5a78 flower:7ad0c0 staff:7ad0c0"],
+["Enchantress","Dota 2",2013,"Dryade à corps de biche","Elle convainc les bêtes de la forêt de se battre pour elle.","human e8b98a c47a3a 6fae4a ears:leaf hair:e0903a leaves:6fae4a staff:8a5a2c"],
+["Cénarius","Warcraft III",2002,"Demi-dieu cerf","Seigneur de la forêt, il a enseigné le druidisme aux elfes de la nuit.","human 8fb07a 3f7a4a 6fae4a antler:c9a46a hair:3f7a4a beard:3f7a4a ears:leaf"],
+["Kirin","Monster Hunter",2004,"Dragon ancien","Rapide comme l'éclair, il fait tomber la foudre autour de lui.","deer dfe9f5 fff 7fd0ff unicorn:9fe0ff mane:fff bolt:ffe95a eyes:f55"],
+["Esprit ancestral","Elden Ring",2022,"Cerf spectral","Ses bois lumineux portent la mémoire de ceux qui dorment sous terre.","deer 5a5d66 8a8f99 7fe8ff antler:7fe8ff eyes:7fe8ff glow mane:3d4048"],
+["Hircine","The Elder Scrolls",1996,"Prince de la chasse","Le dieu de la chasse, père des loups-garous. Il aurait sa place dans ce carnet.","skull e9e0c8 3a2a20 7a2f22 antler:cbb98a hood:4a3222 eyes:f64 spear:9a7a4a"],
+["Kelbi","Monster Hunter",2004,"Petit cerf bondissant","Sa corne est un ingrédient de remède très recherché.","deer 7fae8a e9f0d8 4a7a5a mini:e8dcb0 spots:d8ecc8"],
+["Deerclops","Don't Starve",2013,"Cerf cyclope","Il arrive en plein hiver et piétine ton campement.","deer 6a6f86 9aa0b5 333 antler:cfc8b8 cyclops:fff fur:4c5066"],
+["Gwen","Spiritfarer",2020,"Biche élégante","La première amie à monter à bord. Prévois un mouchoir.","deer c98f6a f5e2cc 8a4a8f hair:5a2f3a scarf:8a4a8f lashes"],
+["Velvet","Them's Fightin' Herds",2020,"Renne des glaces","Une reine de l'hiver qui se bat avec la neige et beaucoup de mépris.","deer bcd6f0 fff 4a6ad0 antler:8fb4e0 hair:4a6ad0 tiara:fff snow lashes"],
+["Noelle","Deltarune",2018,"Biche timide","Elle adore Noël, les histoires qui font peur et une certaine camarade de classe.","deer e8c48a fff0cc d03a3a mini:8a5a34 hair:f2d14a scarf:3a9a4a rednose"],
+["Gyftrot","Undertale",2015,"Renne farceur malgré lui","Des ados ont décoré ses bois sans lui demander. Retire tout, il t'en remerciera.","deer 9a9a9a eee d03a3a antler:ddd orbs:d03a3a cat:f0f0f0 angry"],
+["Cerf légendaire","Red Dead Redemption II",2018,"Cerf de légende","Son trophée améliore la qualité de toutes les peaux. La proie de rêve.","deer e5e0d2 fff 8a7a5a antler:b59a6a scar:a55 fur:cfc8b4"],
+["Cernunnos","SMITE",2017,"Dieu cornu","Le dieu celte de la forêt fait tourner les saisons avec sa roue.","human b88a6a 6a4a2c 4f8a3a antler:7a5a34 hair:6a3a20 beard:6a3a20 leaves:d0742a"],
+["Le cerf","DEEEER Simulator",2021,"Cerf ordinaire, paraît-il","Son cou s'allonge, ses bois tirent, et la police arrive avec des moutons.","deer c08a50 f5e6c8 333 antler:7a5530 neck shades:111 gun:888"]],
+bovides:[
+["Tauros","Pokémon Rouge / Bleu",1996,"Taureau furieux","Il se fouette avec ses trois queues, puis il charge.","bull b5793f e8d0a0 333 horns:cfc8b4 mane:7a4a22 angry"],
+["Écrémeuh","Pokémon Or / Argent",1999,"Vache laitière","Celle de Blanche a traumatisé toute une génération de dresseurs.","bull f09ab0 ffe3c8 333 mini:e8e0c8 patch:333 bell:ffd84a"],
+["Chevroum","Pokémon X / Y",2013,"Bouc à monter","Il sent l'humeur de son cavalier rien qu'à la façon dont il tient ses cornes.","goat 7a5a3c efe0c0 4a9a4a goathorns:2f2a26 leaves:4a9a4a beard:4a9a4a"],
+["Moumouton","Pokémon Épée / Bouclier",2019,"Mouton rouleur","Au moindre danger, il se met en boule et roule loin des ennuis.","sheep 4a4a55 f5f3ea ddd ramhorns:c8b48a braid:fff"],
+["Alistar","League of Legends",2009,"Minotaure","Un coup de tête, un coup de poing au sol, et toute l'équipe vole.","bull 7a5aa0 b99ad0 a03a3a horns:e8d8b0 nosering:ffd84a angry armor:8a6a4a"],
+["Ornn","League of Legends",2017,"Dieu forgeron","Cette divinité mi-bélier forge des objets en pleine bataille.","goat 5a4a44 a08a74 ff8a2a ramhorns:d8b070 beard:e8782a fire:ff8a2a hammer:888"],
+["Cairne Sabot-de-Sang","Warcraft III",2002,"Chef tauren","Vieux chef des Taurens, fidèle ami de Thrall.","bull 8a7466 cdbca8 9a3a2a horns:e8dcc0 braid:e8e8e8 nosering:ccc totem:8a5a2c feather:d03a3a"],
+["Pilgor","Goat Simulator",2014,"Chèvre du chaos","Elle lèche tout, elle casse tout, et les bugs font partie du jeu.","goat e8e4da fff e04a6a goathorns:8a7a62 tongue:f06a8a beard:fff"],
+["L'Agneau","Cult of the Lamb",2022,"Gourou laineux","Sauvé du sacrifice, il dirige maintenant sa propre secte. Mignon, mais inquiétant.","sheep f5f0ea fff e03a3a crown:c22 cape:c22 eyes:111 bell:ffd84a"],
+["Toriel","Undertale",2015,"Gardienne des Ruines","Elle t'offre une tarte caramel-cannelle et refuse que tu partes.","goat f7f3ee fff 6a4aa8 mini:e8dcc0 flop robe:6a4aa8 fire:ff8a3a lashes"],
+["Asgore","Undertale",2015,"Roi des monstres","Un roi redoutable, qui préférerait boire une tasse de thé.","goat f5f0e6 fff 8a3aa8 goathorns:e8dcc0 flop hair:f2c43a beard:f2c43a crown:ffd84a cape:8a3aa8 trident:e33"],
+["Ralsei","Deltarune",2018,"Prince à lunettes","Il propose de régler tous les combats avec des câlins.","goat f7f3f5 fff 3aa86a flop wizard:2f7a4a glasses:e86a9a scarf:e86aa8"],
+["Astérios","Hades",2020,"Minotaure d'Élysée","Le Minotaure et Thésée font équipe. Il est le plus poli des deux.","bull 5a4038 c8a080 d0a83a horns:f0d890 nosering:ffd84a armor:d0a83a axe:ccc eyes:fd6"],
+["Démon Capra","Dark Souls",2011,"Démon à crâne de chèvre","Une petite pièce, deux chiens, deux machettes : bonne chance.","skull e8dfc6 6a4a34 8a3a2a goathorns:8a7452 machete:aaa eyes:f42 fur:6a4a34"],
+["Arizona","Them's Fightin' Herds",2020,"Génisse au lasso","Championne de la Prairie, elle attrape ses rivales au lasso.","bull c8804a fbe6c8 d03a3a mini:f0e4c8 patch:fbe6c8 bandana:d03a3a hair:fff0d0 lashes"],
+["Le roi des vaches","Diablo II",2000,"Vache infernale","Il règne sur le niveau secret, armé d'une hallebarde. Meuh meuh meuh.","bull 5a3a2a d8c8b8 a22 horns:ddd crown:ffd84a patch:e8e0d4 axe:bbb angry eyes:f44"],
+["Champimeuh","Minecraft",2011,"Vache champignon","Un bol suffit pour traire de la soupe aux champignons.","cube b02a2a 555 ddd mini:ccc shroom:e33"],
+["Le mouton","Worms",1995,"Arme de destruction massive","Il gambade, il bêle, puis il explose.","sheep f0c8b0 fff ff4a3a bomb:333 eyes:fff"],
+["Frison","Pokémon Noir / Blanc",2010,"Bison tête brûlée","Son afro amortit les coups de tête.","bull 6a4630 c8a070 d8b04a horns:e8dcb8 afro:2f221c angry"],
+["La vache","Mario Kart World",2025,"Figurante devenue star","Longtemps simple décor des Prairies Meuh Meuh, elle a enfin pris le volant.","bull fff f0b8b0 4a8ad0 mini:d8c8a0 patch:333 bell:ffd84a wheel:333"]],
+anatides:[
+["Psykokwak","Pokémon Rouge / Bleu",1996,"Canard migraineux","Plus il a mal à la tête, plus ses pouvoirs psychiques sont puissants.","duck f8d04a f5e8b8 333 tuft:222 daze"],
+["Akwakwak","Pokémon Rouge / Bleu",1996,"Canard nageur","On le prend souvent pour un kappa quand il file à la surface des lacs.","duck 4a86d0 f0e0b0 e33 gem:e33 crest:3a6ab0 angry"],
+["Canarticho","Pokémon Rouge / Bleu",1996,"Canard au poireau","Il ne quitte jamais son poireau, à la fois arme et casse-croûte.","duck a8845c f5ead0 333 brow:222 leek"],
+["Palarticho","Pokémon Épée / Bouclier",2019,"Chevalier au poireau","Trois coups critiques dans un même combat, et Canarticho devient chevalier.","duck f5f5ee fff 4a9a4a brow:222 leek shield:4a9a4a angry"],
+["Lakmécygne","Pokémon Noir / Blanc",2010,"Cygne danseur","Au crépuscule, toute la bande danse autour de son chef.","swan f7f9ff ffd84a 7fc0f0 tuft:9fd0ff chest:7fc0f0 lashes"],
+["Coiffeton","Pokémon Écarlate / Violet",2022,"Caneton coiffé","Très soigneux, il passe un temps fou à lustrer sa mèche.","duck f7fbff e8f4ff 3aa0d8 hair:3aa0d8 collar:3aa0d8"],
+["Palmaval","Pokémon Écarlate / Violet",2022,"Canard danseur","Ses coups de pied sont une vraie chorégraphie.","duck 2f6ad0 f0f6ff 3ad0c8 crest:3ad0c8 feather:e85a9a fan:3aa0e8 lashes"],
+["L'Oie","Untitled Goose Game",2019,"Terreur du village","Une belle journée, un village paisible, et une oie abominable. HONK.","goose f7f7f0 ff8a2a 333 honk knife:ccc"],
+["Le canard","Duck Hunt",1984,"Cible historique","Le premier canard que des millions de chasseurs ont raté.","duck 5a3a2a d8c0a0 333 head:2a7a3a collar:fff target:f33"],
+["Le duelliste","Duck Game",2014,"Canard armé","Une touche du jeu sert uniquement à faire coin-coin.","duck f5f5f0 fff 333 cap:d03a3a gun:777"],
+["Donald","Kingdom Hearts",2002,"Magicien de la cour","Le magicien royal qui oublie de te soigner au pire moment.","duck fafafa fff 2f5ad0 cap:3a5ad0 robe:2f5ad0 staff:ffd84a angry"],
+["Picsou","DuckTales",1989,"Milliardaire à ressort","Sa canne sert de bâton sauteur, même sur la Lune.","duck fafafa fff c22 tophat:223 glasses:ffd84a robe:c22 coin:ffd84a"],
+["Myster Mask","Darkwing Duck",1992,"Justicier masqué","La terreur qui bat des ailes dans la nuit, façon Capcom.","duck fafafa fff 6a3aa8 hat:6a3aa8 mask:5a2a98 cape:6a3aa8 gun:c9a"],
+["Dux","Mutant Year Zero",2018,"Canard mutant","Tireur au sarcasme facile, il survole les ruines à l'arbalète.","duck 6a7a5a c8c0a0 4a4a3a goggles:c83 scarf:7a5a3a armor:5a5a4a gun:654"],
+["Eugene McQuacklin","Duck Detective",2024,"Canard détective","Fauché, divorcé et accro au pain, il résout tout par la dé-canard-tion.","duck e8c050 f5e2a0 8a6a4a hat:8a6a4a robe:a08a62 magnifier"],
+["Le canard placide","Placid Plastic Duck Simulator",2022,"Canard en plastique","Il flotte. C'est tout le jeu, et c'est très bien ainsi.","duck ffd92a ffe97a 4ac0f0 buoy:f55 shades:222"],
+["Le champion","Duck Life",2007,"Canard de course","Entraîné à courir, nager et voler pour racheter la ferme.","duck ffe04a fff0a0 e33 bandana:e33 medal:ffd84a"],
+["Le fugitif","Escape from Duckov",2025,"Canard survivaliste","Pille, tire, dandine-toi jusqu'à la sortie.","duck f2d24a f8e8a8 4a5a3a helm:4a5a3a armor:4a5a3a gun:444"],
+["L'oie du vaisseau","Goose Goose Duck",2021,"Oie très suspecte","Dans l'équipage, certaines oies sont en réalité des canards.","goose fafafa ffa23a 4ab0e0 bubblehelm:aee suit:4ab0e0"],
+["Maui Mallard","Donald in Maui Mallard",1995,"Détective et ninja","Détective en chemise hawaïenne, il se change en ninja quand il faut.","duck fafafa fff d03a5a bandana:222 robe:e0593a flower:ffd84a staff:a5723a"]],
+leporides:[
+["Lockpin","Pokémon Diamant / Perle",2006,"Lapin élégant","Ses oreilles sont fragiles : si on les tire trop fort, il répond à coups de pied.","rabbit a8764a f5e3b8 e58 brow:f5e3b8 fluff:f5e3b8 lashes"],
+["Pyrobut","Pokémon Épée / Bouclier",2019,"Lapin buteur","Il transforme un caillou en ballon de feu et vise la lucarne.","rabbit fafafa ffd84a e8402a eartip:e8402a bandana:e8402a ball fire:ff8a2a"],
+["Excavarenne","Pokémon X / Y",2013,"Lapin de chantier","Ses oreilles sont plus puissantes qu'une pelleteuse.","rabbit a08a72 d8c49a e0b03a eartip:7a5a3c belt:e0b03a tired"],
+["Azumarill","Pokémon Or / Argent",1999,"Lapin aquatique","Son air mignon cache une force colossale.","rabbit 3f8ae0 f5f9ff e58aa8 belly:f5f9ff bubbles"],
+["Peppy Hare","Star Fox",1993,"Pilote vétéran","« Fais un tonneau ! » Le conseil le plus célèbre de l'espace.","rabbit b8a68a f0e6d0 d04a3a glasses:ddd bandana:d04a3a suit:5a6a7a headset:888"],
+["Cream","Sonic Advance 2",2002,"Lapine bien élevée","Elle vole en battant des oreilles, avec Cheese, son petit Chao.","rabbit f5dcb0 fff e8782a flopear eartip:e8a040 robe:e8782a bow:4a8ad0 lashes"],
+["Les Lapins Crétins","Rayman contre les lapins crétins",2006,"Envahisseurs","BWAAAAH ! Ils devaient jouer les méchants, ils ont volé la vedette.","rabbit fafafa f8e0e8 e33 wide scream plunger"],
+["Jazz","Jazz Jackrabbit",1994,"Lapin mercenaire","Lapin vert, bandana rouge, gros pistolet : les années 90 sur PC.","rabbit 4ac03a c8f0a0 e33 bandana:e33 gun:4a8ad0 angry"],
+["Reisen","Touhou 8 : Imperishable Night",2004,"Lapine de la Lune","Regarder ses yeux rouges rend fou.","human ffe0cc b8a0e8 3a3a5a ears:long:f5f0f5 hair:b8a0e8 eyes:f33 tie:e33 robe:3a3a5a"],
+["Max","Sam & Max Hit the Road",1993,"Machin lapinoïde hyperactif","Police freelance, zéro patience et beaucoup trop de dents.","rabbit fafafa eee 333 teeth angry gun:666"],
+["Vibri","Vib-Ribbon",1999,"Lapine en fil de fer","Glisse ton propre CD dans la console, elle dansera dessus.","wire fff fff fff"],
+["Fran","Final Fantasy XII",2006,"Viéra","Archère, mécano et copilote : le vrai cerveau du Strahl.","human c08a62 f0f0f5 333 ears:long:e8e0e0 hair:f5f5fa helm2:445 bow2:a8763a eyes:d44"],
+["Robbie","Silent Hill 3",2003,"Mascotte du parc","Un lapin rose plein de sang. Aucun rapport avec Pâques.","rabbit f0a0b8 f8d8e0 4a7ad0 blood overalls:4a7ad0 xeyes"],
+["Turner","Overgrowth",2017,"Lapin rebelle","Du kung-fu entre lapins, loups et beaucoup d'os cassés.","rabbit 8a7a68 d8ccb8 6a4a30 robe:6a4a30 sword:ccc angry"],
+["Le lapin tueur","Minecraft",2014,"Lapin aux yeux rouges","Il ne vient jamais tout seul : il faut une commande pour l'invoquer.","cube f5f5f5 f0c0c8 fff cubeears:f5f5f5 eyes:e22"],
+["Le lapin vorpal","Wizardry",1981,"Coupeur de têtes","Petit, blanc, et capable de décapiter ton guerrier en un coup.","rabbit fafaf5 f5d0d8 a22 eyes:e22 teeth blood"],
+["Bonnie","Five Nights at Freddy's",2014,"Lapin animatronique","S'il n'est plus sur la scène, ferme la porte de gauche.","rabbit 6a5ab0 b8a8e0 d33 bow:d33 guitar:d33 robot eyes:f4a"],
+["Rayton","F.I.S.T.",2021,"Lapin au poing d'acier","Un vétéran grognon, un énorme poing mécanique au dos.","rabbit 9a8a78 d8c8b0 6a4a30 jacket:6a4a30 mechfist:c08a3a scar:744 angry"],
+["Hopus Pocus","Cuphead",2017,"Lapin prestidigitateur","Un des invités du Roi Dé. Son tour préféré, c'est toi qui disparais.","rabbit e8e4dc fff 8a3aa8 tophat:222 bow:c33 cards mustache"],
+["Marquis de Hoto","The Night of the Rabbit",2013,"Lapin magicien","Il fait d'un jeune garçon son apprenti marcheur entre les arbres.","rabbit f2efe8 fff b03a3a tophat:7a2a2a robe:b03a3a monocle staff:c9a24a"]],
+canides:[
+["Amaterasu","Ōkami",2006,"Déesse louve","Elle rend ses couleurs au monde à coups de pinceau céleste.","wolf fafafa f0f0f0 d22 marks:d22 disc:3aa88a fire:ff7a3a"],
+["Tails","Sonic the Hedgehog 2",1992,"Renard à deux queues","Il vole en faisant tourner ses queues et répare des avions.","fox f5a82a fff 4a8ad0 twotails bang:f5a82a"],
+["Fox McCloud","Star Fox",1993,"Chef d'escadrille","À bord de son Arwing, il protège le système Lylat.","fox c8803a fff d03a3a headset:ccc jacket:eee scarf:d03a3a visor:4f8"],
+["Wolf O'Donnell","Star Fox 64",1997,"Rival borgne","« Pas question que je te laisse faire ça, Star Fox ! »","wolf 8a8a96 e0e0e6 6a4a8a eyepatch:222 jacket:4a3a5a spikes:ccc angry"],
+["Link loup","Zelda: Twilight Princess",2006,"Héros maudit","Le royaume du crépuscule change le héros en bête, et l'aventure continue.","wolf 4a5a4a d8d8c8 5ad0c8 marks:d8d8c8 earring:4ac eyes:4af chain:999"],
+["Lucario","Pokémon Diamant / Perle",2006,"Maître de l'aura","Il sent l'aura de tous les êtres, même les yeux fermés.","wolf 3a72c8 222 f0e08a mask:222 chest:f0e08a eyes:e33 aura:5ac8ff"],
+["Feunard","Pokémon Rouge / Bleu",1996,"Renard à neuf queues","Attrape une de ses queues, et tu es maudit pour mille ans.","fox f5e4a8 fff2cc e8a83a ninetails eyes:e33 tuft:f5e4a8"],
+["Zacian","Pokémon Épée / Bouclier",2019,"Louve à l'épée","Une seule entaille de sa lame peut tout trancher.","wolf 4a9ae0 f0c0c8 ffd84a marks:e87a90 swordmouth braid:e87a90"],
+["PaRappa","PaRappa the Rapper",1996,"Chien rappeur","« I gotta believe! » Le papa des jeux de rythme.","dog f5e0c0 fff e85a2a beanie:e8602a mic robe:3a8ad0"],
+["Tom Nook","Animal Crossing",2001,"Tanuki promoteur","Un prêt sans intérêts, mais un prêt quand même.","tanuki a8764a f0dcb8 3a8a5a mask:5a3a24 robe:3a8a5a leaf:6fc04a coin:ffd84a"],
+["Marie","Animal Crossing: New Leaf",2012,"Shih tzu secrétaire","Elle fait tourner la mairie pendant que le maire pêche.","dog f5d858 fff 4a8a6a topknot:f5d858 redband robe:4a8a6a cheeks lashes"],
+["Sif","Dark Souls",2011,"Grande louve grise","Elle garde la tombe de son maître Artorias, son épée dans la gueule.","wolf 7a808a d0d4da 9ab swordmouth fur:5a606a scar:a55"],
+["Gregg","Night in the Woods",2017,"Renard punk","Couteaux, vélo, guitare et petits délits entre amis.","fox d8703a f5e0c8 222 jacket:222 guitar:c33 wink"],
+["Sam","Sam & Max Hit the Road",1993,"Chien détective","Costume, chapeau et phrases interminables : la tête du duo.","dog b5763a f0d8b0 4a5a8a hat:4a5a7a robe:4a5a8a tie:d33"],
+["D-Dog","Metal Gear Solid V",2015,"Chien loup de Snake","Recueilli chiot en Afghanistan, il repère ennemis et otages à l'odeur.","wolf 6a6460 c8c0b4 555 eyepatch:222 armor:4a4a3a scarf:5a5a3a"],
+["Canigou","Fallout",1997,"Chien des Terres désolées","Le meilleur ami de l'homme, même après la bombe.","dog a8743a 3a2a20 5a7a9a saddle:3a2a20 goggles:b83 bandana:c33"],
+["Ahri","League of Legends",2011,"Renarde à neuf queues","Son charme attire les invocateurs droit sous la tour.","human ffe0cc 222 d33 ears:ptr:222 hair:222 ninetails:fff eyes:fc3 robe:d33 orb:6af cheeks"],
+["Blaidd","Elden Ring",2022,"Demi-loup","Le frère d'armes de Ranni, loyal jusqu'au bout.","wolf 7a7470 cfc8be 4a5a7a armor:6a7078 cape:3a4a6a sword:bcd fur:5a5450"],
+["Le chien","Duck Hunt",1984,"Moqueur professionnel","Tu rates le canard, il rigole. Aucun fusil ne marche contre lui.","dog a8683a f0d0a0 5a3018 flopear2:5a3018 laugh grass"],
+["Le renardeau","Tunic",2022,"Petit aventurier","Une tunique, un bâton, et un manuel illisible à reconstituer page par page.","fox f08a3a fff 4ab05a robe:4ab05a sword:cde shield:4a7ad0"]],
+ursides:[
+["Banjo","Diddy Kong Racing",1997,"Ours au sac à dos","Avant sa grande aventure avec Kazooie, il pilotait déjà un kart.","bear a8683a f0d0a0 ffd84a overalls:ffd84a pack:4a7ad0 bird:d33"],
+["Kuma","Tekken",1994,"Ours karatéka","Le garde du corps de Heihachi. Oui, un vrai ours.","bear 6a4630 b8926a c33 scarf:c33 angry scar:c88 bracelets"],
+["Panda","Tekken 3",1997,"Garde du corps","Elle veille sur Xiaoyu et repousse les avances de Kuma.","panda fafafa 222 e58ab0 bow:e58ab0 bracelets lashes"],
+["Ursaring","Pokémon Or / Argent",1999,"Ours cercle","Il marque les meilleurs arbres à baies de son territoire.","bear 7a5230 d8b070 f0d080 ringbelly:f0d080 angry"],
+["Polagriffe","Pokémon Noir / Blanc",2010,"Ours des glaces","Il gèle son propre souffle pour s'en faire des griffes.","bear eef6fc cfe6f5 7fd0ff icebeard:9fe0ff snow angry"],
+["Pandarbare","Pokémon X / Y",2013,"Panda bagarreur","La feuille dans sa gueule lui annonce les coups à venir.","panda f0f0ea 2a2a30 4a9a4a twig:4a9a4a cape:2a2a30 angry"],
+["Chelours","Pokémon Soleil / Lune",2016,"Câlin mortel","Son étreinte affectueuse brise les os. Refuse poliment.","bear f08ab0 222 fff mascot:222"],
+["Ursaking","Légendes Pokémon : Arceus",2022,"Ours des tourbières","La tourbe de Hisui lui fait une armure.","bear 5a4438 a88a6a e0b04a moon:f0d080 fur:3a2c26 angry"],
+["Shifours","Pokémon Épée / Bouclier",2020,"Maître du kung-fu","Un seul coup décisif, ou une rafale fluide : deux styles au choix.","bear 6a6a74 e0e0e6 d03a3a bandana:f5f5f5 mask:44444c angry"],
+["Volibear","League of Legends",2011,"Ours de l'orage","Demi-dieu de la foudre, il déteste tout ce qui ressemble à la civilisation.","bear b8c8e0 fff 5ab0ff bolt:ffe95a armor:5a6a8a eyes:6df glow scar:88a"],
+["Tibbers","League of Legends",2009,"Peluche enflammée","L'ours en peluche d'Annie. Ne le lance pas sur tes amis.","bear 7a4a2c c8935a ff7a2a stitch eyes:fa3 glow fire:ff7a2a"],
+["Chen Brune d'Orage","Warcraft III: The Frozen Throne",2003,"Maître brasseur","Ce panda voyage à la recherche de la bière parfaite.","panda f5f0e8 2a2422 c8602a straw:d8b060 keg robe:c8602a"],
+["Freddy Fazbear","Five Nights at Freddy's",2014,"Ours animatronique","Vedette de la pizzeria le jour, cauchemar du veilleur la nuit.","bear 8a5a34 c8935a 222 tophat:222 bow:222 mic robot eyes:6cf"],
+["Angus","Night in the Woods",2017,"Ours tranquille","Calme, sceptique et excellent cuisinier.","bear 6a4a3a a88a70 b03a3a glasses:222 hat:6a3a3a tie:b03a3a"],
+["Naughty Bear","Naughty Bear",2010,"Peluche rancunière","Personne ne l'a invité à l'anniversaire. Mauvaise idée.","bear b8864a e0b880 a33 stitch eartear knife:ccc scar:844 angry"],
+["Monokuma","Danganronpa",2010,"Proviseur machiavélique","Moitié ours, moitié désespoir. Puhuhuhu !","bear fafafa fff e22 half:222 eyes:222 redeye grin"],
+["Arzuros","Monster Hunter Portable 3rd",2010,"Ours à miel","Si tu portes du miel, il viendra te le demander.","bear 3f8a8a c8b080 e8b03a spikesback:2a5a5a honey"],
+["Teddie","Persona 4",2008,"Mascotte creuse","À l'intérieur du costume, il n'y a rien. Enfin, au début.","bear 3a72d0 fafafa d33 robe:d33 buttons zip cheeks"],
+["Hank","Bear and Breakfast",2022,"Ours aubergiste","Il ouvre des chambres d'hôtes en forêt et héberge des humains.","bear 7a5a44 c8a888 4a9a7a bandana:4a9a7a key:ffd84a"],
+["Bark","Sonic the Fighters",1996,"Ours polaire boxeur","Il ne dit jamais un mot, ses poings parlent pour lui.","bear f5f0d8 fff 4a9a4a beanie:c33 scarf:4a9a4a gloves:e8a83a"]],
+mustelides:[
+["Mustébouée","Pokémon Diamant / Perle",2006,"Belette à bouée","La collerette de son cou se gonfle comme une bouée.","otter f08a3a f8e0a8 ffd84a buoy:ffd84a"],
+["Mustéflott","Pokémon Diamant / Perle",2006,"Belette sauveteuse","Elle aide les gens en mer grâce à son flotteur.","otter e0762a f8e6b8 ffd84a buoy:ffd84a bubbles"],
+["Moustillon","Pokémon Noir / Blanc",2010,"Loutre au coquillage","Son coupillage lui sert de couteau et d'assiette.","otter 6ac0e8 fff f0d8a0 headwhite:fff shell:f0d8a0 freckles"],
+["Clamiral","Pokémon Noir / Blanc",2010,"Loutre samouraï","Elle dégaine l'épée cachée dans ses pattes avant en un éclair.","otter 2f5a9a f0e8d0 e0b85a helmhorn:e0b85a mustache2:fff sword:e8e0b0 angry"],
+["Shaofouine","Pokémon Noir / Blanc",2010,"Hermine kung-fu","Ses longues manches de fourrure claquent comme des fouets.","otter e8e0f0 fff a86ac8 marks:a86ac8 mustache2:e8d070 sleeves:c8a0e0"],
+["Fouinette","Pokémon Or / Argent",1999,"Guetteuse","Debout sur sa queue, elle surveille les alentours.","otter 9a6a42 f0dcb0 5a3a24 ringbelly:f0dcb0 rabbitears"],
+["Fouinar","Pokémon Or / Argent",1999,"Tout en longueur","Impossible de dire où finit le corps et où commence la queue.","otter 7a5234 f8e8c0 f8e8c0 belly:f8e8c0 stripes:f8e8c0 neck"],
+["Mangriff","Pokémon Rubis / Saphir",2002,"Mangouste griffue","Ennemi juré de Séviper depuis des générations.","otter fafafa fff e03a3a marks:e03a3a claws eyes:e55 angry"],
+["Linéon","Pokémon Rubis / Saphir",2002,"Fonceur en ligne droite","Il atteint 100 km/h, tant qu'il n'y a pas de virage.","badger f0e8d8 8a6a4a 5a9ad8 eyes:4ac"],
+["Ixon","Pokémon Épée / Bouclier",2019,"Blaireau rockeur","Il bloque les coups avec les bras croisés et le verbe haut.","badger f5f5f5 222 d85a8a hair:222 jacket:222 eyes:e58 tongue:e58 angry"],
+["Dimoret","Pokémon Diamant / Perle",2006,"Belette des neiges","Elle chasse en bande et laisse des messages gravés dans la glace.","otter 3a3a58 5a5a80 e03a5a feather:e03a5a collar:e03a5a claws gem:ffd84a eyes:e33 snow"],
+["Moufflair","Pokémon Diamant / Perle",2006,"Moufette parfumée","Son odeur porte à 50 mètres. Un cousin éloigné de la famille, vraiment très éloigné.","badger 5a3a72 e8dcb0 8aca5a stink:8aca5a angry"],
+["Daxter","Jak and Daxter",2001,"Loutre-belette bavarde","Tombé dans l'éco noire, il est devenu loutrelette et n'a plus arrêté de parler.","otter f0902a ffe0a0 3a7ad0 goggles:4a7ab0 longears:f0902a grin"],
+["Nack la fouine","Sonic: Triple Trouble",1994,"Voleur de gemmes","Tireur et chasseur de primes, il a aussi pour nom Fang.","otter 8a6ab8 f0e0d0 a8703a hat:8a5a2c gun:888 fang belt:a8703a"],
+["La mère blaireau","Shelter",2013,"Mère courage","Cinq petits à nourrir, un aigle dans le ciel et l'hiver qui approche.","badger 6a6a6a fafafa 222 grass cubs"],
+["L'hermine","Inscryption",2021,"Carte qui parle","Une carte très bavarde. Elle te demande d'éviter de la sacrifier.","otter c8904a f8f0d8 8a2a1a cardframe eyes:111 angry"],
+["Wolverine","X-Men: Children of the Atom",1994,"Le glouton, version mutant","Son nom anglais désigne le glouton, le plus féroce des mustélidés.","human f0c0a0 222 ffd020 cowl:ffd020 clawsmetal robe:ffd020 angry"],
+["Le ratel","Far Cry 4",2014,"Boule de rage","Tigres, rhinocéros, soldats... et c'est lui que les joueurs redoutent.","badger 2a2624 e8e4da a33 honeycap angry teeth eyes:f42"],
+["Kamaitachi","Nioh 2",2020,"Belette aux faucilles","Un yokai du vent : tu es coupé avant même de l'avoir vu.","otter b8c0a0 f0ecd8 6ad0a0 scythes wind eyes:fd4 angry"],
+["Pascal","Animal Crossing: Wild World",2005,"Loutre philosophe","Une coquille Saint-Jacques contre une pensée profonde, mec.","otter 9a5a3a f0d8b8 e8a0b0 shell:f0a0b0 mustache2:f0d8b8 chill"]],
+phasianides:[
+["Poussifeu","Pokémon Rubis / Saphir",2002,"Poussin de feu","Une petite flamme brûle dans son ventre, tout chaud à câliner.","chick f58a2a ffc83a ffd84a crest:ffd84a"],
+["Braségali","Pokémon Rubis / Saphir",2002,"Coq kickboxeur","Il saute par-dessus un immeuble de trente étages.","chicken d8302a f0dca0 f0dca0 hair:f0dca0 fire:ff8a2a angry"],
+["Déflaisan","Pokémon Noir / Blanc",2010,"Faisan fier","Il n'obéit qu'à son dresseur et snobe tous les autres.","chicken 4a5262 8a92a2 e0506a mask:e0506a wattle:e0506a chest:4a9a5a"],
+["Ho-Oh","Pokémon Or / Argent",1999,"Phénix arc-en-ciel","Un arc-en-ciel se forme derrière lui quand il vole.","bird d83a2a fafafa ffd84a crest:ffd84a rainbow ring:fafafa"],
+["La Cocotte","Zelda: A Link to the Past",1991,"Vengeance à plumes","Frappe-la une fois de trop et tout le poulailler te tombe dessus.","chicken fafafa fff e33 swarm angry"],
+["Chocobo","Final Fantasy II",1988,"Monture à plumes","Kweh ! On le monte, on l'élève, on le fait courir.","bird ffd22a ffe98a 4a8ad0 crest:ffd22a neck"],
+["Dragodinde","Dofus",2004,"Mi-dragon, mi-dinde","La monture des Douze : on l'élève, on la croise, on la collectionne.","chicken d88a3a f5d8a0 6ab04a dragonhorns:f0e0b0 wattle:d33 scales:6ab04a"],
+["Tofu","Dofus",2004,"Petite boule jaune","Minuscule, rapide, et présent par centaines autour d'Astrub.","chick ffe03a fff0a0 f0a03a tuft:f0c020 big"],
+["Billy Hatcher","Billy Hatcher and the Giant Egg",2003,"Garçon en costume de coq","Il fait rouler des œufs géants pour ramener le matin.","human ffd8b8 a8683a e33 roosterhood:fafafa egg robe:e33"],
+["Le poulet","Crossy Road",2014,"Piéton imprudent","Pourquoi le poulet traverse-t-il la route ? Pour battre ton record.","cube fafafa ffa23a e33 cubechicken"],
+["Le poulet bricoleur","Ultimate Chicken Horse",2016,"Constructeur de pièges","Rends le niveau impossible pour tes amis, mais pas pour toi.","chicken f5f0e0 fff e33 saw glasses:333"],
+["Moorhuhn","Moorhuhn",1999,"Lagopède effronté","Quatre-vingt-dix secondes pour le tirer : il a vidé tous les bureaux d'Allemagne.","chicken 9a6a3a e8d0a0 e33 tongue:f58 brow:e33 target:f33 daze"],
+["Le cavalier poulet","Minecraft",2013,"Bébé zombie monté","Petit, rapide, rarissime, et bien plus dangereux qu'il n'en a l'air.","cube fafafa ffa23a e33 cubechicken rider:4a8a4a"],
+["Le poulet","Counter-Strike: GO",2012,"Civil innocent","Il ne gêne personne, et pourtant tout le monde lui tire dessus.","chicken f0e8dc fff d33 crosshair:3f5 bandana:5a6a4a"],
+["Le poulet à shooter","Fable",2004,"Ballon d'Albion","Un concours récompense le plus beau coup de pied. Pauvre bête.","chicken c8803a f0d8a8 c33 daze feathersfly"],
+["Richard","Hotline Miami",2012,"Masque de coq","« Aimes-tu faire du mal aux gens ? » Il pose les questions.","chicken f5f0e0 ffd84a e23 jacket:f5e6c8 letter neon eyes:111"],
+["Sonny Featherland","Chicken Police",2020,"Coq détective","Un vieux flic à plumes dans un polar en noir et blanc.","chicken c8c8c8 eee 888 hat:444 robe:555 tie:222 cigar"],
+["Le poulet mural","Castlevania",1986,"Rôti de château","Caché dans un mur depuis des siècles, et pourtant il soigne.","roast c8782a f0c070 fafafa bricks"],
+["Le poulet de Rivebois","Skyrim",2011,"Intouchable","Frappe cette poule et tout le village sort les épées.","chicken a8583a e8c8a0 c33 dragonhelm swordsback"],
+["Kulu-Ya-Ku","Monster Hunter World",2018,"Voleur d'œufs","Il ramasse un rocher et s'en sert comme bouclier.","bird c8b06a f0e4b8 e0603a crest:e0603a rock spots:7a6a3a"]],
+felides:[
+["Miaouss","Pokémon Rouge / Bleu",1996,"Chat porte-bonheur","Il adore tout ce qui brille. Celui de la télé parle, en plus.","cat f5e8c0 fff ffd84a coinhead:ffd84a whisk"],
+["Félinferno","Pokémon Soleil / Lune",2016,"Catcheur tigré","Sa ceinture crache du feu, et il assure le spectacle.","cat 3a3a42 8a8a92 e0402a stripes:e0402a belt:ffb02a fire:ff7a2a angry eyes:fd4"],
+["Solgaleo","Pokémon Soleil / Lune",2016,"Lion solaire","On l'appelle « la bête qui dévore le soleil ».","cat f5f5fa ffd84a ff8a2a sunmane:ffb52a gem:4ac8e8 eyes:4ae glow"],
+["Luxray","Pokémon Diamant / Perle",2006,"Lion électrique","Ses yeux dorés voient à travers les murs.","cat 3a5ab8 222 ffd84a mane:22222c eyes:fd3 glow bolt:ffe95a"],
+["Blinx","Blinx: The Time Sweeper",2002,"Balayeur du temps","Il aspire le temps et le recrache. Rembobine, accélère, recommence.","cat f0902a fff 3a6ad0 goggles:4ac8f0 jacket:3a6ad0 vacuum"],
+["Big","Sonic Adventure",1998,"Gros matou pêcheur","Il cherche Froggy, sa grenouille. Encore.","cat 7a5ab8 f0e0f0 a8703a big belly:f0e8f0 rod froggy sleepy"],
+["Blaze","Sonic Rush",2005,"Princesse de feu","Elle vient d'une autre dimension et garde les Sol Emeralds.","cat a87ad0 f8e8e0 e8407a robe:7a3a9a fire:ff7a2a gem:e33 ponytail lashes"],
+["M'aiq le Menteur","Morrowind",2002,"Khajiit philosophe","M'aiq en sait beaucoup et en dit un peu. Il est de tous les épisodes.","cat b8925a e8d8b0 8a6a3a hood:c89a3a spots:7a5a2c robe:a8762a"],
+["King","Tekken",1994,"Catcheur au masque de jaguar","Il se bat pour financer un orphelinat.","cat e0a83a fff0c8 4a7ad0 spots:5a3a1a muscle:d89a6a angry cape:4a5ad0"],
+["Felyne","Monster Hunter",2004,"Chat compagnon","Il cuisine, il se bat, et il vole ton butin. Miaou !","cat f0dcb0 fff a8703a eartip:8a5a34 pawclub armor:7a8a5a"],
+["Morgana","Persona 5",2016,"Voleur fantôme","Ce n'est PAS un chat. Et il voudrait que tu ailles te coucher.","cat 2a2a32 fafafa ffd84a mask:1a1a20 bandana:ffd84a eyes:4af sword:dde whitemouth"],
+["Rengar","League of Legends",2012,"Chasseur de trophées","Il bondit des buissons et porte ses trophées en collier.","cat c8c0b4 f0ece4 a83a2a mane:f0ece4 eyepatch:5a3a2a toothneck knife:ccd angry"],
+["Yuumi","League of Legends",2019,"Chatte magique","Elle s'accroche à un allié et le laisse faire tout le travail.","cat a8b4d8 fff 8a5ad0 book moongem:9fe0ff cheeks lashes"],
+["Nargacuga","Monster Hunter Freedom Unite",2008,"Wyverne panthère","Dans le noir, on ne voit que la traînée rouge de ses yeux.","cat 22242e 3a3e4c e22 eyes:f22 glow trails wings:2a2c38"],
+["Mae","Night in the Woods",2017,"Chatte désabusée","Elle a quitté la fac et marche sur les fils électriques.","cat 4a5a78 5a6a88 e0603a bangs:c04a3a bigeyes:f8f0e0 robe:e8903a"],
+["Le chat","Stray",2022,"Chat errant","Une touche pour miauler, un drone sur le dos, une ville à sauver.","cat e0903a fff5e0 4ae0d0 stripes:b0621a drone neon"],
+["Taokaka","BlazBlue",2008,"Chasseuse affamée","Sous la capuche : deux yeux rouges, un sourire et un ventre vide.","hoodcat d8b88a 2a1a1a c33 eyes:f33 grin claws"],
+["Felicia","Darkstalkers",1994,"Femme-chat","Elle rêve de devenir une star de comédie musicale.","human ffdcc0 4a8ae0 fff ears:ptr:4a8ae0 hair:4a8ae0 bell:ffd84a whisk pawgloves"],
+["Red XIII","Final Fantasy VII",1997,"Fauve à la queue de feu","Son vrai nom est Nanaki, et il est bien plus jeune qu'il n'en a l'air.","cat d0502a f0a05a 222 hair:2a1a1a eyepatch:a22 feather:f5e6c8 marks:222 fire:ff8a2a"],
+["Bubsy","Bubsy",1993,"Lynx à jeux de mots","« Qu'est-ce qui pourrait mal tourner ? » Un peu tout, en fait.","cat e8963a fff8e8 e33 robe:fafafa bang2:e33 tufts:8a4a1a grin"]],
+suides:[
+["Ganon","The Legend of Zelda",1986,"Roi démon porcin","Il lui faut une flèche d'argent pour rester au tapis.","pig 3a7a8a 8ac0b0 e08a2a tusks:f0e8d0 bighorns:e8d8b0 trident:ddd cape:7a2a2a eyes:fd3 angry"],
+["Pumbaa","Le Roi lion",1994,"Phacochère sans souci","Dans l'étage bonus, il gobe tous les insectes qui tombent. Hakuna matata.","boar b05a3a e0a880 2a1a1a tusks:f0e8d0 mane:2a1a1a bug grin"],
+["Gruikui","Pokémon Noir / Blanc",2010,"Cochon de feu","Quand il s'enrhume, il souffle de la fumée noire par le groin.","pig e8702a 3a2a2a ffd84a mask:3a2a2a cheeks"],
+["Roitiflam","Pokémon Noir / Blanc",2010,"Cochon lutteur","Sa barbe de feu grandit avec sa colère.","pig d8502a 4a3a3a ffb02a tusks:fff firebeard bighorns:4a3a3a belt:ffd84a angry"],
+["Groret","Pokémon Rubis / Saphir",2002,"Cochon manipulateur","Ses pas de danse bizarres prennent le contrôle de ta tête.","pig a88ac8 e8a0c0 222 pearls:222 mask:4a4a52 swirl"],
+["Gourmelet","Pokémon Écarlate / Violet",2022,"Cochon parfumé","Il renifle toute la journée. L'ennemi croit qu'il se bat, il cherche à manger.","pig 5a6460 8a9890 e8c84a tuft:3a4440 leaf:6ab04a cheeks"],
+["Mammochon","Pokémon Diamant / Perle",2006,"Mammouth-sanglier","Congelé dix mille ans, il s'est réveillé en pleine forme.","boar 7a4e34 e0c8a0 6ab0e8 bigtusks:f0f4fa fur:5a3622 goggles:8ac8f0 snow"],
+["Zhu Bajie","Black Myth: Wukong",2024,"Compagnon de voyage","Glouton, vantard et mi-cochon, il suit le Prédestiné vers l'Ouest.","pig c89a82 e8c0a8 6a3a2a rake robe:6a3a2a beads hat3:2a2222"],
+["Bebop","Teenage Mutant Ninja Turtles",1989,"Phacochère punk","Le premier grand boss du jeu d'arcade, avec Rocksteady jamais loin.","boar 8a5a3a c89a72 8a3ab0 mohawk:8a3ab0 shades:c3f tusks:fff gun:889 vest:c33"],
+["Bormin","Mutant Year Zero",2018,"Sanglier mutant","Il charge les ennemis tête baissée, le fusil à pompe en main.","boar 6a5a4a a8947c 4a5a4a tusks:f0e8d0 armor:5a5e54 gun:555 scar:a66"],
+["Le cochon","Minecraft",2009,"Monture à carotte","Une selle, une carotte au bout d'un bâton, et c'est parti.","cube f0a0a8 e07a8a fff cubepig carrot"],
+["Piglin","Minecraft",2020,"Marchand du Nether","Porte de l'or sur toi ou prépare-toi à courir.","cube e8a890 d08870 ffd84a cubepig tuskcube robe:6a4a2a"],
+["Le Roi cochon","Angry Birds",2009,"Voleur d'œufs","Il n'a jamais mangé un seul œuf, mais ne le répète pas.","pig 6ac83a 9ae05a ffd84a crown:ffd84a round smug"],
+["Chopper","Overwatch",2016,"Masque de cochon","Un crochet, une chaîne, et te voilà nez à groin avec son fusil.","human d8a888 888 5a4a3a pigmask:9a8a80 hook ponytail armor:4a4a44 big"],
+["Pey'j","Beyond Good & Evil",2003,"Oncle mécano","Il a élevé Jade, il répare tout, et il est plutôt gaz.","pig d8a888 f0ccb0 4a7a5a goggles:c83 robe:4a7a5a wrench mustache"],
+["Bristleback","Dota 2",2013,"Bagarreur à piquants","Il se bat de dos, et c'est toi qui as mal.","boar a87a4a e0c090 7a3a2a quills:e8d8b0 tusks:fff mace angry"],
+["Le chevaucheur de cochon","Clash of Clans",2012,"Cavalier à crête","HOOOOG RIDER ! Les remparts, son cochon les saute.","human 8a5a3a 2a1a14 d8a83a mohawk:2a1a14 beard:2a1a14 hammer:888 pigmount"],
+["Bullfango","Monster Hunter",2004,"Sanglier sournois","Il te charge toujours quand tu combats autre chose.","boar 5a4030 a8886a 333 tusks:f0ead8 fur:3a281e angry dust"],
+["Le troufion","Hogs of War",2000,"Cochon de guerre","Des cochons en guerre pour des truffes. Tout est dit.","pig f0a8a0 f8c8c0 5a6a3a helm:5a6a3a armor:5a6a3a gun:555 cigar"],
+["Le cochon maléfique","Tomba!",1997,"Sorcier porcin","Tomba doit capturer les sept cochons maléfiques pour lever leur sort.","pig b86ac8 e8b0e0 f0c03a wizard:5a2a8a robe:5a2a8a staff:ffd84a swirl angry"]]
+};
+/* Portraits en pixel art, dessinés par le Carnet à partir d'une petite description :
+   « forme couleur1 couleur2 couleur3 accessoire:couleur … ». Grille de 56 × 56, contour et ombres ajoutés tout seuls. */
+const PX = 56, pixCache = {};
+function pixelArt(spec, hue, scene){
+  const key = spec+"|"+hue+"|"+scene; if(pixCache[key]) return pixCache[key];
+  const [kind,ca,cb,cc,...ex] = spec.split(" "), X = {};
+  const hx = c => { c = c.length===3 ? [...c].map(q=>q+q).join("") : c; return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)); };
+  ex.forEach(t=>{ const q=t.split(":"); X[q[0]] = q[1]||cc; if(q[2]) X[q[0]+"C"]=q[2]; });
+  const img = new Uint8ClampedArray(PX*PX*4), C = PX/2-.5;
+  const put = (x,y,c,a=1)=>{ if(x<0||y<0||x>=PX||y>=PX) return; const i=(y*PX+x)*4; for(let k=0;k<3;k++) img[i+k]=img[i+k]*(1-a)+c[k]*a; img[i+3]=255; };
+  const hsl = (h,s,l)=>{ const f=n=>{ const k=(n+h/30)%12, a=s*Math.min(l,1-l); return 255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))); }; return [f(0),f(8),f(4)]; };
+  /* Décor */
+  const rnd = rng(hashStr(key)), H2 = (hue+55)%360;
+  for(let y=0;y<PX;y++) for(let x=0;x<PX;x++){ const t=Math.floor(y/4)/13; put(x,y,hsl(hue+t*45,.62,.10+t*.17)); }
+  for(let i=0;i<26;i++) put(Math.floor(rnd()*PX),Math.floor(rnd()*30),[255,255,255],.3+rnd()*.5);
+  if(scene===0){ for(let y=8;y<42;y++) for(let x=0;x<PX;x++) if((x-C)**2+(y-25)**2<290 && !(y>24&&y%4===0)) put(x,y,hsl(H2-(y-8)*1.4,.9,.62-y*.004)); }
+  if(scene===0||scene===3) for(let y=42;y<PX;y++) for(let x=0;x<PX;x++){ put(x,y,hsl(hue,.7,.09)); const s=(x-C)/(y-36); if([42,45,49,54].includes(y)||Math.abs(s-Math.round(s))<.55/(y-36)) put(x,y,hsl(H2,.9,.55)); }
+  if(scene===1){ for(let x=0;x<PX;x++){ const a=36+Math.round(4*Math.sin(x/5+hue)), b=44+Math.round(3*Math.sin(x/3.5)); for(let y=a;y<PX;y++) put(x,y,hsl(hue+20,.5,y<b?.24:.16)); } for(let y=5;y<15;y++) for(let x=38;x<50;x++) if((x-44)**2+(y-10)**2<22) put(x,y,hsl(H2,.8,.85)); }
+  if(scene===2) for(let y=0;y<PX;y++) for(let x=0;x<PX;x++){ const a=Math.atan2(y-26,x-C)*8/Math.PI; if(Math.floor(a+16)%2) put(x,y,hsl(H2,.75,.45),.5); }
+  if(scene===3) for(let i=0;i<7;i++){ const w=8,h=10+Math.floor(rnd()*20); for(let y=42-h;y<42;y++) for(let x=i*8;x<i*8+w-1;x++) put(x,y,x%3===1&&y%4===1&&rnd()<.6?hsl(H2,.9,.65):hsl(hue,.5,.16)); }
+  /* Calques */
+  let L; const P=(x,y,c)=>{ x=Math.round(x); y=Math.round(y); if(x>=0&&y>=0&&x<PX&&y<PX) L[y*PX+x]=c; };
+  const box=(x0,y0,x1,y1,c,f)=>{ const q=hx(c); for(let y=Math.max(0,Math.floor(y0));y<=Math.min(PX-1,Math.ceil(y1));y++) for(let x=Math.max(0,Math.floor(x0));x<=Math.min(PX-1,Math.ceil(x1));x++) if(f(x,y)) L[y*PX+x]=q; };
+  const e=(x,y,rx,ry,c)=>box(x-rx,y-ry,x+rx,y+ry,c,(u,v)=>((u-x)/(rx+.1))**2+((v-y)/(ry+.1))**2<=1);
+  const r=(x,y,w,h,c)=>box(x,y,x+w-1,y+h-1,c,()=>true);
+  const l=(x1,y1,x2,y2,w,c)=>{ const d=(x2-x1)**2+(y2-y1)**2||1; box(Math.min(x1,x2)-w,Math.min(y1,y2)-w,Math.max(x1,x2)+w,Math.max(y1,y2)+w,c,(u,v)=>{ const t=Math.max(0,Math.min(1,((u-x1)*(x2-x1)+(v-y1)*(y2-y1))/d)); return (u-x1-t*(x2-x1))**2+(v-y1-t*(y2-y1))**2<=(w/2)**2+.05; }); };
+  const p=(a,c)=>{ const xs=a.filter((_,i)=>!(i%2)), ys=a.filter((_,i)=>i%2); box(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),c,(u,v)=>{ let s=false; for(let i=0,j=xs.length-1;i<xs.length;j=i++) if((ys[i]>v)!==(ys[j]>v)&&u<(xs[j]-xs[i])*(v-ys[i])/(ys[j]-ys[i])+xs[i]) s=!s; return s; }); };
+  const M=x=>2*C-x;
+  const eM=(x,y,rx,ry,c)=>{ e(x,y,rx,ry,c); e(M(x),y,rx,ry,c); }, lM=(a,b,c,d,w,k)=>{ l(a,b,c,d,w,k); l(M(a),b,M(c),d,w,k); },
+    pM=(a,c)=>{ p(a,c); p(a.map((v,i)=>i%2?v:M(v)),c); };
+  const lay=(f,flat)=>{ L=new Array(PX*PX); f(); const has=(x,y)=>x>=0&&y>=0&&x<PX&&y<PX&&L[y*PX+x];
+    for(let y=0;y<PX;y++) for(let x=0;x<PX;x++){ const c=L[y*PX+x];
+      if(c){ const k=flat?1:!has(x,y-1)?1.18:(!has(x,y+2)||!has(x+2,y))&&y<PX-2?.76:1; put(x,y,k>1?c.map(v=>v+(255-v)*.3):c.map(v=>v*k)); }
+      else if(!flat){ const n=has(x-1,y)||has(x+1,y)||has(x,y-1)||has(x,y+1); if(n) put(x,y,n.map(v=>v*.16)); } } };
+  const on=(...k)=>k.find(q=>X[q]!==undefined), when=(k,f,flat)=>{ const q=on(...[].concat(k)); if(q) lay(()=>f(X[q]),flat); };
+  const K = {deer:[24,8,9,5.5,23],bull:[24,10,9,6,22],goat:[24,8,9,5.5,22],sheep:[26,8,8,5,25],duck:[22,10,10,4.5,19],goose:[14,7,6,3.5,12],swan:[14,7,6,3.5,12],rabbit:[27,10,9,5,25],
+    wolf:[25,10,9,5,23],fox:[25,10,9,5,23],dog:[25,10,10,5,22],tanuki:[25,11,9,5.5,23],cat:[25,11,9,5.5,24],hoodcat:[25,11,10,5,25],bear:[24,11,10,5,22],panda:[24,11,10,5.5,22],otter:[24,10,9,5,22],badger:[24,10,9,5,22],
+    pig:[25,11,10,5.5,21],boar:[25,11,10,6,21],chicken:[21,8,8,4,19],bird:[19,8,8,4,17],chick:[30,14,14,5,25],human:[25,8,9,3.8,25],skull:[23,8,9,4,22],cube:[24,10,10,6,23],wire:[25,9,9,4,24],roast:[25,9,9,4,24]}[kind];
+  const [hy,rx,ry,ex_,ey] = K, top = hy-ry, cx=C, dk="1a1418", bird=/duck|goose|swan|chick|bird/.test(kind), long=/goose|swan/.test(kind);
+  const glowC = X.aura||X.eyes||cc;
+  /* Derrière */
+  if(X.aura||on("glow","neon")) for(let y=0;y<PX;y++) for(let x=0;x<PX;x++){ const d=Math.hypot(x-C,y-27); if(d<26) put(x,y,hx(glowC),.4*(1-Math.floor(d/4)*4/26)); }
+  when("rainbow",()=>["e33","f93","fe4","5c5","4af","a6e"].forEach((c,i)=>{ for(let a=0;a<3.2;a+=.03) l(C+Math.cos(a)*(27-i*2),34-Math.sin(a)*(27-i*2),C+Math.cos(a)*(27-i*2),34-Math.sin(a)*(27-i*2),2,c); }),true);
+  when("ninetails",c=>[-4,-3,-2,-1,0,1,2,3,4].forEach(i=>{ const a=i*.36; l(C,46,C+Math.sin(a)*25,36-Math.cos(a)*24+Math.abs(i)*2,5,c); e(C+Math.sin(a)*25,36-Math.cos(a)*24+Math.abs(i)*2,2,2,"fff"); }));
+  when("twotails",()=>[-1,1].forEach(s=>{ l(C+s*8,50,C+s*20,34,8,ca); e(C+s*21,31,4,4,"fff"); }));
+  when(["quills","spikesback","wings","fan"],c=>{ const w=X.wings; for(let i=-5;i<=5;i++){ const a=i*.3; p([C+Math.sin(a-.12)*12,34-Math.cos(a-.12)*12,C+Math.sin(a)*26,32-Math.cos(a)*(w?18:25),C+Math.sin(a+.12)*12,34-Math.cos(a+.12)*12],c); } });
+  when("disc",c=>{ e(C,17,15,15,c); e(C,17,10,10,"1d2030"); });
+  when("ring",c=>{ e(C,34,24,15,c); e(C,33,20,12,"2a1a4a"); });
+  when("sunmane",c=>{ for(let i=0;i<14;i++){ const a=i*Math.PI/7; p([C+Math.cos(a-.2)*14,25+Math.sin(a-.2)*14,C+Math.cos(a)*24,25+Math.sin(a)*24,C+Math.cos(a+.2)*14,25+Math.sin(a+.2)*14],c); } e(C,25,16,16,"fff"); });
+  when("cape",c=>pM([C-9,38,C-22,56,C+1,56,C+1,38],c));
+  when("cardframe",()=>{ r(9,3,38,53,"b89a62"); r(12,6,32,48,"d8c08a"); });
+  when("bricks",()=>{ for(let y=0;y<14;y++) for(let x=-1;x<8;x++) r(x*8+(y%2)*4,y*4,7,3,(x+y)%3?"5a4a6a":"4a3c5a"); },true);
+  when(["pack","vacuum","keg"],c=>r(C-19,34,9,18,X.keg?"9a6234":c));
+  when("mechfist",c=>{ l(C-12,48,C-20,30,4,"777"); e(C-20,20,7,7,c); [0,1,2].forEach(i=>r(C-26+i*4,10,3,8,c)); });
+  when("swordsback",()=>{ l(8,50,47,6,3,"ccd"); l(47,50,8,6,3,"ccd"); });
+  when(["swarm","cubs"],()=>[[7,44],[48,44],[5,25],[50,25]].forEach(([x,y])=>{ e(x,y,4,4,X.cubs?"777":"fafafa"); r(x-1,y-6,2,2,X.cubs?"222":"e33"); P(x-1,y,hx("111")); P(x+1,y,hx("111")); }));
+  /* Corps */
+  const suit = X.robe||X.armor||X.jacket||X.suit||X.vest||X.overalls||X.pigmount;
+  if(!/chick$|roast|wire|cube/.test(kind)) lay(()=>{ const c=suit||(kind==="human"?cc:kind==="panda"?cb:X.head?ca:ca), big=X.big?5:0;
+    e(C,55,14+big,15+big*.4,c);
+    if(long) l(C,18,C,48,7,ca); else l(C,hy+4,C,48,kind==="human"||bird?8:12,kind==="hoodcat"||kind==="skull"?cb:ca);
+    if(X.neck) l(C,28,C,48,9,ca);
+    if(!suit&&kind!=="human"&&kind!=="panda") e(C,55,8+big,11,X.belly||(bird?ca:cb));
+    if(X.overalls){ e(C,44,9,4,ca); }
+    if(X.jacket||X.vest||X.armor){ p([C-5,39,C+5,39,C,54],X.jacket||X.vest?"f0ece0":cb); }
+    if(X.robe) p([C-4,39,C+4,39,C,46],kind==="human"?ca:cb);
+  });
+  when("armor",c=>eM(C-13,45,6,5,c)); when("spikes",c=>[-1,1].forEach(s=>p([C+s*17-3,43,C+s*20,34,C+s*17+3,43],c)));
+  when("fur",c=>{ for(let i=-4;i<=4;i++) p([C+i*4-4,38,C+i*4,49-Math.abs(i),C+i*4+4,38],c); e(C,38,17,3,c); });
+  when("ringbelly",c=>{ e(C,49,8,7,c); e(C,49,5,4,ca); });
+  when(["stripes","scales"],c=>{ [-1,1].forEach(s=>[44,48,52].forEach(y=>l(C+s*13,y,C+s*7,y+1,1.6,c))); },true);
+  when("muscle",c=>{ e(C,52,15,12,c); l(C,44,C,56,1,"8a5a3a"); });
+  when(["buoy","fluff"],c=>{ e(C,41,14,4.5,c); });
+  when(["scarf","collar"],c=>{ e(C,long?32:38,long?5:10,2.6,c); if(X.scarf) p([C+4,38,C+11,38,C+10,52,C+5,50],c); });
+  if(X.bandana&&!/duck/.test(kind)) lay(()=>p([C-10,37,C+10,37,C,48],X.bandana));
+  when(["tie","zip"],c=>{ p([C-2,40,C+2,40,C+3,50,C,54,C-3,50],c); });
+  when(["bow"],c=>{ pM([C,41,C-8,37,C-8,46],c); e(C,41.5,1.6,1.6,c); });
+  when(["bell","medal","coin","toothneck","beads","key","egg","bomb","letter","chain"],c=>{ if(X.toothneck||X.beads||X.chain) for(let i=-4;i<=4;i++){ e(C+i*2.6,43-Math.abs(i),1,X.toothneck?2:1.2,X.toothneck?"fff":X.chain?"999":"c08a4a"); }
+    else if(X.egg||X.bomb){ e(C,48,7,7,X.egg?"fafafa":"333"); if(X.egg) eM(C-3,47,1.5,1.5,"4ad"); else l(C+4,42,C+8,38,1.4,"fc4"); } else { e(C,45,3.4,3.4,c); r(C,44,1,3,"7a5a10"); } });
+  when("belt",c=>{ r(C-13,48,27,4,c); e(C,50,3,3,"fff3b0"); });
+  when("bolt",c=>[[6,8],[43,6]].forEach(([x,y])=>p([x+4,y,x,y+9,x+3,y+9,x+1,y+18,x+8,y+7,x+4,y+7,x+7,y],c)));
+  when(["wind","trails","stink"],c=>[14,24,34].forEach((y,i)=>{ l(1,y,11-i,y-2,1.6,c); l(PX-2,y+3,PX-12+i,y+1,1.6,c); }),true);
+  when("fire",c=>[-1,1].forEach(s=>{ p([C+s*20-5,44,C+s*20-4,34,C+s*20-1,38,C+s*20,28,C+s*20+3,37,C+s*20+5,34,C+s*20+5,44],c); e(C+s*20,42,2,3,"ffe98a"); }));
+  /* Oreilles et cornes */
+  const E = X.ears||({deer:"leaf",bull:"leaf",goat:X.flop?"none":"leaf",sheep:"leaf",rabbit:"long",wolf:"ptr",fox:"ptr",cat:"ptr",tanuki:"rnd",bear:"rnd",panda:"rnd",otter:"small",badger:"small",dog:"flop",pig:"pig",boar:"pig"})[kind];
+  const ec = X.earsC||(kind==="panda"?cb:ca), ei = kind==="human"?"e8a8a0":kind==="fox"?"2a2020":cb;
+  const antlers=c=>{ lay(()=>{ lM(C-4,top+3,C-10,top-7,2.4,c); lM(C-10,top-7,C-15,top-12,2,c); lM(C-10,top-7,C-7,top-14,2,c); lM(C-8,top-3,C-16,top-4,2,c); lM(C-13,top-10,C-19,top-9,1.8,c); }); };
+  const defA = kind==="deer"&&!X.antler&&!X.mini&&!X.unicorn&&!X.flower; if(X.antler) antlers(X.antler); else if(defA&&!X.scarf) antlers("8a6a40");
+  when("orbs",c=>{ eM(C-15,top-12,3,3,c); eM(C-7,top-14,2.4,2.4,c); eM(C-19,top-8,2.2,2.2,c); });
+  when("leaves",c=>{ eM(C-15,top-11,3.4,2.6,c); eM(C-7,top-13,2.6,2.4,c); eM(C-17,top-4,3,2,c); });
+  when("horns",c=>{ lM(C-8,top+4,C-17,top+2,4,c); lM(C-17,top+2,C-20,top-6,3,c); });
+  when("bighorns",c=>{ lM(C-8,top+3,C-15,top-3,4.4,c); lM(C-15,top-3,C-12,top-11,3,c); });
+  when(["goathorns","dragonhorns","dragonhelm"],c=>{ if(X.dragonhelm) c="e8e0d0"; lM(C-4,top+2,C-8,top-7,3.6,c); lM(C-8,top-7,C-15,top-11,2.6,c); });
+  when("ramhorns",c=>{ eM(C-12,hy-3,6,6.4,c); eM(C-12,hy-2,2.6,2.8,"3a2a20"); });
+  when(["mini"],c=>{ pM([C-7,top+3,C-7,top-6,C-3,top+2],c); });
+  when("unicorn",c=>{ p([C-3,top+3,C,top-15,C+3,top+3],c); });
+  if(E&&E!=="none") lay(()=>{
+    if(E==="leaf"){ pM([C-6,hy-5,C-18,hy-9,C-17,hy-3,C-7,hy],ec); pM([C-9,hy-4,C-16,hy-7,C-15,hy-4],ei); }
+    if(E==="ptr"){ const h=kind==="fox"?12:9; pM([C-rx,hy-2,C-rx-1,top-h+4,C-2,top+2],ec); pM([C-rx+2,hy-5,C-rx+1,top-h+8,C-4,top+2],ei); }
+    if(E==="rnd"){ eM(C-9,top+2,4.6,4.6,ec); eM(C-9,top+2.5,2.4,2.4,kind==="panda"?cb:cb); }
+    if(E==="small"){ eM(C-8,top+3,3,3,ec); eM(C-8,top+3.5,1.3,1.3,cb); if(X.rabbitears) pM([C-8,top+4,C-10,top-7,C-3,top+2],ec); if(X.longears) pM([C-6,top,C-23,top-6,C-7,hy+3],ec); }
+    if(E==="pig"){ pM([C-3,top+2,C-13,top-5,C-13,hy-2],ec); pM([C-6,top+3,C-11,top-1,C-11,hy-4],cb); }
+    if(E==="flop"){ const f=X.flopear2||(kind==="dog"?(X.topknot?cb==="fff"?"e8c040":cb:ec):ec); eM(C-11,hy+1,4,8,f); }
+    if(E==="long"){ if(X.flopear){ lM(C-7,top+2,C-15,hy,5,ec); lM(C-15,hy,C-16,hy+14,6,ec); if(X.eartip) eM(C-16,hy+14,3,4,X.eartip); }
+      else{ lM(C-5,top+3,C-8,top-14,6,ec); lM(C-5,top+1,C-8,top-12,2,ei); if(X.eartip) eM(C-8,top-13,2.8,4,X.eartip); if(X.eartear) r(C+5,top-14,7,5,ca); } }
+  });
+  when("flop",()=>eM(C-11,hy+3,3.6,9,ca));
+  when("mane",c=>{ if(/cat/.test(kind)) for(let i=0;i<16;i++){ const a=i*Math.PI/8; e(C+Math.cos(a)*12,27+Math.sin(a)*11,4.5,4.5,c); } else { e(C,top+1,8,4,c); eM(C-9,hy+8,4,8,c); } });
+  if(kind==="sheep") lay(()=>{ const w=cb; for(let i=0;i<12;i++){ const a=i*Math.PI/6; e(C+Math.cos(a)*11,24+Math.sin(a)*10,4.6,4.6,w); } for(let i=-3;i<=3;i++) e(C+i*5,46+Math.abs(i),5,5,w); r(C-14,48,29,8,w); });
+  if(X.hair&&kind==="human") lay(()=>{ e(C,hy,11,12,X.hair); r(C-11,hy,23,15,X.hair); });
+  /* Tête */
+  if(kind==="human") lay(()=>{ e(C,hy,rx,ry,ca); });
+  else if(kind==="cube") lay(()=>{ const chick=on("cubechicken"); r(C-12,37,25,19,X.robe||ca); if(on("cubeears")) [-1,1].forEach(s=>r(C+s*6-2,3,5,13,ca)); r(C-10,14,21,21,ca);
+      if(chick){ r(C-5,26,11,5,"ffa23a"); r(C-2,31,5,5,"e33"); } else if(on("cubepig")){ r(C-5,26,11,7,cb); r(C-3,28,2,3,"7a3a3a"); r(C+3,28,2,3,"7a3a3a"); } else { r(C-6,27,13,8,cb); r(C-3,29,2,2,dk); r(C+3,29,2,2,dk); }
+      if(X.robe===undefined&&!chick&&X.shroom){ r(C-9,16,5,4,"eee"); r(C+5,20,4,4,"eee"); r(C-8,46,6,5,"eee"); } });
+  else if(kind==="roast") lay(()=>{ e(C,46,22,5,cc); e(C,36,16,12,ca); e(C-4,31,7,4,cb); lM(C-14,40,C-21,28,5,ca); eM(C-22,25,3,3,"f5ecd8"); });
+  else if(kind==="wire") lay(()=>{ const w=(a,b,c,d)=>l(a,b,c,d,1.6,"fff"); w(18,20,37,18);w(37,18,39,33);w(39,33,17,35);w(17,35,18,20); w(20,20,15,3);w(15,3,24,19);w(31,18,38,2);w(38,2,36,18); w(28,35,28,48);w(28,40,16,36);w(28,40,42,46);w(28,48,20,55);w(28,48,37,55); w(23,25,23,28);w(33,24,33,27);w(24,31,33,30); w(2,52,54,52); w(44,52,47,45);w(47,45,50,52); });
+  else if(kind==="hoodcat") lay(()=>{ e(C,hy,13,13,ca); pM([C-13,hy-2,C-13,top-7,C-2,top],ca); e(C,hy+2,9,8,cb); });
+  else if(kind==="skull") lay(()=>{ e(C,hy-2,rx,ry-2,ca); p([C-6,hy,C+6,hy,C+4,hy+15,C-4,hy+15],ca); eM(C-1.6,hy+11,.8,1.6,dk); r(C-3,hy+15,7,1,"8a7a60"); });
+  else lay(()=>{ if(kind==="chick") e(C,34,17,17,ca); else e(C,hy,rx,ry,X.head||ca);
+      if(X.headwhite) e(C,hy-1,rx,ry-1,X.headwhite); if(X.half) box(C+.5,0,PX,hy+ry,X.half,(x,y)=>((x-C)/(rx+.1))**2+((y-hy)/(ry+.1))**2<=1);
+      if(/wolf|fox|tanuki/.test(kind)) pM([C-rx,hy-1,C-rx-4,hy+6,C-3,hy+10],kind==="wolf"?ca:cb);
+      if(kind==="cat"&&!X.whitemouth) eM(C-4,hy+5,5,3.6,ca);
+      if(kind==="deer"||kind==="goat"){ e(C,hy+8,5.4,6,X.head||ca); }
+      if(kind==="badger"){ p([C-3,top,C+3,top,C+4,hy+8,C-4,hy+8],cb); eM(C-8.5,hy+2,1.8,5,cb); }
+      if(kind==="chick") e(C,44,9,7,cb); });
+  /* Marques du pelage */
+  when("mask",c=>{ if(kind==="duck"||kind==="chicken"){ r(C-rx+1,ey-3,rx*2-1,6,c); } else eM(C-ex_,ey+.5,4,3.2,c); });
+  if(kind==="panda") lay(()=>eM(C-ex_-.5,ey+1,4,4.4,cb),true);
+  when("spots",c=>{ eM(C-6,top+3,1.3,1.3,c); e(C,top+2,1.4,1.4,c); eM(C-9,hy+3,1.3,1.6,c); eM(C-8,49,1.6,1.6,c); eM(C-3,45,1.4,1.4,c); },true);
+  if(X.stripes&&!/otter/.test(kind)) lay(()=>{ l(C,top,C,top+5,1.8,X.stripes); lM(C-4,top+1,C-3,top+5,1.6,X.stripes); lM(C-10,hy,C-6,hy+1,1.6,X.stripes); lM(C-10,hy+4,C-6,hy+4,1.6,X.stripes); },true);
+  when("marks",c=>{ p([C-2,top+1,C+2,top+1,C,top+7],c); lM(C-9,hy+3,C-6,hy+5,1.8,c); lM(C-7,top+3,C-5,top+5,1.6,c); },true);
+  when("patch",c=>{ e(C-5,ey,4.4,5,c); e(C+10,48,5,5,c); },true);
+  when("honeycap",()=>{ e(C,top+4,9,4.4,"e8e4da"); },true);
+  /* Museau, bec */
+  const nose=(y,c)=>{ e(C,y,2,1.3,c||dk); };
+  const bill="ffa02a";
+  lay(()=>{
+    if(kind==="deer"){ e(C,hy+10,4.4,4,cb); nose(hy+8.5,X.rednose?"e33":0); }
+    if(kind==="bull"){ e(C,hy+8.5,8,5,cb); eM(C-3.4,hy+8,1,1.2,dk); l(C-3,hy+11.5,C+3,hy+11.5,1,dk); }
+    if(kind==="goat"){ e(C,hy+9,4.6,4.6,cb); nose(hy+7); l(C,hy+9,C,hy+11,1,dk); }
+    if(kind==="sheep"){ nose(hy+3,"c88"); l(C,hy+4,C,hy+6,1,"633"); }
+    if(kind==="duck"){ e(C,hy+7,9.5,3.4,bill); e(C,hy+9.4,6.5,2.4,"d97a1a"); eM(C-2,hy+5.6,.6,.6,"8a4a10"); }
+    if(long){ e(C,hy+5,4.4,2.6,X.honk||kind==="goose"?cb:"ffb03a"); if(X.honk) e(C,hy+7,2.6,1.8,"a02a2a"); }
+    if(kind==="rabbit"){ eM(C-2.4,hy+5,3,2.4,cb); nose(hy+3,"d67a8a"); r(C-1,hy+7,1,3,"fff"); r(C+1,hy+7,1,3,"fff"); }
+    if(/wolf|fox|dog|tanuki/.test(kind)){ e(C,hy+6,5,4.4,cb); nose(hy+4); l(C,hy+5,C,hy+8,1,dk); }
+    if(kind==="cat"){ eM(C-2.2,hy+5.5,3,2.4,cb); nose(hy+3.6,"d6707a"); }
+    if(/bear|panda/.test(kind)){ e(C,hy+5.5,5.4,4.4,kind==="panda"?"fff":cb); nose(hy+3.6); l(C,hy+5,C,hy+7,1,dk); }
+    if(/otter|badger/.test(kind)){ eM(C-2.6,hy+5,3.4,2.8,kind==="badger"?"f0ece4":cb); nose(hy+3); }
+    if(/pig|boar/.test(kind)){ e(C,hy+5,5.6,4.2,cb); eM(C-2,hy+5,1,1.8,"5a2a2a"); }
+    if(/chicken|^bird/.test(kind)){ p([C-4,hy+1,C+5,hy+1,C+.5,hy+9],"ffb52a"); l(C-2,hy+4,C+3,hy+4,1,"b86a10"); }
+    if(kind==="chick") p([C-3,hy-1,C+4,hy-1,C+.5,hy+5],"ff9a2a");
+  });
+  if(kind==="chicken"&&!X.mask||X.wattle) lay(()=>{ e(C-1.6,hy+11,1.8,3,X.wattle||"e33"); e(C+2.4,hy+11,1.8,3,X.wattle||"e33"); });
+  if(kind==="chicken"&&!on("hair","dragonhelm","hat","mane")||X.roosterhood){ lay(()=>{ if(X.roosterhood){ e(C,hy-4,11,8,X.roosterhood); e(C,hy+2,7,6,ca); p([C-3,hy-6,C+3,hy-6,C,hy-1],"ffa23a"); } const t=X.roosterhood?hy-11:top; [-4,0,4].forEach((d,i)=>e(C+d,t-1-(i===1?2:0),2.6,3.4,"e33")); }); }
+   /* Yeux */
+  if(!/wire|roast/.test(kind)) lay(()=>{ const y=ey, c=X.eyes;
+    if(X.cyclops){ e(C,y,4.6,4.4,"fff"); e(C,y+.5,2,2,dk); return; }
+    if(X.xeyes){ lM(C-ex_-2,y-2,C-ex_+2,y+2,1.4,dk); lM(C-ex_-2,y+2,C-ex_+2,y-2,1.4,dk); return; }
+    if(X.cowl){ pM([C-6,y-2,C-1,y,C-5,y+1.6],"fff"); return; }
+    if(on("sleepy","chill","tired","smug")){ eM(C-ex_,y,2.2,2.2,"fff"); eM(C-ex_,y+1,1,1,dk); lM(C-ex_-3,y-1.4,C-ex_+3,y-1.4,1.8,X.cube?ca:"5a4a4a"); return; }
+    if(X.laugh){ lM(C-ex_-2,y+1,C-ex_,y-1,1.4,dk); lM(C-ex_,y-1,C-ex_+2,y+1,1.4,dk); return; }
+    if(kind==="cube"){ [-1,1].forEach(s=>{ r(C+s*6-1.5,y-1,4,3,"fff"); r(C+s*6+(s<0?.5:-1.5),y-1,2,3,c||dk); }); return; }
+    if(kind==="skull"){ eM(C-ex_,y,2.6,3,dk); eM(C-ex_,y,1,1,c||"f64"); return; }
+    if(on("wide","bigeyes")){ e(C-ex_,y,4,4.4,"fff"); e(C+ex_,y,4,4.4,"fff"); eM(C-ex_+1.5,y,1.2,1.2,X.wide?"3a5ad0":dk); return; }
+    const w=X.big||/duck/.test(kind)?2.8:2.3; eM(C-ex_,y,w,w+.3,X.glow&&c?c:"fff"); if(X.glow&&c) eM(C-ex_,y,1,1,"fff"); else { eM(C-ex_+(X.daze?1.5:.3),y+.3,1.3,1.6,c||dk); if(c) eM(C-ex_+.3,y+.3,.4,.8,dk); }
+    if(X.wink){ r(C+ex_-3,y-3,7,6,ca); l(C+ex_-2,y,C+ex_+2,y,1.4,dk); }
+    if(X.redeye){ l(C+ex_-3,y-2,C+ex_+3,y+2,2.4,"f22"); }
+  },true);
+  if(X.angry) lay(()=>lM(C-ex_-3.4,ey-4,C-ex_+3,ey-1.6,2,kind==="skull"?"5a4a34":hx(ca)[0]+hx(ca)[1]<140?"0a0a10":"2a1a16"),true);
+  when("lashes",()=>{ lM(C-ex_-4.6,ey-3,C-ex_-2.6,ey-1,1,dk); lM(C-ex_-5,ey-.6,C-ex_-2.8,ey-.2,1,dk); },true);
+  when("brow",c=>{ if(c==="222") p([C-7,ey-6,C,ey-3,C+7,ey-6,C+6,ey-3,C,ey-1,C-6,ey-3],c); else eM(C-ex_-1,ey-5,3.4,1.6,c); });
+  when("cheeks",()=>eM(C-ex_-3,ey+4.5,1.6,1.2,"f58a9a"),true); when("freckles",()=>eM(C-ex_-2,ey+4.5,.6,.6,"a8683a"),true);
+  when("tired",()=>lM(C-ex_-2,ey+3,C-ex_+2,ey+3,1,"5a4a3a"),true);
+  if(/cat|otter|hoodcat/.test(kind)||X.whisk) lay(()=>{ lM(C-8,hy+5,C-15,hy+3,1,"e8e8e8"); lM(C-8,hy+7,C-15,hy+8,1,"e8e8e8"); },true);
+  if(kind==="human"&&!X.pigmask) lay(()=>{ l(C-2,hy+5.5,C+2,hy+5.5,1.2,"8a3a3a"); },true);
+  when(["mustache","mustache2"],c=>{ lM(C-1,hy+7,C-8,hy+(X.mustache2?14:6),2.2,X.mustache2||"e8e4da"); });
+  when(["beard","icebeard","firebeard"],c=>{ if(X.firebeard) c="ff8a2a"; const w=kind==="human"||X.firebeard||X.icebeard||X.crown?8:3.4; for(let i=-2;i<=2;i++) p([C+i*w/2-w/2.6,hy+(kind==="human"?6:9),C+i*w/2,hy+20-Math.abs(i)*3,C+i*w/2+w/2.6,hy+(kind==="human"?6:9)],c); });
+  when(["grin","teeth","scream","laugh"],()=>{ if(X.scream){ e(C,hy+6,5,5,"7a1a2a"); r(C-2,hy+2,4,3,"fff"); } else { e(C,hy+(kind==="hoodcat"?6:8),5,2.4,"7a1a2a"); for(let i=-4;i<5;i+=2) r(C+i,hy+(kind==="hoodcat"?5:7),1,X.teeth?3:2,"fff"); } });
+  when("tongue",c=>{ r(C-1.5,hy+10,4,7,c); });
+  when(["tusks","bigtusks","fang","tuskcube"],c=>{ const b=X.bigtusks, q=X.fang||X.tuskcube?"fff":c; if(X.fang) p([C+2,hy+7,C+5,hy+7,C+4,hy+12],q); else { lM(C-6,hy+9,C-(b?14:9),hy+(b?9:6),b?4:2.4,q); if(b) lM(C-14,hy+9,C-17,hy-2,3.4,q); } });
+  when("nosering",c=>{ e(C,hy+12,3,2.6,c); e(C,hy+11.5,1.4,1.4,cb); });
+  when("scar",()=>{ l(C+3,ey-5,C+7,ey+5,1.4,"b04a4a"); },true); when("stitch",()=>{ l(C-9,top+4,C-3,top+7,1,dk); [0,1,2].forEach(i=>l(C-8+i*2.4,top+3+i,C-9+i*2.4,top+6+i,1,dk)); l(C,42,C,55,1,dk); },true);
+  when("blood",()=>{ e(C+4,hy+7,2.4,1.4,"b01020"); r(C+4,hy+8,1,5,"b01020"); e(C-6,48,3,3,"b01020"); },true);
+  when("robot",()=>{ l(C-rx+1,hy+1,C+rx-1,hy+1,.8,"2a1a2a"); eM(C-9,hy+4,.6,.6,"222"); },true);
+  /* Cheveux, chapeaux, lunettes */
+  const hc = X.hair||X.topknot||X.bang;
+  if(hc) lay(()=>{ if(kind==="human"){ p([C-9,hy-1,C-8,top-2,C+8,top-2,C+9,hy-1,C+4,hy-5,C+1,hy-2,C-3,hy-5],hc); } else { e(C-1,top+1,6,3.4,hc); p([C-5,top+2,C+5,top+2,C+1,top+(X.bang?5:8)],hc); if(X.topknot) e(C,top-4,5,4,hc); } });
+  when("bangs",c=>p([C-9,top+4,C+9,top+4,C+5,top+7,C,top+4,C-6,top+8],c)); when("redband",()=>r(C-3,top-1,7,2,"e33"));
+  when(["tuft","crest","bang2","tufts"],c=>{ [-1,0,1].forEach(i=>{ l(C+i*2,top+2,C+i*4,top-(i?3:5),3,c); l(C+i*4,top-(i?3:5),C+i*7,top-(i?5:8),1.8,c); }); });
+  when("mohawk",c=>{ for(let i=-2;i<=2;i++) p([C+i*2-3,top+3,C+i*3,top-9+Math.abs(i),C+i*2+3,top+3],c); });
+  when("braid",c=>{ lM(C-9,hy+2,C-11,hy+16,3.4,c); eM(C-11,hy+13,2,1.2,"d8a83a"); });
+  when("ponytail",c=>{ if(kind==="human") l(C,top+1,C+2,top-7,5,"999"); else { l(C,top+1,C+4,top-7,4,ca); l(C+4,top-7,C+11,top-4,4,ca); } });
+  when("afro",c=>{ e(C,top,13,9,c); }); when("flower",c=>{ [[0,-2.4],[2.4,0],[0,2.4],[-2.4,0]].forEach(([a,b])=>e(C+6+a,top+1+b,1.7,1.7,c)); e(C+6,top+1,1.2,1.2,"fff"); });
+  when("feather",c=>{ p([C+5,top+3,C+14,top-9,C+10,top+5],c); if(X.fan||kind==="otter") p([C-5,top+3,C-14,top-9,C-10,top+5],c); });
+  when("shroom",c=>[[-12,6],[8,4],[-3,1]].forEach(([d,y])=>{ r(C+d+2,y+5,2,5,"eee"); r(C+d,y+1,6,4,c); r(C+d+1,y+2,1,1,"fff"); }));
+  when(["leaf","twig"],c=>{ if(X.twig){ l(C+2,hy+8,C+13,hy+5,1.4,"6a4a2a"); e(C+14,hy+4,3,2,c); } else { p([C-4,top+1,C+1,top-8,C+7,top-5,C+3,top+1],c); } });
+  when("crown",c=>{ p([C-7,top+3,C-8,top-6,C-4,top-1,C,top-8,C+4,top-1,C+8,top-6,C+7,top+3],c); e(C,top,1.2,1.2,"fff"); });
+  when("tiara",()=>{ p([C-6,top+3,C,top-6,C+6,top+3],"bfe6ff"); e(C,top,1.2,1.2,"4a8af0"); });
+  when("tophat",c=>{ r(C-6,Math.max(1,top-11),13,12,c); r(C-10,top+1,21,3,c); r(C-6,top-2,13,2,"c33"); });
+  when(["hat","straw","hat3"],c=>{ if(X.straw) p([C-15,top+4,C,top-9,C+15,top+4],c); else { e(C,top-1,8,6,c); e(C,top+3,14,2.4,c); r(C-7,top,15,2,"2a1a1a"); } });
+  when(["cap","beanie"],c=>{ e(C,top+1,9,5.4,c); if(X.cap) e(C+6,top+4,7,1.8,c); else { r(C-9,top+3,19,3,"fff"); e(C,top-5,2.2,2.2,"fff"); } });
+  when("wizard",c=>{ p([C-9,top+4,C+3,0,C+9,top+4],c); e(C,top+4,14,2.4,c); });
+  when(["helm","helm2","dragonhelm"],c=>{ if(X.dragonhelm) c="8a8a90"; e(C,top+2,rx,5.4,c); r(C-rx,top+3,rx*2+1,3,c); });
+  when("helmhorn",c=>{ e(C,top+2,8,4,c); p([C-3,top+1,C,top-13,C+4,top+1],c); });
+  when("hood",c=>{ e(C,top+3,rx+3,6,c); lM(C-rx-2,top+5,C-rx-3,hy+12,4,c); });
+  when("cowl",c=>{ e(C,hy-4,9,7,c); pM([C-3,hy-8,C-17,top-8,C-9,hy+3],"222"); pM([C-7,ey-2,C-1.5,ey,C-6,ey+2],"fff"); });
+  when("bubblehelm",()=>{ for(let a=0;a<6.3;a+=.04) P(C+Math.cos(a)*12,14+Math.sin(a)*12,hx("bff")); e(C-6,8,1,2,"fff"); },true);
+  if(X.bandana&&/duck|rabbit|dog|bear/.test(kind)) lay(()=>{ r(C-rx,top+3,rx*2+1,3,X.bandana); p([C+rx-1,top+4,C+rx+8,top+1,C+rx+6,top+9],X.bandana); });
+  when("glasses",c=>{ [-1,1].forEach(s=>{ for(let a=0;a<6.3;a+=.1) P(C+s*ex_+Math.cos(a)*3.8,ey+Math.sin(a)*3.8,hx(c)); }); l(C-1,ey,C+1,ey,1,c); },true);
+  when(["shades","visor","goggles"],c=>{ if(X.goggles){ r(C-rx,top+3,rx*2+1,2,"4a3a2a"); eM(C-4,top+3,3.6,3,"888"); eM(C-4,top+3,2.2,1.8,c); } else if(X.shades){ [-1,1].forEach(s=>r(C+s*ex_-3.5,ey-2,8,5,c)); r(C-3,ey-2,7,1.6,c); } else r(C+1,ey-2,9,4,c); });
+  when("monocle",()=>{ for(let a=0;a<6.3;a+=.1) P(C+ex_+Math.cos(a)*3.8,ey+Math.sin(a)*3.8,hx("fd4")); l(C+ex_+4,ey+2,C+ex_+5,ey+12,1,"fd4"); },true);
+  when("eyepatch",c=>{ e(C+ex_,ey,3.4,3.2,c); l(C-rx+1,top+4,C+ex_+4,ey+1,1.2,c); });
+  when("headset",c=>{ lM(C-rx,hy,C-rx+1,top+3,2,c); e(C-rx,hy+1,2.4,3,c); l(C-rx,hy+3,C-4,hy+9,1.2,c); });
+  when(["gem","moon","coinhead","moongem"],c=>{ e(C,top+4,X.coinhead?2.6:2,X.coinhead?4:2,c); e(C-.6,top+3.4,.5,.5,"fff"); });
+  when("pigmask",c=>{ e(C,hy+3,9,9,c); e(C,hy+6,4.4,3.4,"c89a90"); eM(C-1.6,hy+6,.8,1.4,"3a2a2a"); eM(C-4,hy,2.4,2.4,"1a1a1a"); pM([C-5,hy-5,C-11,hy-9,C-8,hy],c); });
+  when("pearls",c=>{ e(C,top+3,2.6,2.6,c); eM(C-6,47,2.6,2.6,c); }); when("mascot",()=>{ eM(C-9,top+2,3,3,"fff"); r(C-9,top+4,19,2,"fff"); });
+  when("saddle",c=>{ e(C-6,hy-2,5,7,c); },false); when("earring",()=>eM(C-rx-1,top+3,1.2,1.4,"4ad"));
+  when("chest",c=>e(C,48,5,5,c)); when("shell",c=>{ e(C,47,5,4.6,c); [-2,0,2].forEach(i=>l(C,51,C+i*1.8,44,.8,"a87a5a")); });
+  when("buttons",()=>[44,49,54].forEach(y=>e(C,y,1.4,1.4,"fff"))); when("crosshair",c=>{ for(let a=0;a<6.3;a+=.03) P(C+Math.cos(a)*14,hy+Math.sin(a)*14,hx(c)); l(C-18,hy,C-9,hy,1,c); l(C+9,hy,C+18,hy,1,c); l(C,hy-18,C,hy-9,1,c); },true);
+  when("target",()=>{ e(46,10,6,6,"f33"); e(46,10,4,4,"fff"); e(46,10,2,2,"f33"); });
+  /* Objets tenus, à droite */
+  const hx0=46, hand=()=>e(hx0,46,3.8,3.6,X.gloves||(kind==="human"?ca:suit?ca:ca));
+  const items = {
+    sword:c=>{ p([hx0-2,38,hx0-2,16,hx0,11,hx0+2,16,hx0+2,38],c); r(hx0-5,38,11,2,"c9a24a"); l(hx0,40,hx0,48,2.4,"6a4a2a"); },
+    knife:c=>{ p([hx0-2,42,hx0-2,30,hx0+2,27,hx0+2,42],c); l(hx0,42,hx0,49,2.6,"4a3a2a"); }, machete:c=>{ p([hx0-3,42,hx0-4,20,hx0+3,16,hx0+2,42],c); l(hx0,42,hx0,50,2.6,"4a3a2a"); p([M(hx0)-2,42,M(hx0)-3,16,M(hx0)+4,20,M(hx0)+3,42],c); },
+    staff:c=>{ l(hx0,55,hx0,18,2,"8a5a2c"); e(hx0,15,3.6,3.6,c); }, spear:c=>{ l(hx0,55,hx0,18,2,c); p([hx0-3,18,hx0,7,hx0+3,18],"dde"); }, trident:c=>{ l(hx0,55,hx0,16,2,c); [-4,0,4].forEach(d=>l(hx0+d,17,hx0+d,8,1.8,c)); l(hx0-4,17,hx0+4,17,2,c); },
+    rake:()=>{ l(hx0,55,hx0,14,2,"8a5a2c"); r(hx0-7,12,14,3,"999"); [-6,-3,0,3,5].forEach(d=>r(hx0+d,15,1,5,"ccc")); }, axe:c=>{ l(hx0,55,hx0,14,2.2,"7a4a2a"); p([hx0,14,hx0+8,10,hx0+8,27,hx0,23],c); p([hx0,14,hx0-7,11,hx0-7,26,hx0,23],c); },
+    hammer:c=>{ l(hx0,55,hx0,22,2.4,"7a4a2a"); r(hx0-7,13,15,10,c); }, totem:c=>{ r(hx0-3,12,7,44,c); [16,26,36].forEach(y=>{ r(hx0-2,y,2,2,"fff"); r(hx0+1,y,2,2,"fff"); r(hx0-2,y+4,5,1,"c33"); }); },
+    mace:()=>{ l(hx0,54,hx0,28,2.4,"7a4a2a"); e(hx0,22,5,6,"999"); [[-6,20],[6,20],[0,14],[-5,26],[5,26]].forEach(([d,y])=>e(hx0+d,y,1.2,1.2,"eee")); }, pawclub:()=>{ l(hx0,54,hx0,28,2.4,"9a6a3a"); e(hx0,22,5,5,"e8c8a0"); e(hx0,23,2,2,"e58"); }, wrench:()=>{ l(hx0,52,hx0,24,3.4,"aab"); e(hx0,21,5,5,"aab"); r(hx0-1,14,3,7,"2a2a44"); },
+    gun:c=>{ r(hx0-1,12,3,18,c); r(hx0-3,28,7,14,c); r(hx0-7,30,4,7,"333"); r(hx0+3,20,2,6,"222"); r(hx0-2,42,5,9,"4a3a2a"); }, bow2:c=>{ for(let a=-1.3;a<1.3;a+=.04) e(hx0-3+Math.cos(a)*9,32+Math.sin(a)*19,.9,.9,c); l(hx0,14,hx0,50,.8,"eee"); },
+    guitar:c=>{ l(hx0-4,46,hx0+4,16,2.6,"7a4a2a"); e(hx0-5,47,7,6,c); e(hx0-3,42,4.4,4,c); e(hx0-4,45,1.6,1.6,"222"); r(hx0+2,12,5,5,"333"); }, mic:()=>{ l(hx0,50,hx0-2,40,2.4,"333"); e(hx0-2.6,37,3.4,3.4,"999"); },
+    leek:()=>{ l(hx0,52,hx0,28,4,"eaf5da"); l(hx0,28,hx0-4,12,3,"5aa84a"); l(hx0,28,hx0+4,10,3,"4a9a3a"); }, carrot:()=>{ l(hx0-2,54,hx0+2,16,1.4,"8a5a2c"); l(hx0+2,16,hx0-6,18,1,"eee"); p([hx0-9,20,hx0-4,20,hx0-6,33],"f08a2a"); r(hx0-7,17,2,3,"4a4"); },
+    hook:()=>{ [20,25,30,35,40].forEach(y=>e(hx0,y,1.8,2.4,"999")); l(hx0,18,hx0,11,2.4,"ccc"); l(hx0,11,hx0-6,9,2.4,"ccc"); l(hx0-6,9,hx0-7,15,2.4,"ccc"); }, rod:()=>{ l(hx0-3,54,hx0+6,8,1.6,"8a5a2c"); l(hx0+6,8,hx0+6,30,.8,"eee"); }, plunger:()=>{ l(hx0,52,hx0,22,2,"d8a868"); e(hx0,19,6,4,"d33"); },
+    scythes:()=>[1,-1].forEach(s=>{ const x=s>0?hx0:M(hx0); l(x,52,x,20,2,"7a5a3a"); p([x,18,x+s*8,22,x+s*8,34,x+s*4,25,x,23],"dde"); }), magnifier:()=>{ l(hx0,52,hx0-1,34,2.6,"7a4a2a"); e(hx0-1,27,6,6,"c9a24a"); e(hx0-1,27,4.4,4.4,"bfe8ff"); }, saw:()=>{ for(let i=0;i<10;i++){ const a=i*.63; e(hx0+Math.cos(a)*7,36+Math.sin(a)*7,1.6,1.6,"ccc"); } e(hx0,36,6.4,6.4,"aab"); e(hx0,36,1.8,1.8,"c33"); },
+    ball:()=>{ e(hx0-1,47,6,6,"fff"); e(hx0-1,47,2.2,2.2,"e8402a"); }, orb:c=>{ e(hx0,36,5,5,c); e(hx0-1.5,34.5,1.2,1.2,"fff"); }, book:()=>{ r(hx0-9,42,18,12,"7a4ab0"); r(hx0-7,43,7,9,"f5ecd8"); r(hx0+1,43,7,9,"f5ecd8"); }, wheel:c=>{ e(C,50,10,8,c); e(C,50,7,5.4,"4a8ad0"); r(C-7,49,15,2,c); },
+    rock:()=>{ e(C,49,13,8,"8a8a92"); e(C-4,46,4,2.4,"a8a8b0"); }, honey:()=>{ r(hx0-5,38,11,12,"f0b02a"); r(hx0-6,36,13,3,"8a5a2c"); }, cards:()=>{ [["c33",-4],["fff",0],["fff",4]].forEach(([c,d])=>r(hx0+d-3,34+Math.abs(d),6,10,c)); r(hx0,38,2,2,"c33"); }, froggy:()=>{ e(M(hx0),48,5,4,"5aba4a"); eM(hx0+2,44,1.4,1.4,"fff"); },
+    drone:()=>{ r(hx0-4,12,9,7,"cfe8e4"); r(hx0-2,14,5,3,"2ad"); l(hx0-6,10,hx0+6,10,1.4,"888"); }, cigar:()=>{ l(C+3,hy+9,C+10,hy+10,2.2,"7a4a2a"); r(C+10,hy+9,2,2,"f63"); }, bug:()=>{ e(hx0,32,2.6,3.6,"4aba6a"); l(hx0-4,30,hx0+4,34,.8,"222"); }, swordmouth:()=>{ l(3,36,52,30,3.4,"cde"); l(3,36,16,34.4,4,"d8a83a"); r(15,30,2,9,"8a6a2a"); }, bird:()=>{ e(C+17,36,4,5,"d33"); p([C+13,35,C+13,38,C+9,37],"fc3"); P(C+16,34,hx("fff")); },
+    rider:c=>{ r(C-4,2,9,9,c); r(C-2,5,2,2,"111"); r(C+2,5,2,2,"111"); r(C-4,11,9,4,"3a8a9a"); }, pigmount:()=>{ e(C,53,18,7,"d8a07a"); e(C,51,6,4,"c08060"); eM(C-2,51,1,1.4,"4a2a1a"); lM(C-7,54,C-11,48,2.4,"fff"); }
+  };
+  Object.keys(items).forEach(k=>{ if(X[k]!==undefined){ lay(()=>items[k](X[k])); if(/sword$|knife|machete|staff|spear|trident|rake|axe|hammer|mace|pawclub|wrench|gun|bow2|guitar|mic|leek|hook|rod|plunger|magnifier/.test(k)) lay(hand); } });
+  when("shield",c=>{ p([3,34,15,34,15,46,9,54,3,46],c); l(9,37,9,49,2,"fff"); l(5,41,13,41,2,"fff"); });
+  when(["claws","clawsmetal","gloves","pawgloves","bracelets","sleeves"],c=>{ [-1,1].forEach(s=>{ e(C+s*17,47,X.sleeves?5:4.4,X.sleeves?8:4.4,X.gloves||(X.sleeves?c:X.pawgloves?"fff":X.bracelets?(kind==="panda"?cb:ca):ca)); if(on("claws","clawsmetal")) [-3,0,3].forEach(d=>l(C+s*17+d,44,C+s*17+d,X.clawsmetal?31:37,1.6,X.clawsmetal?"dde":"fff")); if(X.bracelets) r(C+s*17-4,50,9,3,"c9a24a"); }); });
+  when("snow",()=>{ for(let i=0;i<22;i++) P(rnd()*PX,rnd()*PX,hx("fff")); },true); when("bubbles",()=>[[6,12],[48,18],[10,34],[50,36],[44,6]].forEach(([x,y],i)=>{ e(x,y,2+i%2,2+i%2,"9fe0ff"); P(x-1,y-1,hx("fff")); }));
+  when(["feathersfly","dust","swirl"],()=>{ for(let i=0;i<9;i++) e(4+rnd()*48,4+rnd()*22,1.8,.8,X.swirl?"e8a0ff":"fff"); },true);
+  when("grass",()=>{ for(let x=0;x<PX;x+=3) p([x-1,56,x+1,46+(x*7)%5,x+4,56],"3a9a3a"); });
+  const cv=document.createElement("canvas"); cv.width=cv.height=PX; cv.getContext("2d").putImageData(new ImageData(img,PX,PX),0,0);
+  return pixCache[key]=cv.toDataURL();
+}
+/* Une carte secrète n'a pas de brillance : version unique, notée 6 */
+const SEC = {}, SEC_ODDS = [0,10,12,15,20,25], SEC_MEGA = 50;   /* % de chances par booster selon la note de chasse, et par Méga pack */
+VERS[6] = ["Ultra secret","#ff4fd8"];
+FAMILIES.forEach((f,fi)=>f.secrets = SECRETS[f.id].map(([fr,jeu,an,type,fact,art],i)=>{
+  const id=`secret|${f.id}|${i+1}`; return SEC[id] = {id, fam:f.id, num:i+1, fr, jeu, an, type, fact, art, hue:(fi*61+i*47)%360, scene:(fi+i)%4}; }));
+const SEC_TOTAL = Object.keys(SEC).length;
+const hasSec = id => !!(tcg.sec && tcg.sec[id]);
+const secGot = f => f.secrets.filter(c=>hasSec(c.id)).length;
+/* L'extension s'ouvre quand chaque carte classique de la famille (hors DLC) est possédée, dans n'importe quelle brillance */
+const classicLeft = f => f.cards.filter(c=>!isDlcCard(c) && !ownedV(c.id).length).length;
+const secOpen = f => !classicLeft(f);
+function drawSecret(p){
+  if(p.dlc) return null;
+  const pool = (p.fam ? [FAM[p.fam]] : FAMILIES).filter(secOpen).flatMap(f=>f.secrets).filter(c=>!hasSec(c.id));
+  const rand = rng(hashStr(p.key+"|secret"));
+  return pool.length && rand()*100 < (p.mega ? SEC_MEGA : SEC_ODDS[p.tier]) ? pool[Math.floor(rand()*pool.length)] : null;
+}
 const ownedV = id => [1,2,3,4,5].filter(v=>tcg.coll[id+"#"+v]);
 const bestV = id => Math.max(0,...ownedV(id));
 function openPack(p){
-  const res = drawPack(p).map(({id,v})=>{ const k=id+"#"+v, n=tcg.coll[k]||0;
+  const sec = drawSecret(p), wasOpen = FAMILIES.filter(secOpen), draw = drawPack(p);
+  if(sec) draw.shift();                      /* la carte secrète remplace la moins brillante */
+  const res = draw.map(({id,v})=>{ const k=id+"#"+v, n=tcg.coll[k]||0;
     const isNew = !ownedV(id).length, newV = !n;
     if(n>=MAX_COPIES){ tcg.frags+=FRAG_GAIN[v]; return {id,v,isNew,newV,frag:FRAG_GAIN[v]}; }
     tcg.coll[k]=n+1; return {id,v,isNew,newV,frag:0}; });
+  if(sec){ (tcg.sec ||= {})[sec.id]=1; res.push({id:sec.id,v:6,isNew:true,newV:true,frag:0}); }
+  res.unlocked = FAMILIES.filter(f=>secOpen(f) && !wasOpen.includes(f));
   tcg.opened.push(p.key); openedSet.add(p.key); if(p.mega) tcg.megaOpened++; saveTcg();
   return res;
 }
@@ -1687,7 +2196,15 @@ function fillPhotos(root){
   });
 }
 
+function secretHTML(c, missing){
+  const f = FAM[c.fam], n = String(c.num).padStart(2,"0");
+  if(missing) return `<div class="tc sec missing" data-lab="???\nS-${n}"></div>`;
+  return `<div class="tc sec"><div class="sec-in"><img class="sec-art" src="${pixelArt(c.art,c.hue,c.scene)}" alt=""><span class="sec-top"><b>ULTRA SECRET</b><i>${f.emoji}</i></span>
+    <div class="sec-box"><div class="sec-name">${esc(c.fr)}</div><div class="sec-game">${esc(c.jeu)} · ${c.an}</div><div class="sec-type">${esc(c.type)}</div><div class="sec-txt">${esc(c.fact)}</div></div></div>
+    <div class="sec-foot"><span>✦ ${esc(f.name)}</span><span>S-${n}/${f.secrets.length}</span></div></div>`;
+}
 function cardHTML(id, v, missing=false){
+  if(SEC[id]) return secretHTML(SEC[id], missing);
   const c = CARD[id], f = FAM[c.fam];
   if(missing) return `<div class="tc missing" style="--vc:${VERS[v][1]}" data-lab="#${pad(c.num)} · ${VERS[v][0]}"></div>`;
   const u = UICN[c.uicn]||UICN["—"];
@@ -1702,11 +2219,13 @@ function cardHTML(id, v, missing=false){
 
 /* Progression : cartes possédées, chaque brillance comptée à part */
 const progOf = l => ({got:l.reduce((s,c)=>s+ownedV(c.id).length,0), tot:l.length*5});
+const secHTML = f => { const left=classicLeft(f), tot=f.cards.filter(c=>!isDlcCard(c)).length, got=secGot(f);
+  return left ? `<span class="pg sl">🔒 ${tot-left} / ${tot} différentes</span>` : `<span class="pg sl on"><div class="track"><div class="fill" style="width:${got/f.secrets.length*100}%"></div></div>✦ <b>${got}</b> / ${f.secrets.length} ultra secrets</span>`; };
 const progHTML = (l,lab) => { const p=progOf(l); return `<span class="pg"><div class="track"><div class="fill" style="width:${p.got/p.tot*100}%"></div></div><b>${p.got}</b> / ${p.tot} ${lab}</span>`; };
 function renderShelf(){
   const un = unopened(); const by = {}; un.forEach(p=>{ const k=pileOf(p); by[k]=(by[k]||0)+1; });
-  document.getElementById("shelf").innerHTML = FAMILIES.map(f=>`<button class="pile" data-fam="${f.id}" style="--pc:${f.color}" ${by[f.id]?"":"disabled"}>
-    <div class="mini-pack">${f.emoji}</div><span class="nb">${by[f.id]||0}</span><span class="lb">${esc(f.name)}</span>${progHTML(f.cards.filter(c=>!isDlcCard(c)),"cartes")}</button>`).join("")
+  document.getElementById("shelf").innerHTML = FAMILIES.map(f=>`<button class="pile${secOpen(f)?" ultra":""}" data-fam="${f.id}" style="--pc:${f.color}" ${by[f.id]?"":"disabled"}>
+    <div class="mini-pack">${f.emoji}</div><span class="nb">${by[f.id]||0}</span><span class="lb">${esc(f.name)}</span>${progHTML(f.cards.filter(c=>!isDlcCard(c)),"cartes")}${secHTML(f)}</button>`).join("")
     + `<button class="pile mega" data-fam="mega" ${by.mega?"":"disabled"}><div class="mini-pack">✦</div><span class="nb">${by.mega||0}</span><span class="lb">Méga pack</span><span class="st">${MEGA_CARDS} cartes, toutes familles</span>${progHTML(CARDS.filter(c=>!isDlcCard(c)),"cartes")}</button>`
     + `<button class="pile mega" id="buyMega" ${tcg.frags<MEGA_COST?"disabled":""}><div class="mini-pack">＋</div><span class="lb">Acheter</span><span class="st">Méga pack · ${MEGA_COST} ◆</span></button>`;
   document.getElementById("shelfDlc").innerHTML = DLCS.map(g=>`<button class="pile" data-fam="${g}" style="--pc:${DLC_PACKS[g][1]}" ${by[g]?"":"disabled"}>
@@ -1722,19 +2241,24 @@ function renderAlbum(){
   const main = CARDS.filter(c=>!isDlcCard(c)), own = main.filter(c=>bestV(c.id)).length, ownV = main.reduce((s,c)=>s+ownedV(c.id).length,0);
   document.getElementById("collTitle").textContent = `Collection · ${ownV} / ${main.length*5}`;
   document.getElementById("collFill").style.width = (ownV/(main.length*5)*100)+"%";
-  document.getElementById("collSub").textContent = `${own} espèces sur ${main.length}, hors DLC · chaque carte existe en 5 brillances : Pierre, Bronze, Argent, Or, Diamant`;
+  document.getElementById("collSub").textContent = `${own} espèces sur ${main.length}, hors DLC · chaque carte existe en 5 brillances : Pierre, Bronze, Argent, Or, Diamant · ✦ ${Object.keys(SEC).filter(hasSec).length} / ${SEC_TOTAL} ultra secrets`;
   document.getElementById("frags").innerHTML = `◆ ${tcg.frags}<small>fragments</small>`;
   const ff = cfFam.value, ow = cfOwn.value, fv = +cfVer.value;
   document.getElementById("dlcBar").innerHTML = DLCS.map(g=>{ const l=CARDS.filter(c=>inDlc(c,g)), got=l.reduce((s,c)=>s+ownedV(c.id).length,0);
     return `<button data-dlc="${g}" aria-pressed="${cfDlc.value===g}">${esc(REGIONS[g][0])}<span class="note">${got} / ${l.length*5} cartes</span><div class="track"><div class="fill" style="width:${got/(l.length*5)*100}%"></div></div></button>`; }).join("");
   const html = FAMILIES.filter(f=>!ff||f.id===ff).map(f=>{
-    const slots = f.cards.filter(c=>(ow!=="game"||c.game) && inSet(c,cfDlc.value)).flatMap(c=>[1,2,3,4,5].filter(v=>!fv||v===fv).map(v=>({c,v,has:!!tcg.coll[c.id+"#"+v]})))
+    const slots = ow==="sec" ? [] : f.cards.filter(c=>(ow!=="game"||c.game) && inSet(c,cfDlc.value)).flatMap(c=>[1,2,3,4,5].filter(v=>!fv||v===fv).map(v=>({c,v,has:!!tcg.coll[c.id+"#"+v]})))
       .filter(s=>!ow || ow==="game" || (ow==="own"&&s.has) || (ow==="miss"&&!s.has));
-    if(!slots.length) return "";
+    const open = secOpen(f), secs = cfDlc.value||fv||ow==="game" ? [] : f.secrets.filter(c=>ow==="own" ? hasSec(c.id) : (open||hasSec(c.id)) && (ow!=="miss"||!hasSec(c.id)));
+    const sealed = !open && (!ow||ow==="sec") && !cfDlc.value && !fv, left = classicLeft(f);
+    if(!slots.length && !secs.length && !sealed) return "";
     const base = progOf(f.cards.filter(c=>!isDlcCard(c))), dl = progOf(f.cards.filter(isDlcCard));
     return `<div class="fam-head" style="--fc:${f.color}"><h3>${f.emoji} ${esc(f.name)}</h3><span class="note">${base.got} / ${base.tot} cartes${dl.tot?` · DLC ${dl.got} / ${dl.tot}`:""}</span></div>
     <div class="album">${slots.map(({c,v,has})=>
-      `<button class="slot-c" data-id="${esc(c.id)}" data-v="${v}" aria-label="${esc((has?cardName(c):"Carte manquante n° "+c.num)+" "+VERS[v][0])}">${cardHTML(c.id,v,!has)}</button>`).join("")}</div>`;
+      `<button class="slot-c" data-id="${esc(c.id)}" data-v="${v}" aria-label="${esc((has?cardName(c):"Carte manquante n° "+c.num)+" "+VERS[v][0])}">${cardHTML(c.id,v,!has)}</button>`).join("")}</div>`
+    + (secs.length ? `<div class="sec-head"><b>✦ Extension ultra secrète</b><span>${secGot(f)} / ${f.secrets.length}</span></div><div class="album">${secs.map(c=>
+      `<button class="slot-c" data-id="${c.id}" data-v="6" aria-label="${esc(hasSec(c.id)?c.fr+", ultra secret":"Carte ultra secrète non trouvée n° "+c.num)}">${secretHTML(c,!hasSec(c.id))}</button>`).join("")}</div>` : "")
+    + (sealed ? `<div class="sec-lock">🔒 <b>Extension ultra secrète</b><span>Encore ${left} ${left>1?"cartes":"carte"} à trouver chez les ${esc(f.name)} pour l'ouvrir, dans n'importe quelle brillance.</span></div>` : "");
   }).join("");
   const al = document.getElementById("album");
   al.innerHTML = html || `<div class="empty">Aucune carte ici pour l'instant.</div>`;
@@ -1765,15 +2289,18 @@ function showPack(p){
   if(!dlg.open) dlg.showModal();
 }
 function nextPackFor(p){ const un=unopened(); return un.find(x=>pileOf(x)===pileOf(p)) || un[0]; }
+/* Annoncée une fois les cartes retournées, pour garder la surprise */
+const unlockHTML = l => l.length ? `<div class="sec-unlock" id="secUnlock"><b>✦ Extension ultra secrète débloquée</b>${l.map(f=>f.emoji+" "+esc(f.name)).join(" · ")}. Tes prochains boosters peuvent cacher l'une de ses 20 cartes.</div>` : "";
 function revealCards(res, p){
   const op = document.getElementById("opening");
   op.innerHTML = `<div class="reveal">${res.map((x,i)=>
-    `<button class="flip ${x.v>=3?"glow":""}" style="--gc:${VERS[x.v][1]};animation-delay:${i*.08}s" aria-label="Retourner la carte"><div class="inner"><div class="back">CARNET</div><div class="front">${cardHTML(x.id,x.v)}</div></div>
-      ${x.isNew?`<span class="tag n">Nouvelle !</span>`:x.frag?`<span class="tag f">+${x.frag} ◆</span>`:x.newV?`<span class="tag d">Nouvelle version</span>`:""}</button>`).join("")}</div>
+    `<button class="flip ${x.v>=3?"glow":""}${x.v===6?" secret":""}" style="--gc:${VERS[x.v][1]};animation-delay:${i*.08}s" aria-label="Retourner la carte"><div class="inner"><div class="back">${x.v===6?"???":"CARNET"}</div><div class="front">${cardHTML(x.id,x.v)}</div></div>
+      ${x.v===6?`<span class="tag s">Ultra secret !</span>`:x.isNew?`<span class="tag n">Nouvelle !</span>`:x.frag?`<span class="tag f">+${x.frag} ◆</span>`:x.newV?`<span class="tag d">Nouvelle version</span>`:""}</button>`).join("")}</div>
+    ${unlockHTML(res.unlocked)}
     <div class="toolbar" style="justify-content:center"><button class="btn" id="flipAll">Tout retourner</button><button class="btn solid" id="nextPack" hidden>Booster suivant</button><button class="btn" id="donePack" hidden>Terminer</button></div>`;
   fillPhotos(op);
   const flips = [...op.querySelectorAll(".flip")];
-  const check = ()=>{ if(flips.every(f=>f.classList.contains("on"))){ document.getElementById("flipAll").hidden=true;
+  const check = ()=>{ if(flips.every(f=>f.classList.contains("on"))){ document.getElementById("flipAll").hidden=true; const su=document.getElementById("secUnlock"); if(su) su.classList.add("on");
     document.getElementById("nextPack").hidden=!unopened().length; document.getElementById("donePack").hidden=false; } };
   flips.forEach(f=>f.onclick=()=>{ f.classList.add("on"); check(); });
   document.getElementById("flipAll").onclick = ()=>{ flips.forEach((f,i)=>setTimeout(()=>{f.classList.add("on");check();},i*140)); };
@@ -1783,17 +2310,31 @@ function revealCards(res, p){
 }
 function openAllPacks(){
   const un = unopened(); if(!un.length) return;
-  const news = [], f0 = tcg.frags;
-  un.forEach(p=>openPack(p).forEach(x=>{ if(x.isNew && !news.find(n=>n.id===x.id)) news.push(x); }));
+  const news = [], f0 = tcg.frags, unl = [];
+  un.forEach(p=>{ const res=openPack(p); unl.push(...res.unlocked); res.forEach(x=>{ if(x.isNew && !news.find(n=>n.id===x.id)) news.push(x); }); });
   news.sort((a,b)=>b.v-a.v);
   dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">${un.length} booster${un.length>1?"s":""} ouvert${un.length>1?"s":""}</div><h2 id="dlgTitle">${news.length} nouvelle${news.length>1?"s":""} carte${news.length>1?"s":""}</h2>
     <div class="note">${un.reduce((s,p)=>s+(p.mega?MEGA_CARDS:PACK_CARDS),0)} cartes tirées · +${tcg.frags-f0} fragments</div></div>
     <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
+    ${unlockHTML(unl).replace('"sec-unlock"','"sec-unlock on"')}
     <div class="album">${news.map(x=>`<div class="slot-c">${cardHTML(x.id,x.v)}<span class="new">Nouvelle</span></div>`).join("")||`<div class="empty">Pas de nouvelle espèce cette fois.</div>`}</div>`;
   document.getElementById("dlgClose").onclick = ()=>dlg.close();
   fillPhotos(dlgBody); dlg.showModal(); renderTcg();
 }
+function showSecret(c){
+  const f = FAM[c.fam], has = hasSec(c.id), n = String(c.num).padStart(2,"0");
+  dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow" style="color:#ff7be3">✦ Ultra secret · ${f.emoji} ${esc(f.name)} · S-${n}</div><h2 id="dlgTitle">${has?esc(c.fr):"???"}</h2>${has?`<div class="latin">${esc(c.jeu)} · ${c.an}</div>`:""}</div>
+    <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
+    <div class="zoom"><div class="tcbox">${secretHTML(c,!has)}</div><div class="side">
+      ${has?`<div><b>${esc(c.type)}</b></div><div>${esc(c.fact)}</div>`:`<div>Cette carte se cache dans les boosters ${f.emoji} ${esc(f.name)} et dans les Méga packs.</div>`}
+      <div class="note">Chances par booster selon ta note de chasse : ${SEC_ODDS.slice(1).map((o,i)=>`${i+1}★ ${o} %`).join(" · ")}. Méga pack : ${SEC_MEGA} %. Jamais de doublon.</div>
+      ${has?`<div class="credit">Portrait original dessiné pour le Carnet. Le personnage appartient à ses créateurs.</div>`:""}
+    </div></div>`;
+  document.getElementById("dlgClose").onclick = ()=>dlg.close();
+  if(!dlg.open) dlg.showModal();
+}
 function showCard(id, v){
+  if(SEC[id]) return showSecret(SEC[id]);
   const c = CARD[id], f = FAM[c.fam], ov = ownedV(id); v = v || bestV(id) || 1;
   const owned = ov.includes(v), n = tcg.coll[id+"#"+v]||0;
   dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow" style="color:${f.color}">${f.emoji} ${esc(f.name)} · #${pad(c.num)}</div><h2 id="dlgTitle">${esc(cardName(c))}</h2><div class="latin">${esc(c.lat)}</div></div>
@@ -1823,11 +2364,11 @@ const TCG_BACKUP = TCG_STORE + "_avant";
 function loadTcg(t){ tcg = t; openedSet = new Set(tcg.opened); PACKLIST = buildPacks(); tcg.known = PACKLIST.filter(p=>!p.mega).length; saveTcg(); renderTcg(); }
 function askReset(){
   let old = null; try { old = JSON.parse(localStorage.getItem(TCG_BACKUP)); } catch(e) {}
-  const dl = R.filter(packDlc).length, had = Object.keys(tcg.coll).length;
+  const dl = R.filter(packDlc).length, had = Object.keys(tcg.coll).length + Object.keys(tcg.sec||{}).length;
   dlgBody.innerHTML = `<div class="top"><div class="title"><div class="eyebrow">Collection</div><h2 id="dlgTitle">Repartir de zéro ?</h2></div>
     <button class="close" id="dlgClose" aria-label="Fermer">✕</button></div>
     <div class="note">Tes ${had} cartes, tes ${tcg.frags} fragments et tes Méga packs sont effacés. En échange, chaque prise de ton journal te redonne un booster : <b>${R.length} boosters</b>, dont ${dl} DLC. Ton journal, tes trophées et ton bestiaire ne changent pas.</div>
-    <div class="toolbar"><button class="btn" id="resetGo">Vider et recevoir ${R.length} boosters</button>${old?`<button class="btn" id="resetUndo">Remettre mon ancienne collection (${Object.keys(old.coll).length} cartes)</button>`:""}</div>`;
+    <div class="toolbar"><button class="btn" id="resetGo">Vider et recevoir ${R.length} boosters</button>${old?`<button class="btn" id="resetUndo">Remettre mon ancienne collection (${Object.keys(old.coll).length+Object.keys(old.sec||{}).length} cartes)</button>`:""}</div>`;
   document.getElementById("dlgClose").onclick = ()=>dlg.close();
   document.getElementById("resetGo").onclick = ()=>{
     try { localStorage.setItem(TCG_BACKUP, JSON.stringify(tcg)); } catch(e) {}
@@ -1859,7 +2400,7 @@ refreshGunList(); renderCards(); renderRows(); showTab(["bestiaire","chasse","vi
 BASE = datetime.datetime(1, 1, 1)
 
 # Mise à jour automatique : au lancement, le carnet compare sa version avec celle en ligne.
-VERSION = '2026.12.26.1'
+VERSION = '2026.12.27.1'
 UPDATE_URL = 'https://raw.githubusercontent.com/drdarky-tech/carnet-du-chasseur/main/woth_stats.py'
 
 
