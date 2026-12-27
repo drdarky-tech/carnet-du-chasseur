@@ -343,7 +343,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
   .tc-info,.tc-tag.ig,.tc.fur .tc-txt,.tc.v4 .tc-txt,.tc.v5 .tc-txt{display:none}
   .tc-txt{flex:none;padding-top:1.4cqw;margin-top:1.6cqw;font-size:max(8.5px,5.4cqw);line-height:1.22;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .tc-mini{display:flex;justify-content:space-between;align-items:center;gap:2cqw;margin-top:auto;padding-top:2.4cqw;font-size:max(9px,5.8cqw);font-weight:600;white-space:nowrap}
-  .tc-name{font-size:11.4cqw} .tc-name.lg{font-size:9cqw} .tc-name.xl{font-size:6.8cqw} .tc-lat{font-size:max(8.5px,5.6cqw)} .tc-tag{font-size:max(8px,5.2cqw)}
+  .tc-name{font-size:11.4cqw} .tc-name.lg{font-size:9cqw} .tc-name.xl{font-size:7cqw} .tc-lat{font-size:max(8.5px,5.6cqw)} .tc-tag{font-size:max(8px,5.2cqw)}
   .tc.v4 .tc-photo{aspect-ratio:.98} .tc.v5 .tc-photo{aspect-ratio:.92}
 }
 /* Ornements du cadre : rivets de bronze, griffes d'argent, feuilles d'or */
@@ -2375,7 +2375,7 @@ function fillSecrets(root){
         im.onerror=()=>{ if(cors) return load(false); delete photos[c.id]; delete secWait[c.id]; savePhotos(); }; im.src=p.src; };
       load(true); }); });
 }
-const longName = n => n.length>26 ? " lg xl" : n.length>16 ? " lg" : "";
+const longName = n => n.length>22 ? " lg xl" : n.length>16 ? " lg" : "";
 function secretHTML(c, missing){
   const f = FAM[c.fam], n = String(c.num).padStart(2,"0");
   if(missing) return `<div class="tc sec missing"><span class="q">?</span><span class="lab">Secret<b>S-${n}</b></span></div>`;
