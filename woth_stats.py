@@ -145,6 +145,8 @@ select,input[type="text"]{font:inherit;padding:7px 10px;border:1px solid var(--l
 .mount{display:inline-flex;align-items:center;gap:5px;padding:1px 8px 1px 5px;border:1px solid var(--tier);color:var(--tier);background:rgba(0,0,0,.25);font-family:var(--display);font-size:.78rem;letter-spacing:.06em;white-space:nowrap}
 .note .mount{vertical-align:middle} .mount svg{width:20px;height:20px;flex:none}
 .mount.no{border:1px dashed var(--muted);color:var(--muted);text-transform:uppercase}
+.mount.fur{--tier:var(--rare)} .mount.fur.no{border-color:var(--rare);opacity:.75}
+.rcard .mount{margin-top:4px;vertical-align:middle}
 .chip{font-size:.76rem;padding:2px 8px;border:1px solid var(--line);color:var(--ink);background:rgba(0,0,0,.2)}
 .dlc{display:inline-block;vertical-align:middle;font-family:var(--display);font-weight:600;font-size:.7rem;line-height:1.3;letter-spacing:.08em;padding:0 5px;border-radius:3px;background:var(--dlc);color:#0c1a17}
 .mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
@@ -532,7 +534,7 @@ img.f-Piebald{filter:contrast(1.5) saturate(.5)}
     </div>
     <div class="panel">
       <h2>Albinos et animaux rares</h2>
-      <div class="note">Variantes de couleur rares de la Vallée des Nez-Percés (liste établie par des joueurs) et toutes celles trouvées dans ta sauvegarde.</div>
+      <div class="note">Variantes de couleur rares de la Vallée des Nez-Percés (liste établie par des joueurs) et toutes celles trouvées dans ta sauvegarde. Le logo de cerf indique si tu en gardes un en taxidermie.</div>
       <div class="rgrid" id="rareGrid"></div>
     </div>
     <div class="panel">
@@ -936,8 +938,8 @@ function speciesStats(k){
     bestT: Math.max(...rs.map(r=>r.t||0)), org, rares: [...new Set(rs.filter(r=>r.v).map(r=>RARE[r.v]||r.v))] };
 }
 /* Meilleur trophée encore gardé en taxidermie pour une espèce (null si aucun) */
-function bestMount(k){
-  const l = (bySp[k]||[]).filter(r=>r.tx);
+function bestMount(k,fur){
+  const l = (bySp[k]||[]).filter(r=>r.tx && (!fur || r.v===fur));
   return l.length ? l.reduce((a,b)=>((b.t||0)-(a.t||0) || (b.sc||0)-(a.sc||0) || b.w-a.w)>0?b:a) : null;
 }
 function mountTag(k){
@@ -946,6 +948,15 @@ function mountTag(k){
   const t = Math.min(5,r.t||0), txt = `Meilleure taxidermie : ${t?TIERS[t][0]:"sans trophée"}, ${kg(r.w)}, ${r.date.toLocaleDateString("fr-FR")}${r.ex?" (exposé)":""}`;
   return `<span class="mount" style="${t?tierVar(t):"--tier:var(--ink)"}" title="${esc(txt)}" aria-label="${esc(txt)}">${MOUNT_SVG}${t?"★".repeat(t):"0★"}</span>`;
 }
+/* Pelages rares d'une espèce : ceux connus et ceux déjà croisés dans la sauvegarde */
+const fursOf = k => [...new Set([...RARE_KNOWN.filter(x=>x[0]===k).map(x=>x[1]), ...(bySp[k]||[]).concat(lostBy[k]||[]).filter(r=>r.v).map(r=>r.v)])];
+function furTag(k,fur,named=true){
+  const r = bestMount(k,fur), n = (RARE[fur]||fur).split(" (")[0], lab = named ? esc(n)+" " : "", hit = (bySp[k]||[]).some(x=>x.v===fur);
+  if(!r) return `<span class="mount fur no" title="${esc(`Pelage ${n} : ${hit?"déjà prélevé, mais pas gardé":"aucun"} en taxidermie`)}">${MOUNT_SVG}${lab}manquant</span>`;
+  const t = Math.min(5,r.t||0);
+  return `<span class="mount fur" title="${esc(`Pelage ${n} en taxidermie : ${t?TIERS[t][0]:"sans trophée"}, ${kg(r.w)}, ${r.date.toLocaleDateString("fr-FR")}${r.ex?" (exposé)":""}`)}">${MOUNT_SVG}${lab}${t?"★".repeat(t):"0★"}</span>`;
+}
+const furRow = k => { const l=fursOf(k); return l.length ? `<div class="trow">${l.map(f=>furTag(k,f)).join("")}</div>` : ""; };
 /* Filtre du bestiaire : jeu de base, DLC ou une carte du jeu */
 const where = document.getElementById("where");
 where.innerHTML = `<option value="">Toutes les espèces</option><option value="base">Jeu de base</option><option value="dlc">DLC uniquement</option><option value="todo">Pas encore chassées</option><optgroup label="Par carte">${Object.entries(REGIONS).map(([k,r])=>`<option value="${k}">${esc(r[0])}${r[1]?" (DLC)":""}</option>`).join("")}</optgroup>`;
@@ -972,6 +983,7 @@ function renderCards(){
         <div class="count-wrap"><div class="count">${st?st.rs.length:0}</div></div></div>
       ${st?`<div class="chips"><span class="chip">♂ ${st.m}</span><span class="chip">♀ ${st.rs.length-st.m}</span>${st.rares.map(v=>`<span class="chip rare">${esc(v)}</span>`).join("")}</div>
       <div class="note">Record ${kg(st.best.w)} · total ${kg(st.totW)}</div>${mode==="quality"?`<div class="note sortval">Meilleure qualité : <b>${fmt(st.bq.q*100,1)} %</b></div>`:""}<div class="trow">${tierTag(st.bestT)}${mountTag(k)}</div>`:`<div class="trow"><span class="note">Pas encore chassé</span>${mountTag(k)}</div>`}
+      ${furRow(k)}
       ${isDlc(k)?`<div class="note where">${regionsOf(k).map(x=>esc(REGIONS[x][0])).join(" · ")}</div>`:""}
       ${sched}
       ${guns.length?`<div class="chips">${guns.map(g=>`<span class="chip gun">${esc(g)}</span>`).join("")}</div>`:""}
@@ -1010,7 +1022,7 @@ function openSpecies(k){
       <div class="fact"><span>Chasse moyenne</span><b>${fmt(st.avgS,1)} ★</b></div>
       <div class="fact"><span>Proies perdues</span><b>${lost}</b></div>
     </div>
-    <div><h3>Trophées obtenus</h3><div class="note" style="margin:4px 0 8px">0★ = femelles (jamais de trophée) et éventuels mâles sans étoile. Meilleur : ${tierTag(st.bestT)} · En taxidermie : ${mountTag(k)}</div><div style="overflow-x:auto"><div style="min-width:500px">${trophyGrid([k],false)}</div></div></div>
+    <div><h3>Trophées obtenus</h3><div class="note" style="margin:4px 0 8px">0★ = femelles (jamais de trophée) et éventuels mâles sans étoile. Meilleur : ${tierTag(st.bestT)} · En taxidermie : ${mountTag(k)}</div>${fursOf(k).length?`<div class="note" style="margin:0 0 4px">Pelages rares en taxidermie :</div><div style="margin-bottom:10px">${furRow(k)}</div>`:""}<div style="overflow-x:auto"><div style="min-width:500px">${trophyGrid([k],false)}</div></div></div>
     <div><h3>Tirs mortels</h3><div class="bars" style="margin-top:8px">${orgBars}</div></div>`
     :`<div class="empty">Tu n'as pas encore chassé cet animal.</div>`}
     <div><h3>Charte des scores de trophée (mâles)</h3><div style="margin-top:6px">${scoreChart(k)}</div></div>
@@ -1172,7 +1184,7 @@ document.getElementById("trophyMatrix").innerHTML = trophyGrid(Object.keys(bySp)
     const rs = (bySp[k]||[]).filter(r=>r.v===v), lost = (lostBy[k]||[]).filter(r=>r.v===v).length;
     const best = rs.length ? rs.reduce((a,b)=>b.w>a.w?b:a) : null, m = rs.filter(r=>r.sex==="M").length;
     const st = rs.length ? `${rs.length} prise${rs.length>1?"s":""} (♂ ${m} · ♀ ${rs.length-m}) · record ${kg(best.w)}` : (lost ? `${lost} perdu${lost>1?"s":""}, jamais récupéré` : "Pas encore abattu");
-    return `<div class="rcard ${rs.length?"got":""}">${iconHTML(k)}<div><b>${esc(spName(k))}</b><span class="chip rare">${esc(RARE[v]||v)}</span><div class="st">${st}</div></div></div>`; }).join("");
+    return `<div class="rcard ${rs.length?"got":""}">${iconHTML(k)}<div><b>${esc(spName(k))}</b><span class="chip rare">${esc(RARE[v]||v)}</span> ${furTag(k,v,false)}<div class="st">${st}</div></div></div>`; }).join("");
 })();
 /* Progression des trophées par carte du jeu : trophées exacts obtenus par espèce sur cette carte (un Or ne compte pas pour l'Argent) */
 (function(){
