@@ -3,7 +3,7 @@
 Bestiaire et statistiques pour **Way of the Hunter** (PC), lus directement dans la sauvegarde du jeu.
 L'outil lit `SaveData.sav` sans jamais la modifier et crée une page `carnet_du_chasseur.html`.
 
-- Bestiaire des 60 espèces du jeu, rangées par DLC (28 dans le jeu de base, 32 dans les DLC) : prises, mâles/femelles, records, poids total, tirs mortels, armes enregistrées
+- Bestiaire des 60 espèces du jeu, rangées par DLC (28 dans le jeu de base, 32 dans les DLC) : prises, mâles/femelles, records, poids total, tirs mortels, armes enregistrées, et logo du meilleur trophée gardé en taxidermie (ou « Manquant »)
 - Animaux vivants : tous ceux de la carte en cours, avec âge, qualité et zone (vallée des Nez-Percés ; nom de la carte ailleurs), une carte où ils sont placés, et les zones où chercher les ★★★★★ ; les fourrures rares en premier
 - Charte des scores de trophée : score exact selon la qualité et l'âge, et rang de chaque trophée
 - Prédit ou réel : le carnet note le trophée prédit de chaque mâle vivant (`predictions.json`), le compare quand tu le prélèves et affine ses estimations
